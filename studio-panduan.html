@@ -122,9 +122,15 @@
         <option value="desktop">💻 Layar Laptop (16:9)</option>
       </select>
 
-      <select id="selGayaGerak" class="ctrl-select">
-        <option value="auto" selected>🤖 Kursor Otomatis Presisi</option>
-        <option value="manual">🖱️ Klik Sendiri (Ikuti Suara AI)</option>
+      <select id="selGayaGerak" class="ctrl-select" onchange="gantiModeKendaliStudio()">
+        <option value="auto" selected>🤖 Otomatis (Sinkron Kalimat)</option>
+        <option value="cursor">🎯 Narator Ikut Kursorku (Klik Kanan / Spasi)</option>
+      </select>
+
+      <select id="selGayaSpotlight" class="ctrl-select" onchange="terapkanGayaSpotlight()">
+        <option value="dim" selected>🔦 Spotlight Redup</option>
+        <option value="outline">🟨 Bingkai Kuning Saja</option>
+        <option value="off">🚫 Tanpa Kotak Sorot</option>
       </select>
 
       <select id="selGenderNarator" class="ctrl-select">
@@ -191,17 +197,155 @@
   let potonganRekaman = [];
   const cacheAudioNarasi = new Map();
 
-  // Pastikan setiap klik manual di dalam iframe juga memunculkan efek ripple merah di rekaman video!
+  let modeInteraktifKursorAktif = false;
+  let elemenHoverTerakhir = null;
+  let timerCuesAktif = [];
+
+  function bersihkanSemuaTimerCues() {
+    timerCuesAktif.forEach(t => clearTimeout(t));
+    timerCuesAktif = [];
+  }
+
+  function terapkanGayaSpotlight() {
+    const gaya = document.getElementById('selGayaSpotlight').value;
+    if (gaya === 'off') {
+      holeEl.style.opacity = '0';
+    } else if (gaya === 'outline') {
+      holeEl.style.opacity = '1';
+      holeEl.style.boxShadow = '0 0 18px rgba(250, 204, 21, 0.85)';
+    } else {
+      holeEl.style.opacity = '1';
+      holeEl.style.boxShadow = '0 0 0 9999px rgba(15, 23, 42, 0.56), 0 0 24px rgba(250, 204, 21, 0.85)';
+    }
+  }
+
+  function gantiModeKendaliStudio() {
+    const isCursor = document.getElementById('selGayaGerak').value === 'cursor';
+    document.getElementById('selModeTour').disabled = isCursor;
+    const btnPlay = document.getElementById('btnPreviewTour');
+    btnPlay.innerHTML = isCursor
+      ? '<i class="fas fa-mouse-pointer"></i> Aktifkan Sensor Kursor'
+      : '<i class="fas fa-play"></i> Putar Preview';
+    subEl.textContent = isCursor
+      ? '🎯 Mode Ikut Kursor: Klik "Aktifkan Sensor Kursor" (atau Rekam Video), lalu Klik Kanan / tekan Spasi pada bagian mana pun untuk memanggil suara Narator!'
+      : '🤖 Mode Otomatis: Spotlight & kursor akan bergerak sinkron mengikuti detik kalimat yang diucapkan Narator.';
+  }
+
+  // KAMUS PINTAR UNTUK MODE "NARATOR IKUT KURSORKU" (Mendeteksi bagian apa pun yang ditunjuk user!)
+  const KAMUS_SENSOR_KURSOR = [
+    { sel: '#lpSectionHome .btn-mulai', teks: 'Untuk masuk atau mendaftar akun baru, cukup klik tombol Mulai dengan Google menggunakan akun Google pribadimu.' },
+    { sel: '#btnLpAbout', teks: 'Tombol Tentang Kami menampilkan latar belakang dan tiga keunggulan utama metode latihan reflek bicara di NEEXA System.' },
+    { sel: '#btnLpTesti', teks: 'Tombol Testimoni menampilkan pengalaman nyata dari rekan-rekan pembelajar dan pejuang kerja Jepang.' },
+    { sel: '#onboardNama', teks: 'Isi nama panggilanmu pada kolom ini agar AI Sensei dapat menyapamu dengan akrab.' },
+    { sel: '#onboardGenderMale, #onboardGenderFemale', teks: 'Pilih jenis kelaminmu agar avatar dan skenario pertanyaan wawancara menyesuaikan profilmu.' },
+    { sel: '#btnTujuanA', teks: 'Pilih Belajar Bicara untuk berlatih percakapan bertahap yang selaras dengan buku dan bab yang kamu pelajari.' },
+    { sel: '#btnTujuanB', teks: 'Pilih Wawancara Kerja jika fokus utamamu adalah persiapan menghadapi seleksi Mensetsu perusahaan Jepang.' },
+    { sel: '#btnTujuanC', teks: 'Pilih Persiapan Terbang untuk melatih simulasi kehidupan sehari-hari setiba di Jepang.' },
+    { sel: '#btnPunyaSertifYa, #btnPunyaSertifTidak', teks: 'Tentukan apakah kamu sudah memiliki sertifikat bahasa Jepang atau sedang belajar menggunakan modul buku.' },
+    { sel: '#grupBukuWiz, #wrapPilihBabBuku', teks: 'Pilih modul bukumu dan bab terakhir yang sudah dipelajari sebagai patokan awal kemampuanmu.' },
+    { sel: '#btnMicUji', teks: 'Tekan mikrofon Uji Kemampuan tiga giliran gratis ini untuk mencocokkan level belajarmu sekaligus mencairkan bonus tiket gratis!' },
+    { sel: '.header-user-left .profile-menu', teks: 'Klik foto profil untuk melengkapi data kualifikasi karier Job Ready. Centang biru berarti suaramu sudah terverifikasi, sedangkan simbol buku kuning berarti tiket gratis masih menunggu kamu uji suara.' },
+    { sel: '#headerGelarBadge, #dashGelarText', teks: 'Lencana Pangkat ini otomatis naik mengikuti perkembangan level materi yang kamu kuasai.' },
+    { sel: '.stat-sesi', teks: 'Ikon api menampilkan total sesi latihan percakapan yang sudah kamu selesaikan.' },
+    { sel: '.stat-koin', teks: 'Ini adalah tabungan Koin Emas hasil menyelesaikan latihan dengan skor bagus yang bisa ditukar menjadi tiket gratis.' },
+    { sel: '.stat-tiket', teks: 'Ini adalah sisa Saldo Tiket latihanmu. Klik di sini kapan saja untuk langsung menuju Toko Tiket.' },
+    { sel: '#tab-dashboard .welcome-banner', teks: 'Banner utama Dashboard menampilkan materi rekomendasimu saat ini. Klik Lanjutkan Progres untuk langsung mulai berlatih!' },
+    { sel: '.voucher-horizontal-card', teks: 'Punya kode voucher dari LPK atau event promo? Ketik kodenya di kotak ini lalu klik Klaim.' },
+    { sel: '#tab-dashboard .stats-cards-container', teks: 'Dua kartu ini merangkum rata-rata nilai seluruh latihanmu beserta status pangkat aktifmu.' },
+    { sel: '#wadahGrafikNilaiDashboard, #wadahGrafikNilaiProgres, #subViewGrafikRiwayat', teks: 'Grafik Perkembangan Nilai memantau tren kenaikan skormu dari sesi ke sesi dalam bentuk batang maupun garis.' },
+    { sel: '#wadahInfoPenting', teks: 'Kotak Info Penting berisi pengumuman terbaru seputar Job Order baru, promo, dan tips kelulusan.' },
+    { sel: '.wadah-mini-lb-global, .wadah-mini-lb-mst, #tab-leaderboard', teks: 'Papan peringkat menampilkan klasemen pembelajar terajin dan kandidat pilihan HRD lengkap dengan tanda posisi akunmu.' },
+    { sel: '#btn-tab-progres, #headerStickyProgres', teks: 'Menu Progres adalah peta belajar otomatis yang menuntunmu naik dari satu produk ke produk berikutnya setiap lulus skor minimal 75.' },
+    { sel: '.progres-step-card.sudah-dikerjakan', teks: 'Kotak berwarna abu-abu menandakan materi sebelumnya atau bab yang sudah selesai lengkap dengan catatan nilainya.' },
+    { sel: '.progres-rek-card-besar', teks: 'Kotak besar bergaris kuning adalah produk Rekomendasi aktifmu saat ini. Pilih suara tutor lalu klik Mulai Percakapan!' },
+    { sel: '#modul-tujuan-view .kategori-card-tall:first-child', teks: 'Kartu Belajar berisi latihan percakapan bertahap sesuai modul buku dari tingkat dasar hingga mahir.' },
+    { sel: '#modul-tujuan-view .kategori-card-tall:last-child', teks: 'Kartu Wawancara berisi latihan tanya jawab per bagian hingga simulasi wawancara penuh bersama HRD Jepang.' },
+    { sel: '#sub-tier-blj .tier-visual-card:nth-child(1)', teks: 'Level Shokyu berfokus melatih percakapan satu per satu bab dari Bab 1 sampai Bab 50.' },
+    { sel: '#sub-tier-blj .tier-visual-card:nth-child(2)', teks: 'Level Chukyu melatih keluwesan menggabungkan pola kalimat dari beberapa bab sekaligus.' },
+    { sel: '#sub-tier-blj .tier-visual-card:nth-child(3)', teks: 'Level Jokyu menyajikan percakapan tematik dunia kerja dan keseharian khusus pemilik sertifikat N5 maupun JFT-A2 dan N4.' },
+    { sel: '#sub-tier-mst', teks: 'Pilih Latihan untuk pemanasan wawancara per topik, atau pilih Simulasi untuk ujian lima fase penuh bersama Direktur Jepang.' },
+    { sel: 'button[onclick*="klikSakelarAntiBocor"]', teks: 'Biarkan sakelar Mode Aman Anti Suara Bocor tetap aktif jika tidak memakai headset agar pantulan speaker tidak memotong suara AI.' },
+    { sel: '.sensei-selection-container', teks: 'Pilih karakter suara lawan bicara wanita atau pria sesuai peran yang kamu inginkan.' },
+    { sel: '.product-box-card', teks: 'Pada kartu produk ini tertera jumlah percakapan, kebutuhan tiket, dan riwayat nilai terakhirmu di pojok kanan atas.' },
+    { sel: '#btn-tab-latihan-live, #live-tujuan-view', teks: 'Menu Percakapan Live melatih reflek bicara dua arah secara real-time dengan sistem Argo Hemat per tiga puluh detik tanpa denda berhenti awal.' },
+    { sel: '#micWrapper, #tombolMicUtama', teks: 'Di mode bertahap, klik mikrofon satu kali untuk bicara dan satu kali lagi untuk kirim. Di mode Live, saat tengah menyala merah berdenyut, langsung bicara tanpa perlu klik ulang!' },
+    { sel: '#btnSelesaiKaiwa, #btnTelpKananKL', teks: 'Setelah percakapan tuntas, tekan tombol ini untuk mengakhiri sesi dan membuat Rapor Evaluasi.' },
+    { sel: '#kartuRingkasanSesi', teks: 'Pop-up ringkasan ini menampilkan perolehan Koin Emas beserta rincian transparan tiket yang terpakai.' },
+    { sel: '.rapor-container', teks: 'Di Rapor Evaluasi, periksa skor total, tiga lingkaran Kosa Kata, Bunpou, dan Kelancaran, serta baca evaluasi lengkapnya di tab Koreksi, Tips, dan Chat.' },
+    { sel: '#btn-tab-survival, #detail-khd', teks: 'Menu Survival melatih percakapan kehidupan nyata di Jepang mulai dari Imigrasi Bandara, Balai Kota, hingga pembukaan rekening Bank.' },
+    { sel: '#btn-tab-joborder, .job-item-card, #bursaJobDetailView', teks: 'Menu Bursa Job menayangkan 12 poin detail lowongan kerja resmi ke Jepang. Raih skor minimal 75 di Simulasi Wawancara untuk melamar langsung via WhatsApp TSK!' },
+    { sel: 'button[onclick="salinEmailCheckout()"], #tab-toko', teks: 'Di Toko Tiket, wajib salin dan tempelkan email akun NEEXA yang sama persis saat membayar di Lynk.id agar saldo tiket masuk otomatis 24 jam!' },
+    { sel: '#btn-tab-tukar, #tab-tukar', teks: 'Di menu Tukar Koin, tukarkan tabungan Koin Emas hasil rajin belajarmu menjadi puluhan hingga ratusan Tiket Gratis!' },
+    { sel: '#btn-induk-panduan, #tab-panduan-akses, #tab-panduan-peraturan', teks: 'Menu Panduan berisi pengecekan mikrofon dan sinyal, serta rincian aturan perhitungan tiket dan disiplin layar aktif.' },
+    { sel: '#btn-tab-kontak, #tab-kontak', teks: 'Gunakan halaman Hubungi Kami untuk melaporkan kendala teknis, memberi kritik dan saran, atau informasi kemitraan bisnis LPK dan TSK.' }
+  ];
+
+  function cariPenjelasanDariElemenKursor(el) {
+    if (!el) return null;
+    for (const item of KAMUS_SENSOR_KURSOR) {
+      const matchEl = el.closest(item.sel);
+      if (matchEl) return { elemen: matchEl, teks: item.teks };
+    }
+    return null;
+  }
+
+  async function picuNarasiDariKursorUser(targetMentah) {
+    if (!modeInteraktifKursorAktif) return;
+    const hasil = cariPenjelasanDariElemenKursor(targetMentah);
+    if (!hasil) return;
+
+    if (sumberAudioAktif) { try { sumberAudioAktif.stop(); } catch (e) {} }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    elemenTargetAktif = hasil.elemen;
+    subEl.textContent = hasil.teks;
+    await ucapkanNarasiMurni(hasil.teks, 'id-ID');
+    if (elemenTargetAktif === hasil.elemen) {
+      elemenTargetAktif = null;
+    }
+  }
+
+  // Pasang sensor mouse & keyboard di dalam iframe asli
   frameEl.addEventListener('load', () => {
     try {
       const iDoc = frameEl.contentDocument;
       const iWin = frameEl.contentWindow;
       if (iWin && iWin.NEEXA_SESI) iWin.NEEXA_SESI.aktif = false;
+
+      iDoc.addEventListener('pointermove', (ev) => {
+        elemenHoverTerakhir = ev.target;
+      }, true);
+
       iDoc.addEventListener('pointerdown', (ev) => {
         munculkanRippleKlik(ev.clientX, ev.clientY);
       }, true);
-      subEl.textContent = "✅ Website NEEXA asli siap! Pilih Mode di atas lalu klik Putar Preview atau Rekam Video.";
+
+      // Klik Kanan di elemen mana pun saat Mode Ikut Kursor -> Langsung jelaskan elemen itu!
+      iDoc.addEventListener('contextmenu', (ev) => {
+        if (modeInteraktifKursorAktif) {
+          ev.preventDefault();
+          munculkanRippleKlik(ev.clientX, ev.clientY);
+          picuNarasiDariKursorUser(ev.target);
+        }
+      }, true);
+
+      // Tekan Spasi saat kursor menunjuk elemen -> Langsung jelaskan elemen itu!
+      iDoc.addEventListener('keydown', (ev) => {
+        if (modeInteraktifKursorAktif && ev.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(ev.target?.tagName)) {
+          ev.preventDefault();
+          picuNarasiDariKursorUser(elemenHoverTerakhir);
+        }
+      }, true);
+
+      subEl.textContent = "✅ Website NEEXA asli siap! Pilih mode di atas lalu klik Putar atau Rekam Video.";
     } catch (e) {}
+  });
+
+  window.addEventListener('keydown', (ev) => {
+    if (modeInteraktifKursorAktif && ev.code === 'Space' && elemenHoverTerakhir) {
+      ev.preventDefault();
+      picuNarasiDariKursorUser(elemenHoverTerakhir);
+    }
   });
 
   function ubahRasioPanggung() {
@@ -219,9 +363,7 @@
     setTimeout(() => r.remove(), 680);
   }
 
-  // =========================================================
   // SANITASI FONETIK TTS BAHASA INDONESIA (NEEXA -> NEXA!)
-  // =========================================================
   function siapkanTeksUntukTtsId(teksAsli) {
     return String(teksAsli || '')
       .replace(/neexa/gi, 'Nexa')
@@ -251,14 +393,13 @@
     } catch (e) { return null; }
   }
 
-  // =========================================================
-  // PELACAK KOORDINAT PRESISI REAL-TIME (MENGIKUTI ELEMEN ASLI!)
-  // =========================================================
+  // LOOP PELACAK KOORDINAT PRESISI REAL-TIME
   function mulaiLoopPelacakSpotlight() {
     cancelAnimationFrame(rafTrackerId);
+    terapkanGayaSpotlight();
     const updatePosisi = () => {
       if (!sedangBerjalan) return;
-      const modeManual = document.getElementById('selGayaGerak').value === 'manual';
+      const isCursorMode = document.getElementById('selGayaGerak').value === 'cursor';
 
       if (elemenTargetAktif && elemenTargetAktif.isConnected) {
         const rect = elemenTargetAktif.getBoundingClientRect();
@@ -270,11 +411,10 @@
           holeEl.style.width  = `${rect.width + pad * 2}px`;
           holeEl.style.height = `${rect.height + pad * 2}px`;
 
-          // Jika elemen yang disorot berada di dekat bagian bawah layar, pindahkan subtitle ke atas agar tidak menutupi!
           const tinggiFrame = frameEl.clientHeight || 700;
           subEl.classList.toggle('pos-top', rect.bottom > tinggiFrame - 115);
 
-          if (!modeManual) {
+          if (!isCursorMode) {
             cursorEl.style.display = 'block';
             cursorEl.style.left = `${rect.left + rect.width * 0.5}px`;
             cursorEl.style.top  = `${rect.top + rect.height * 0.5}px`;
@@ -285,13 +425,14 @@
       } else {
         holeEl.style.display = 'none';
         cursorEl.style.display = 'none';
+        subEl.classList.remove('pos-top');
       }
       rafTrackerId = requestAnimationFrame(updatePosisi);
     };
     rafTrackerId = requestAnimationFrame(updatePosisi);
   }
 
-  async function arahkanKeSelectorAsli(selector, klikEfek = true) {
+  async function fokusKeElemenPadaCue(selector, beriKlikVisual = false) {
     const iDoc = frameEl.contentDocument;
     if (!iDoc || !selector) {
       elemenTargetAktif = null;
@@ -302,21 +443,20 @@
       elemenTargetAktif = null;
       return;
     }
-
     el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-    await jedaMs(380);
     elemenTargetAktif = el;
 
-    if (klikEfek && document.getElementById('selGayaGerak').value !== 'manual') {
-      await jedaMs(520);
-      const r = el.getBoundingClientRect();
-      cursorEl.classList.add('clicking');
-      munculkanRippleKlik(r.left + r.width * 0.5, r.top + r.height * 0.5);
-      setTimeout(() => cursorEl.classList.remove('clicking'), 220);
+    if (beriKlikVisual) {
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        const r = el.getBoundingClientRect();
+        cursorEl.classList.add('clicking');
+        munculkanRippleKlik(r.left + r.width * 0.5, r.top + r.height * 0.5);
+        setTimeout(() => cursorEl.classList.remove('clicking'), 220);
+      }, 420);
     }
   }
 
-  // Helper Pembuka Layar Asli di dalam index.html tanpa memotong tiket!
   function siapkanDashboardBersih(w, d) {
     d.getElementById('onboardingModal')?.classList.add('hidden');
     d.getElementById('modalRingkasanSesi')?.classList.add('hidden');
@@ -328,7 +468,7 @@
   }
 
   // =========================================================
-  // SKENARIO 7 MODE BERBASIS ELEMEN ASLI INDEX.HTML
+  // SKENARIO 7 MODE DENGAN TIMELINE CUES (SINKRON KATA DEMI KATA!)
   // =========================================================
   function susunLangkahMode(kode) {
     const MODES = {
@@ -336,129 +476,189 @@
       PENGGUNA_BARU: [
         {
           teks: 'Selamat datang di NEEXA System! Untuk mulai belajar, cukup klik tombol Mulai dengan Google menggunakan akun Google pribadimu.',
-          aksi: (w, d) => { d.getElementById('onboardingModal')?.classList.add('hidden'); w.showView('login'); w.bukaSubLandingPage('home'); },
-          target: '#lpSectionHome .btn-mulai'
+          aksiAwal: (w, d) => { d.getElementById('onboardingModal')?.classList.add('hidden'); w.showView('login'); w.bukaSubLandingPage('home'); },
+          cues: [
+            { at: 0.00, target: null }, // Layar bersih dulu saat menyapa!
+            { at: 0.34, target: '#lpSectionHome .btn-mulai', klik: false },
+            { at: 0.82, target: '#lpSectionHome .btn-mulai', klik: true }
+          ]
         },
         {
           teks: 'Setelah masuk, isi nama panggilan dan pilih jenis kelaminmu. Lalu pilih tujuan belajarmu, misalnya Belajar Bicara untuk latihan sesuai buku.',
-          aksi: (w, d) => {
+          aksiAwal: (w, d) => {
             siapkanDashboardBersih(w, d);
             w.bukaModalOnboarding(false);
-            d.getElementById('onboardNama').value = w.KAIWA_USER?.nama || 'Rizki';
+            d.getElementById('onboardNama').value = '';
+            d.getElementById('onboardGenderMale')?.classList.remove('selected');
+            d.getElementById('onboardGenderFemale')?.classList.remove('selected');
+          },
+          cues: [
+            { at: 0.08, target: '#onboardNama', run: (w, d) => { d.getElementById('onboardNama').value = 'Rizki'; } },
+            { at: 0.28, target: '#onboardGenderMale', klik: true, run: (w, d) => { w.pilihGenderUI('onboard', 'male'); } },
+            { at: 0.56, target: '#btnTujuanA', klik: true }
+          ]
+        },
+        {
+          teks: 'Jika belum punya sertifikat, pilih Belum, lalu pilih modul Minna no Nihongo, dan tentukan bab terakhir yang dipelajari seperti Bab 13.',
+          aksiAwal: (w, d) => {
+            d.getElementById('onboardNama').value = 'Rizki';
             w.pilihGenderUI('onboard', 'male');
-          },
-          target: '#btnTujuanA'
-        },
-        {
-          teks: 'Jika belum punya sertifikat, pilih modul bukumu dan bab terakhir yang dipelajari, contohnya Minna no Nihongo Bab 13. Data ini dipakai mengukur titik mulai belajarmu.',
-          aksi: (w, d) => {
             w.pilihKartuTujuanWizard('A');
-            w.pilihStatusSertifWizard(false);
-            const btnMinna = d.querySelector('#grupBukuWiz .wiz-buku-btn');
-            if (btnMinna) w.pilihBukuWizard('MINNA', btnMinna);
-            const selBab = d.getElementById('wizSelectBabBuku');
-            if (selBab) selBab.value = 'Minna Bab 13';
           },
-          target: '#wrapPilihBabBuku'
+          cues: [
+            { at: 0.14, target: '#btnPunyaSertifTidak', klik: true, run: (w) => w.pilihStatusSertifWizard(false) },
+            { at: 0.40, target: '#grupBukuWiz .wiz-buku-btn', klik: true, run: (w, d) => { const b = d.querySelector('#grupBukuWiz .wiz-buku-btn'); if (b) w.pilihBukuWizard('MINNA', b); } },
+            { at: 0.68, target: '#wizSelectBabBuku', klik: false, run: (w, d) => { const s = d.getElementById('wizSelectBabBuku'); if (s) s.value = 'Minna Bab 13'; } }
+          ]
         },
         {
-          teks: 'Selanjutnya, selesaikan Uji Kemampuan Suara tiga giliran gratis! Tes ini menyesuaikan level materi sekaligus mencairkan bonus tiket gratis pendaftar baru.',
-          aksi: (w, d) => {
+          teks: 'Selanjutnya, selesaikan Uji Kemampuan Suara tiga giliran gratis! Tes ini menyesuaikan titik mulai materimu sekaligus mencairkan bonus tiket gratis.',
+          aksiAwal: (w) => {
             w.KAIWA_USER.konteksKalibrasi = 'Minna Bab 13';
             w.mulaiRuangUjiKemampuan('SUARA');
             w.tambahChatMiniUji('user', 'こんにちは！よろしくお願いします。');
             w.tambahChatMiniUji('ai', 'こんにちは！今、何がいちばん欲しいですか？');
           },
-          target: '#btnMicUji'
+          cues: [
+            { at: 0.05, target: '#kotakChatUji' },
+            { at: 0.45, target: '#btnMicUji', klik: true }
+          ]
         },
         {
-          teks: 'Di halaman utama Dashboard, terdapat tombol Lanjutkan Progres, kotak klaim voucher, Rata-rata Nilai, Status Pangkat, Info Penting, serta klasemen TOP Global dan TOP Mensetsu!',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('dashboard'); },
-          target: '#tab-dashboard .welcome-banner'
+          teks: 'Di halaman utama Dashboard, ada tombol Lanjutkan Progres, kartu Rata-rata Nilai dan Pangkat, Info Penting, serta klasemen TOP Global dan TOP Mensetsu!',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('dashboard'); },
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.14, target: '#tab-dashboard .welcome-banner .btn-banner' },
+            { at: 0.38, target: '#tab-dashboard .stats-cards-container' },
+            { at: 0.62, target: '#wadahInfoPenting' },
+            { at: 0.80, target: '.wadah-mini-lb-global' }
+          ]
         },
         {
-          teks: 'Perhatikan bar atas! Centang biru di foto profil berarti suaramu sudah terverifikasi; jika simbol buku kuning berarti baru mode chat dan tiket gratis menunggu kamu uji suara. Di kanannya ada total Sesi, Koin Emas, dan Saldo Tiket.',
-          aksi: (w, d) => { w.bukaTab('dashboard'); },
-          target: '.top-header'
+          teks: 'Perhatikan bar atas! Centang biru di foto profil berarti suaramu terverifikasi, sedangkan simbol buku kuning berarti baru mode chat. Di kanannya ada Sesi, Koin Emas, dan Saldo Tiket.',
+          aksiAwal: (w) => { w.bukaTab('dashboard'); },
+          cues: [
+            { at: 0.08, target: '.header-user-left .profile-menu' },
+            { at: 0.58, target: '.top-header .stat-group' }
+          ]
         },
         {
-          teks: 'Di menu Progres, kotak abu-abu menandakan materi sebelumnya atau yang sudah selesai lengkap dengan nilainya, sedangkan kotak kuning besar adalah rekomendasi aktifmu beserta Grafik Nilai!',
-          aksi: (w, d) => { w.bukaTab('progres'); },
-          target: (d) => d.querySelector('.progres-rek-card-besar') || d.querySelector('#headerStickyProgres')
+          teks: 'Di menu Progres, kotak abu-abu menandakan materi sebelumnya beserta nilainya, kotak kuning besar adalah rekomendasi aktifmu, lengkap dengan Grafik Nilai!',
+          aksiAwal: (w) => { w.bukaTab('progres'); },
+          cues: [
+            { at: 0.08, target: (d) => d.querySelector('.progres-step-card.sudah-dikerjakan') || d.querySelector('#headerStickyProgres') },
+            { at: 0.44, target: (d) => d.querySelector('.progres-rek-card-besar') },
+            { at: 0.78, target: '#wadahGrafikNilaiProgres' }
+          ]
         }
       ],
 
       NAVIGASI_TOUR_1: [
         {
-          teks: 'Mari kenali menu belajar di NEEXA! Pertama, menu Progres adalah peta belajar otomatis yang menuntunmu naik dari satu produk ke produk berikutnya setiap lulus skor 75.',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('progres'); },
-          target: '#headerStickyProgres'
+          teks: 'Mari kenali menu belajar di NEEXA! Pertama, menu Progres adalah peta belajar otomatis yang menuntunmu naik tahap setiap kali lulus skor 75.',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('progres'); },
+          cues: [
+            { at: 0.08, target: '#btn-tab-progres' },
+            { at: 0.42, target: '#headerStickyProgres' }
+          ]
         },
         {
-          teks: 'Kedua, di menu Latihan terdapat Percakapan Bertahap untuk merekam jawaban per giliran dengan tenang tanpa batas waktu—cocok untuk membangun ketepatan pola kalimat.',
-          aksi: (w, d) => { w.bukaTab('latihan-percakapan'); },
-          target: '#banner-percakapan-kn .page-hero-banner'
+          teks: 'Kedua, pada menu Latihan terdapat Percakapan Bertahap untuk merekam jawaban per giliran dengan tenang, dibagi atas kategori Belajar buku dan Wawancara kerja.',
+          aksiAwal: (w) => { w.bukaTab('latihan-percakapan'); },
+          cues: [
+            { at: 0.05, target: '#banner-percakapan-kn .page-hero-banner' },
+            { at: 0.55, target: '#modul-tujuan-view .kategori-card-tall:first-child' },
+            { at: 0.78, target: '#modul-tujuan-view .kategori-card-tall:last-child' }
+          ]
         },
         {
-          teks: 'Di dalamnya ada kategori Belajar yang berisi level Shokyu per bab, Chukyu gabungan bab, dan Jokyu pemilik sertifikat; serta kategori Wawancara berisi Latihan per topik dan Simulasi penuh HRD.',
-          aksi: (w, d) => { w.bukaTab('latihan-percakapan'); },
-          target: '#modul-tujuan-view .kategori-split-grid'
+          teks: 'Sedangkan Percakapan Live melatih spontanitas lewat telepon dua arah real-time tanpa jeda rekam—sangat cocok setelah dasar kalimatmu kuat!',
+          aksiAwal: (w) => { w.bukaTab('latihan-live'); },
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.25, target: '#banner-percakapan-kl .page-hero-banner' }
+          ]
         },
         {
-          teks: 'Sedangkan Percakapan Live adalah telepon dua arah real-time tanpa tombol jeda—sangat cocok bagi kamu yang sudah menguasai dasar dan ingin melatih spontanitas bicara!',
-          aksi: (w, d) => { w.bukaTab('latihan-live'); },
-          target: '#banner-percakapan-kl .page-hero-banner'
-        },
-        {
-          teks: 'Menu Survival melatih percakapan kehidupan nyata mulai mendarat di bandara Jepang hingga mengurus bank, dan menu Riwayat menyimpan seluruh koreksi rapor serta grafik progresmu!',
-          aksi: (w, d) => { w.bukaTab('survival'); },
-          target: '#detail-khd .page-hero-banner'
+          teks: 'Menu Survival melatih percakapan kehidupan nyata setiba di Jepang, dan menu Riwayat menyimpan seluruh evaluasi rapor serta grafik progresmu!',
+          aksiAwal: (w) => { w.bukaTab('survival'); },
+          cues: [
+            { at: 0.08, target: '#detail-khd .page-hero-banner' },
+            { at: 0.56, target: null, run: (w) => w.bukaHalamanGrafikRiwayat() },
+            { at: 0.65, target: '#subViewGrafikRiwayat .score-chart-card' }
+          ]
         }
       ],
 
       NAVIGASI_TOUR_2: [
         {
-          teks: 'Lanjut ke menu komunitas dan karier! Di menu Leaderboard, posisimu ditandai simbol Kamu, dan kandidat berlabel hijau Job Ready menjadi prioritas perekrut TSK Jepang.',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('leaderboard'); },
-          target: '#tab-leaderboard .page-hero-banner'
+          teks: 'Di menu Leaderboard, posisimu ditandai simbol Kamu, dan kandidat berlabel hijau Job Ready tampil mencolok bagi perekrut TSK Jepang.',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('leaderboard'); },
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.28, target: '#wadahTabelLeaderboard' }
+          ]
         },
         {
-          teks: 'Menu Bursa Job menampilkan lowongan kerja resmi ke Jepang lengkap 12 poin rincian gaji hingga jadwal wawancara yang bisa kamu lamar langsung via WhatsApp TSK.',
-          aksi: (w, d) => { w.bukaTab('joborder'); },
-          target: '#bursaJobListView .page-hero-banner'
+          teks: 'Menu Bursa Job menampilkan 12 poin detail lowongan kerja resmi ke Jepang yang dapat dilamar langsung via WhatsApp TSK.',
+          aksiAwal: (w) => { w.bukaTab('joborder'); },
+          cues: [
+            { at: 0.08, target: '#bursaJobListView .page-hero-banner' },
+            { at: 0.48, target: (d) => d.querySelector('#wadahKartuBursaJob .job-item-card') || d.querySelector('#barStatusAksesJob') }
+          ]
         },
         {
-          teks: 'Menu Toko Tiket melayani pengisian tiket otomatis 24 jam nonstop, sedangkan menu Tukar Koin tempat menukarkan tabungan Koin Emas hasil belajarmu menjadi tiket gratis!',
-          aksi: (w, d) => { w.bukaTab('toko'); },
-          target: '#tab-toko .page-hero-banner'
+          teks: 'Gunakan Toko Tiket untuk isi ulang otomatis 24 jam, atau menu Tukar Koin untuk menukarkan Koin Emas hasil belajarmu menjadi tiket gratis!',
+          aksiAwal: (w) => { w.bukaTab('toko'); },
+          cues: [
+            { at: 0.08, target: '#tab-toko .page-hero-banner' },
+            { at: 0.55, target: null, run: (w) => w.bukaTab('tukar') },
+            { at: 0.62, target: '#tab-tukar .page-hero-banner' }
+          ]
         },
         {
-          teks: 'Terakhir, cek persiapan mikrofon dan aturan tiket di menu Panduan, atau sampaikan kritik, saran, serta laporan kendala teknis kapan saja di menu Hubungi Kami!',
-          aksi: (w, d) => { w.bukaTab('kontak'); },
-          target: '#tab-kontak .page-hero-banner'
+          teks: 'Terakhir, cek aturan pemakaian di menu Panduan, atau sampaikan kritik, saran, dan laporan kendala kapan saja di menu Hubungi Kami!',
+          aksiAwal: (w) => { w.bukaTab('panduan-peraturan'); },
+          cues: [
+            { at: 0.08, target: '#tab-panduan-peraturan .page-hero-banner' },
+            { at: 0.52, target: null, run: (w) => w.bukaTab('kontak') },
+            { at: 0.60, target: '#tab-kontak .page-hero-banner' }
+          ]
         }
       ],
 
       BLJ_KN: [
         {
-          teks: 'Yuk ikuti cara latihan Belajar Percakapan sampai keluar Rapor! Buka menu Latihan, pilih Percakapan, lalu klik kartu Belajar.',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('latihan-percakapan'); },
-          target: '#modul-tujuan-view .kategori-card-tall:first-child'
+          teks: 'Yuk ikuti cara latihan Belajar Percakapan sampai keluar Rapor! Buka menu Percakapan, lalu klik kartu Belajar.',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('latihan-percakapan'); },
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.45, target: '#modul-tujuan-view .kategori-card-tall:first-child', klik: true }
+          ]
         },
         {
-          teks: 'Pilih level belajarmu: Shokyu untuk fokus satu per satu bab dari Bab 1 sampai 50, Chukyu untuk gabungan beberapa bab, atau Jokyu untuk tema pemilik sertifikat.',
-          aksi: (w, d) => { w.bukaKategoriTujuan('blj'); },
-          target: '#sub-tier-blj .tier-visual-card:first-child'
+          teks: 'Pilih level sesuai kebutuhanmu: Shokyu fokus per bab 1 sampai 50, Chukyu gabungan beberapa bab, dan Jokyu untuk tema pemilik sertifikat.',
+          aksiAwal: (w) => { w.bukaKategoriTujuan('blj'); },
+          cues: [
+            { at: 0.16, target: '#sub-tier-blj .tier-visual-card:nth-child(1)' },
+            { at: 0.48, target: '#sub-tier-blj .tier-visual-card:nth-child(2)' },
+            { at: 0.74, target: '#sub-tier-blj .tier-visual-card:nth-child(3)' }
+          ]
         },
         {
-          teks: 'Pada kartu bab, terlihat jumlah percakapan, tiket yang dibutuhkan, dan riwayat nilai di kanan atas. Pilih suara tutor wanita atau pria, lalu klik Mulai Percakapan!',
-          aksi: (w, d) => { w.bukaDaftarTema('detail-blj-bsc'); },
-          target: (d) => d.querySelector('#wadah-tema-blj-bsc .product-box-card') || d.querySelector('#detail-blj-bsc .produk-hero-banner')
+          teks: 'Pada kartu bab, cek jumlah percakapan dan kebutuhan tiketnya, pilih suara tutor wanita atau pria, lalu klik Mulai Percakapan!',
+          aksiAwal: (w) => { w.bukaDaftarTema('detail-blj-bsc'); },
+          cues: [
+            { at: 0.08, target: (d) => d.querySelector('#wadah-tema-blj-bsc .pbc-meta-box') },
+            { at: 0.45, target: (d) => d.querySelector('#wadah-tema-blj-bsc .sensei-selection-container') },
+            { at: 0.76, target: (d) => d.querySelector('#wadah-tema-blj-bsc .btn-mulai-dinamis'), klik: true }
+          ]
         },
         {
-          teks: 'Di Ruang Kaiwa, klik tombol mikrofon satu kali untuk bicara, lalu klik satu kali lagi setelah selesai! Ingat, jangan keluar layar lebih dari tiga detik agar tidak terkena pinalti.',
+          teks: 'Di Ruang Kaiwa, klik mikrofon satu kali untuk bicara dan satu kali lagi setelah selesai! Ingat, jangan keluar layar lebih dari tiga detik agar bebas pinalti.',
           contohJepang: 'こんにちは！日本語教師の松本ふみです。今、何がいちばん欲しいですか？',
-          aksi: (w, d) => {
+          aksiAwal: (w, d) => {
             w.showView('kaiwaRoom');
             d.getElementById('micWrapper')?.classList.remove('kl-call-mode', 'kl-split-active');
             d.getElementById('btnSelesaiKaiwa')?.classList.remove('hidden');
@@ -469,26 +669,29 @@
               <div class="chat-row ai"><div class="chat-bubble">こんにちは！今、何がいちばん欲しいですか？</div></div>
               <div class="chat-row user"><div class="chat-bubble">今、新しいパソコンが欲しいです。</div></div>`;
           },
-          target: '#tombolMicUtama'
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.18, target: '#tombolMicUtama', klik: true },
+            { at: 0.65, target: '#chatContainer' }
+          ]
         },
         {
-          teks: 'Setelah seluruh putaran selesai, klik tombol Buat Rapor Sesi di bagian bawah ruang latihan.',
-          aksi: () => {},
-          target: '#btnSelesaiKaiwa'
+          teks: 'Setelah seluruh putaran selesai, klik Buat Rapor Sesi untuk melihat ringkasan perolehan Koin Emas dan rincian tiketmu.',
+          aksiAwal: () => {},
+          cues: [
+            { at: 0.12, target: '#btnSelesaiKaiwa', klik: true },
+            { at: 0.48, target: null, run: (w) => {
+              w.tampilkanPopRingkasanSesi({
+                sesi: { modeMesin: 'KN', namaTema: 'Minna Bab 13', tiketMasuk: 3, putaranSaatIni: 9, hargaPenuh: 14 },
+                koinDidapat: 245, tagihanAkhir: 11, isPelanggaran: false, isSelesaiPenuh: true
+              });
+            }},
+            { at: 0.56, target: '#kartuRingkasanSesi' }
+          ]
         },
         {
-          teks: 'Muncul pop-up kuning berisi perolehan Koin Emas dan rincian pemakaian tiketmu. Klik Lihat Hasil Rapor untuk membuka evaluasi detail.',
-          aksi: (w, d) => {
-            w.tampilkanPopRingkasanSesi({
-              sesi: { modeMesin: 'KN', namaTema: 'Minna Bab 13', tiketMasuk: 3, putaranSaatIni: 9, hargaPenuh: 14 },
-              koinDidapat: 245, tagihanAkhir: 11, isPelanggaran: false, isSelesaiPenuh: true
-            });
-          },
-          target: '#kartuRingkasanSesi'
-        },
-        {
-          teks: 'Inilah Rapor Evaluasi NEEXA! Cek skor total serta tiga lingkaran Kosa Kata, Bunpou, dan Kelancaran, lalu baca koreksi detail kalimatmu pada tab Koreksi, Tips, dan Chat!',
-          aksi: (w, d) => {
+          teks: 'Inilah Rapor Evaluasi NEEXA! Lihat skor total, tiga lingkaran Kosa Kata, Bunpou, dan Kelancaran, lalu pelajari koreksi detail kalimatmu di tab Koreksi, Tips, dan Chat!',
+          aksiAwal: (w, d) => {
             w.tutupModalRingkasanSesi();
             w.showView('rapor');
             d.getElementById('loadingRapor')?.classList.add('hidden');
@@ -500,89 +703,129 @@
             w.setLingkaran('chartKelancaran', 'valKelancaran', 90);
             d.getElementById('teksPerbaikan').innerText = 'Penggunaan pola 〜が欲しいです dan partikel tujuan sudah tepat, utuh, dan natural!';
           },
-          target: '.rapor-container'
+          cues: [
+            { at: 0.08, target: '#lencanaBentuk' },
+            { at: 0.34, target: '#hasilRapor .rapor-grid' },
+            { at: 0.68, target: '#hasilRapor .rapor-tabs' }
+          ]
         }
       ],
 
       BLJ_KL: [
         {
-          teks: 'Percakapan Live sangat cocok bagi kamu yang sudah menguasai dasar kalimat dan ingin melatih spontanitas telepon! Pastikan sakelar Anti Suara Bocor tetap Aktif agar suara speaker tidak memotong AI.',
-          aksi: (w, d) => {
+          teks: 'Percakapan Live cocok untuk melatih spontanitas telepon setelah dasar kalimatmu kuat! Biarkan sakelar Anti Suara Bocor tetap Aktif, lalu klik Mulai Telepon Live.',
+          aksiAwal: (w, d) => {
             siapkanDashboardBersih(w, d);
             w.bukaTab('latihan-live');
             w.bukaKategoriLive('blj');
             w.bukaDaftarTemaLive('detail-live-blj-bsc');
           },
-          target: (d) => d.querySelector('#wadah-live-blj-bsc .product-box-card') || d.querySelector('#detail-live-blj-bsc .produk-hero-banner')
+          cues: [
+            { at: 0.00, target: null },
+            { at: 0.45, target: (d) => d.querySelector('#wadah-live-blj-bsc button[onclick*="klikSakelarAntiBocor"]') },
+            { at: 0.78, target: (d) => d.querySelector('#wadah-live-blj-bsc .btn-mulai-dinamis'), klik: true }
+          ]
         },
         {
-          teks: 'Di ruang telepon Live, klik tombol hijau satu kali untuk menyambung. Tombol otomatis membelah tiga: saat tengah merah berdenyut, langsung bicara tanpa klik ulang! Klik tombol merah di kanan untuk menutup telepon sekaligus membuat Rapor.',
-          aksi: (w, d) => {
+          teks: 'Klik tombol hijau satu kali untuk menyambung! Saat tombol tengah menyala merah berdenyut, langsung bicara tanpa klik ulang, dan tekan tombol merah di kanan untuk menutup telepon sekaligus membuat Rapor.',
+          aksiAwal: (w, d) => {
             w.showView('kaiwaRoom');
             d.getElementById('btnSelesaiKaiwa')?.classList.add('hidden');
             d.getElementById('activeProductDisplay').innerText = '📞 LIVE • Minna Bab 14';
-            d.getElementById('statusTeksInfo').innerText = '🔴 LIVE BERLANGSUNG — Langsung bicara sekarang!';
-            d.getElementById('indikatorPutaran').innerText = '⏱️ Sisa Waktu: 03:30 • Durasi: 00:30';
+            d.getElementById('statusTeksInfo').innerText = '👆 Tekan tombol hijau SEKALI untuk mengaktifkan telepon Live';
+            d.getElementById('indikatorPutaran').innerText = '⏱️ Sisa Waktu: 04:00';
             const mw = d.getElementById('micWrapper');
-            mw?.classList.add('kl-call-mode', 'kl-split-active', 'is-recording');
-            d.getElementById('btnTelpKiriKL')?.classList.add('arrived-disabled');
+            mw?.classList.add('kl-call-mode');
+            mw?.classList.remove('kl-split-active', 'is-recording');
             const mb = d.getElementById('tombolMicUtama');
-            if (mb) { mb.style.backgroundColor = '#ef4444'; mb.innerHTML = '<i class="fas fa-microphone"></i>'; }
+            if (mb) { mb.style.backgroundColor = '#10b981'; mb.innerHTML = '<i class="fas fa-phone-alt"></i>'; }
           },
-          target: '#micWrapper'
+          cues: [
+            { at: 0.06, target: '#tombolMicUtama', klik: true },
+            { at: 0.28, target: '#tombolMicUtama', run: (w, d) => {
+              const mw = d.getElementById('micWrapper');
+              mw?.classList.add('kl-split-active', 'is-recording');
+              d.getElementById('btnTelpKiriKL')?.classList.add('arrived-disabled');
+              const mb = d.getElementById('tombolMicUtama');
+              if (mb) { mb.style.backgroundColor = '#ef4444'; mb.innerHTML = '<i class="fas fa-microphone"></i>'; }
+              d.getElementById('statusTeksInfo').innerText = '🔴 LIVE BERLANGSUNG — Silakan berbicara sekarang!';
+            }},
+            { at: 0.74, target: '#btnTelpKananKL', klik: true }
+          ]
         },
         {
-          teks: 'Tenang saja, Percakapan Live memakai sistem Argo Hemat per tiga puluh detik sesuai durasi bicara aktual tanpa denda berhenti awal, dan grafiknya dipisahkan agar tidak merusak grafik KN-mu!',
-          aksi: (w, d) => {
+          teks: 'Percakapan Live memakai sistem Argo Hemat per tiga puluh detik tanpa denda berhenti awal, dan grafiknya dipisahkan agar grafik KN tetap aman!',
+          aksiAwal: (w, d) => {
             siapkanDashboardBersih(w, d);
             w.bukaHalamanGrafikRiwayat();
             if (w.pilihModeMesinGrafik) w.pilihModeMesinGrafik('KL');
           },
-          target: '#subViewGrafikRiwayat .score-chart-card'
+          cues: [
+            { at: 0.10, target: '#btnModeGrafikKL' },
+            { at: 0.55, target: '#wadahAnalisisTransisiKnKl' }
+          ]
         }
       ],
 
       MST_JOB: [
         {
-          teks: 'Untuk persiapan wawancara kerja Jepang, buka Percakapan lalu pilih Wawancara. Tersedia Latihan per bagian untuk pemanasan topik, dan Simulasi penuh lima fase bersama Direktur Jepang!',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('latihan-percakapan'); w.bukaKategoriTujuan('mst'); },
-          target: '#sub-tier-mst .tier-visual-grid'
+          teks: 'Untuk wawancara kerja Jepang, pilih Latihan Wawancara untuk pemanasan per topik, lalu uji kesiapanmu di Simulasi Wawancara lima fase penuh bersama Direktur Jepang!',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('latihan-percakapan'); w.bukaKategoriTujuan('mst'); },
+          cues: [
+            { at: 0.14, target: '#sub-tier-mst .tier-visual-card:first-child' },
+            { at: 0.55, target: '#sub-tier-mst .tier-visual-card:last-child', klik: true }
+          ]
         },
         {
-          teks: 'Ingat aturan penting di Ruang Wawancara! Direktur Jepang diam menunggu di layar Zoom, sehingga kamu wajib menekan mikrofon dan menyapa duluan dengan salam pembuka seperti Shitsureishimasu, kikoemasuka?',
+          teks: 'Ingat aturan penting di Ruang Wawancara! Direktur Jepang diam menunggu di layar Zoom, jadi tekan mikrofon dan ucapkan salam pembuka online lebih dulu!',
           contohJepang: 'はい、聞こえていますよ。本日は面接に参加していただき、ありがとうございます。では、自己紹介をお願いします。',
-          aksi: (w, d) => {
+          aksiAwal: (w, d) => {
             w.showView('kaiwaRoom');
             d.getElementById('micWrapper')?.classList.remove('kl-call-mode', 'kl-split-active');
             d.getElementById('btnSelesaiKaiwa')?.classList.remove('hidden');
             d.getElementById('activeProductDisplay').innerText = 'Wawancara — Perawatan Lansia (Kaigo)';
             d.getElementById('statusTeksInfo').innerText = '🎙️ Pewawancara menunggu salam pembuka Anda...';
-            d.getElementById('chatContainer').innerHTML = `<div style="background:#eff6ff; border:1px dashed #93c5fd; color:#1e40af; padding:12px; border-radius:12px; font-size:12px; text-align:center; font-weight:700;">💻 Ruang Wawancara Online Terhubung<br>Tekan mikrofon dan ucapkan salam pembuka wawancara online lebih dulu!</div>`;
+            d.getElementById('chatContainer').innerHTML = `<div id="bZoomTour" style="background:#eff6ff; border:1px dashed #93c5fd; color:#1e40af; padding:12px; border-radius:12px; font-size:12px; text-align:center; font-weight:700;">💻 Ruang Wawancara Online Terhubung<br>Ucapkan salam pembuka wawancara online lebih dulu!</div>`;
           },
-          target: '#chatContainer'
+          cues: [
+            { at: 0.10, target: '#bZoomTour' },
+            { at: 0.58, target: '#tombolMicUtama', klik: true }
+          ]
         },
         {
-          teks: 'Setelah menyelesaikan minimal satu kali Simulasi Wawancara atau lima latihan dasar, seluruh rincian gaji dan jadwal di menu Bursa Job terbuka! Dan dengan skor Simulasi minimal 75, kamu bisa langsung melamar via WhatsApp TSK!',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('joborder'); },
-          target: (d) => d.querySelector('#wadahKartuBursaJob .job-item-card') || d.querySelector('#barStatusAksesJob')
+          teks: 'Di menu Bursa Job, rincian lowongan terbuka setelah satu kali Simulasi Wawancara atau lima latihan dasar, dan dengan skor Simulasi minimal 75 kamu bisa langsung melamar ke WhatsApp TSK!',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('joborder'); },
+          cues: [
+            { at: 0.08, target: '#barStatusAksesJob' },
+            { at: 0.52, target: (d) => d.querySelector('#wadahKartuBursaJob .job-item-card') }
+          ]
         }
       ],
 
       TOKO_KOIN: [
         {
-          teks: 'Untuk isi ulang saldo tiket otomatis 24 jam di menu Toko Tiket, wajib klik tombol Salin Email Saya lalu tempelkan email yang sama persis saat membayar di halaman Lynk.id agar tiket masuk detik itu juga!',
-          aksi: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('toko'); },
-          target: '#tab-toko button[onclick="salinEmailCheckout()"]'
+          teks: 'Di menu Toko Tiket, wajib klik Salin Email Saya lalu tempelkan email yang sama persis saat membayar di halaman Lynk.id agar saldo tiket masuk otomatis 24 jam!',
+          aksiAwal: (w, d) => { siapkanDashboardBersih(w, d); w.bukaTab('toko'); },
+          cues: [
+            { at: 0.10, target: '#tab-toko button[onclick="salinEmailCheckout()"]', klik: true },
+            { at: 0.58, target: '#wadahTokoSatuan' }
+          ]
         },
         {
-          teks: 'Punya kode voucher dari LPK atau event promo? Masukkan kodenya pada kotak Punya Kode Tiket di halaman Dashboard lalu klik Klaim!',
-          aksi: (w, d) => { w.bukaTab('dashboard'); },
-          target: '.voucher-horizontal-card'
+          teks: 'Jika punya kode voucher dari LPK atau event promo, masukkan kodenya pada kotak Punya Kode Tiket di Dashboard lalu klik Klaim!',
+          aksiAwal: (w) => { w.bukaTab('dashboard'); },
+          cues: [
+            { at: 0.12, target: '#inputVoucher' },
+            { at: 0.68, target: '#btnKlaimVoucher', klik: true }
+          ]
         },
         {
-          teks: 'Selain itu, setiap menyelesaikan materi baru dengan skor tinggi di atas 75 apalagi 90, kamu akan memanen banyak Koin Emas yang bisa ditukar menjadi puluhan hingga ratusan Tiket Gratis di menu Tukar Koin!',
-          aksi: (w, d) => { w.bukaTab('tukar'); },
-          target: '#tab-tukar .page-hero-banner'
+          teks: 'Setiap menyelesaikan materi baru dengan skor tinggi di atas 75 apalagi 90, kamu akan memanen banyak Koin Emas yang bisa ditukar menjadi Tiket Gratis di menu Tukar Koin!',
+          aksiAwal: (w) => { w.bukaTab('tukar'); },
+          cues: [
+            { at: 0.08, target: '#tab-tukar .page-hero-banner' },
+            { at: 0.54, target: (d) => d.querySelector('#tab-tukar .btn-tukar-item')?.closest('div') }
+          ]
         }
       ]
     };
@@ -590,7 +833,7 @@
   }
 
   // =========================================================
-  // MESIN SUARA AI CHIRP3-HD + PEREKAM VIDEO TAB OTOMATIS CROP
+  // MESIN AUDIO NARATOR + EKSEKUTOR TIMELINE CUES PRESISI
   // =========================================================
   function pastikanAudioContext() {
     if (!audioCtxTour) {
@@ -655,7 +898,7 @@
     });
   }
 
-  async function ucapkanNarasi(teksSubtitle, lang = 'id-ID', genderOverride = null) {
+  async function ucapkanNarasiMurni(teksSubtitle, lang = 'id-ID', genderOverride = null) {
     if (batalTur) return;
     const gender = genderOverride || document.getElementById('selGenderNarator').value;
     try {
@@ -663,6 +906,39 @@
       if (buf) { await putarAudioBufferTunggu(buf); return; }
     } catch (e) {}
     await bicaraFallbackBrowser(teksSubtitle, lang);
+  }
+
+  // Menjalankan suara sekaligus menjadwalkan perpindahan Spotlight tepat pada detik kata diucapkan!
+  async function jalankanStepDenganSinkronCues(step, iWin, iDoc) {
+    if (batalTur) return;
+    bersihkanSemuaTimerCues();
+    elemenTargetAktif = null; // Jangan munculkan spotlight lebih dulu sebelum cue waktunya tiba!
+
+    const gender = document.getElementById('selGenderNarator').value;
+    let buf = null;
+    try { buf = await ambilBufferSuaraTTS(step.teks, 'id-ID', gender); } catch (e) {}
+    if (batalTur) return;
+
+    const durasiTotalMs = buf ? (buf.duration * 1000) : Math.max(3500, step.teks.length * 64);
+
+    if (Array.isArray(step.cues)) {
+      step.cues.forEach(c => {
+        const waktuTunggu = Math.max(0, Math.round((Number(c.at) || 0) * durasiTotalMs));
+        const idT = setTimeout(() => {
+          if (batalTur) return;
+          if (typeof c.run === 'function') {
+            try { c.run(iWin, iDoc); } catch (eRun) {}
+          }
+          fokusKeElemenPadaCue(c.target, Boolean(c.klik));
+        }, waktuTunggu);
+        timerCuesAktif.push(idT);
+      });
+    }
+
+    if (buf) await putarAudioBufferTunggu(buf);
+    else await bicaraFallbackBrowser(step.teks, 'id-ID');
+
+    bersihkanSemuaTimerCues();
   }
 
   function jedaMs(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -673,8 +949,7 @@
     const iDoc = frameEl.contentDocument;
     if (!iWin || !iDoc) return alert('Tunggu halaman index.html selesai dimuat.');
 
-    const kodeMode = document.getElementById('selModeTour').value;
-    const langkahList = susunLangkahMode(kodeMode);
+    const isCursorMode = document.getElementById('selGayaGerak').value === 'cursor';
 
     sedangBerjalan = true;
     batalTur = false;
@@ -685,6 +960,18 @@
     if (modeRekamBersih) document.body.classList.add('recording-clean');
 
     mulaiLoopPelacakSpotlight();
+
+    // JIKA MODE "NARATOR IKUT KURSORKU": Bebas kendalikan mouse, tidak ada timer paksa!
+    if (isCursorMode) {
+      modeInteraktifKursorAktif = true;
+      elemenTargetAktif = null;
+      subEl.textContent = '🎯 Mode Ikut Kursor Aktif: Klik Kanan (atau tekan Spasi) pada bagian mana pun yang ingin dijelaskan Narator!';
+      return;
+    }
+
+    // JIKA MODE OTOMATIS SINKRON KALIMAT
+    const kodeMode = document.getElementById('selModeTour').value;
+    const langkahList = susunLangkahMode(kodeMode);
     const bar = document.getElementById('barStepFill');
 
     for (let i = 0; i < langkahList.length; i++) {
@@ -692,24 +979,21 @@
       const step = langkahList[i];
       bar.style.width = `${((i + 1) / langkahList.length) * 100}%`;
 
-      // Teks di layar tetap tampil "NEEXA", sedangkan suara AI membaca "Nexa"!
+      elemenTargetAktif = null;
       subEl.textContent = step.teks;
-      try { if (step.aksi) step.aksi(iWin, iDoc); } catch (eAksi) {}
+      try { if (step.aksiAwal) step.aksiAwal(iWin, iDoc); } catch (eAksi) {}
 
-      await jedaMs(250);
-      await arahkanKeSelectorAsli(step.target, true);
-
-      await ucapkanNarasi(step.teks, 'id-ID');
+      await jedaMs(200);
+      await jalankanStepDenganSinkronCues(step, iWin, iDoc);
       if (batalTur) break;
 
       if (step.contohJepang) {
         subEl.textContent = `🔊 Contoh Suara AI Sensei: 「${step.contohJepang}」`;
-        await ucapkanNarasi(step.contohJepang, 'ja-JP', 'female');
+        await ucapkanNarasiMurni(step.contohJepang, 'ja-JP', 'female');
       }
-      await jedaMs(380);
+      await jedaMs(350);
     }
 
-    // Kembalikan tampilan ke Dashboard bersih di akhir tur
     try { siapkanDashboardBersih(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (e) {}
     selesaikanStatusTur();
   }
@@ -717,9 +1001,15 @@
   async function mulaiRekamDanJalankanTur() {
     try {
       pastikanAudioContext();
+      const isCursorMode = document.getElementById('selGayaGerak').value === 'cursor';
+
       streamRekamLayar = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 30, preferCurrentTab: true },
         audio: true
+      });
+
+      streamRekamLayar.getVideoTracks()[0].addEventListener('ended', () => {
+        hentikanTurPaksa();
       });
 
       const FrameStage = document.getElementById('videoStageFrame');
@@ -743,7 +1033,7 @@
         if (potonganRekaman.length > 0) {
           const blobVideo = new Blob(potonganRekaman, { type: mimePilihan });
           const urlVid = URL.createObjectURL(blobVideo);
-          const kode = document.getElementById('selModeTour').value;
+          const kode = isCursorMode ? 'MANUAL' : document.getElementById('selModeTour').value;
           const btnDl = document.getElementById('linkDownloadVideo');
           btnDl.href = urlVid;
           btnDl.download = `Panduan-NEEXA-${kode}.webm`;
@@ -757,8 +1047,11 @@
 
       await jalankanTur(true);
 
-      await jedaMs(500);
-      if (perekamLayar && perekamLayar.state !== 'inactive') perekamLayar.stop();
+      // Pada mode Ikut Kursor, rekaman terus berjalan mengikuti eksplorasimu sampai kamu klik "Stop Sharing" di bar Chrome atas!
+      if (!isCursorMode) {
+        await jedaMs(500);
+        if (perekamLayar && perekamLayar.state !== 'inactive') perekamLayar.stop();
+      }
     } catch (err) {
       document.body.classList.remove('recording-clean');
       alert('Perekaman dibatalkan. Pastikan memilih Tab Studio ini dan mencentang "Share tab audio".');
@@ -767,6 +1060,8 @@
 
   function hentikanTurPaksa() {
     batalTur = true;
+    modeInteraktifKursorAktif = false;
+    bersihkanSemuaTimerCues();
     if (sumberAudioAktif) { try { sumberAudioAktif.stop(); } catch (e) {} }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (perekamLayar && perekamLayar.state !== 'inactive') perekamLayar.stop();
@@ -775,7 +1070,9 @@
 
   function selesaikanStatusTur() {
     sedangBerjalan = false;
+    modeInteraktifKursorAktif = false;
     elemenTargetAktif = null;
+    bersihkanSemuaTimerCues();
     cancelAnimationFrame(rafTrackerId);
     holeEl.style.display = 'none';
     cursorEl.style.display = 'none';
