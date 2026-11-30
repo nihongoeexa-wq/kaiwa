@@ -58,12 +58,12 @@
       display: flex; flex-direction: column;
     }
     .video-frame.ratio-mobile  { width: 405px; height: 720px; border-radius: 24px; }
-    .video-frame.ratio-desktop { width: 1120px; height: 630px; border-radius: 16px; }
+    .video-frame.ratio-desktop { width: 1024px; height: 576px; border-radius: 16px; }
 
-    /* KANVAS AUTO-RENDER VIDEO OTOMATIS */
+    /* KANVAS AUTO-RENDER VIDEO OTOMATIS (MENUTUPI SELURUH FRAME TERMASUK DOCK SUBTITLE) */
     #autoRenderCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      z-index: 135; display: none; background: #F4F7FA;
+      z-index: 135; display: none; background: #0b1120;
     }
     #autoRenderCanvas.active { display: block; }
     #badgeSedangRender {
@@ -77,27 +77,51 @@
     .step-progress-top { height: 4px; background: #1e293b; width: 100%; flex-shrink: 0; z-index: 120; }
     .step-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width 0.35s ease; }
 
-    .viewport-mask { position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden; background: #F4F7FA; }
+    /* PANGGUNG APLIKASI UTUH DI ATAS (BEBAS TERTUTUP SUBTITLE!) */
+    .viewport-mask { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; background: #F4F7FA; }
 
-    /* RIG KAMERA SINEMATIK (0.5s ease-out saat fokus, 0.22s ease-in saat kembali terang) */
+    /* DOCK KHUSUS SUBTITLE DI BAWAH LAYAR (TIDAK MENUTUPI KONTEN APLIKASI SAMA SEKALI) */
+    .caption-dock {
+      height: 130px; width: 100%; flex-shrink: 0;
+      background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+      border-top: 2px solid #eab308;
+      padding: 10px 16px 12px 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; z-index: 120; text-align: center;
+    }
+    .video-frame.ratio-desktop .caption-dock { height: 104px; padding: 8px 40px; }
+
+    .caption-speaker-pill {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 20px;
+      background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    .promo-caption-card {
+      color: #ffffff; font-size: 12.5px; font-weight: 700; line-height: 1.48;
+      max-width: 96%; margin: 0; opacity: 0; transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .video-frame.ratio-desktop .promo-caption-card { font-size: 14px; max-width: 820px; }
+    .promo-caption-card.show { opacity: 1; transform: translateY(0); }
+
+    /* RIG KAMERA SINEMATIK */
     #cameraRig {
       position: absolute; inset: 0; width: 100%; height: 100%;
       transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px) scale(1);
-      transition: transform 0.5s ease-out;
+      transition: transform 0.48s ease-out;
       will-change: transform;
     }
     #cameraRig.fast-reset { transition: transform 0.22s ease-in !important; }
 
     #realAppFrame { width: 100%; height: 100%; border: none; display: block; background: #F4F7FA; }
 
-    /* LAPISAN DIM & SPOTLIGHT (IKUT BERGERAK PRESISI DI DALAM CAMERA RIG!) */
     #rigOverlay {
       position: absolute; inset: 0; pointer-events: none; z-index: 60; overflow: hidden;
     }
     #ambientFallbackDim {
-      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.42);
-      opacity: 0; transition: opacity 0.5s ease-out; pointer-events: none;
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.35);
+      opacity: 0; transition: opacity 0.45s ease-out; pointer-events: none;
     }
     #ambientFallbackDim.active { opacity: 1; }
     #ambientFallbackDim.fast-reset { transition: opacity 0.22s ease-in !important; }
@@ -105,17 +129,17 @@
     #spotlightHole {
       position: absolute; opacity: 0; border-radius: 14px;
       border: 3px solid #facc15;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.54), 0 0 26px rgba(250, 204, 21, 0.9);
-      transition: top 0.5s ease-out, left 0.5s ease-out, width 0.5s ease-out, height 0.5s ease-out, opacity 0.5s ease-out;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.56), 0 0 24px rgba(250, 204, 21, 0.9);
+      transition: top 0.45s ease-out, left 0.45s ease-out, width 0.45s ease-out, height 0.45s ease-out, opacity 0.4s ease-out;
       will-change: top, left, width, height, opacity;
     }
     #spotlightHole.visible { opacity: 1; }
     #spotlightHole.fast-reset { transition: opacity 0.22s ease-in !important; }
 
     #svgCursor {
-      position: absolute; width: 34px; height: 34px; opacity: 0; z-index: 75;
+      position: absolute; width: 32px; height: 32px; opacity: 0; z-index: 75;
       transform-origin: 0px 0px;
-      transition: top 0.5s ease-out, left 0.5s ease-out, opacity 0.3s ease, transform 0.16s ease;
+      transition: top 0.45s ease-out, left 0.45s ease-out, opacity 0.25s ease, transform 0.16s ease;
       filter: drop-shadow(0 5px 10px rgba(0,0,0,0.45));
     }
     #svgCursor.visible { opacity: 1; }
@@ -131,27 +155,8 @@
       100% { transform: scale(1.95); opacity: 0; }
     }
 
-    /* KARTU PENJELASAN PROMOSI (NYAMAN DIBACA, BISA DI TENGAH SAAT SAFE FALLBACK) */
-    .promo-caption-card {
-      position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 105;
-      background: rgba(15, 23, 42, 0.93); color: #ffffff; backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(250, 204, 21, 0.65); border-radius: 16px;
-      padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.5;
-      box-shadow: 0 14px 32px rgba(0,0,0,0.45); pointer-events: none;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity 0.35s ease-out, transform 0.35s ease-out, top 0.3s ease, bottom 0.3s ease;
-    }
-    .promo-caption-card.show { opacity: 1; transform: translateY(0); }
-    .promo-caption-card.pos-top { bottom: auto; top: 14px; }
-    .promo-caption-card.pos-center {
-      bottom: auto; top: 50%; transform: translateY(-50%) scale(0.98);
-      border-width: 2px; padding: 18px 20px; font-size: 13.5px;
-    }
-    .promo-caption-card.pos-center.show { transform: translateY(-50%) scale(1); }
-
-    /* LAYAR PRELOAD AUDIO CLOUD TTS (ANTI BUFFERING DI TENGAH VIDEO) */
     #preloadOverlay {
-      position: absolute; inset: 0; z-index: 150; background: rgba(15, 23, 42, 0.92);
+      position: absolute; inset: 0; z-index: 150; background: rgba(15, 23, 42, 0.93);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center; backdrop-filter: blur(6px);
     }
@@ -163,7 +168,6 @@
       width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width 0.25s ease;
     }
 
-    /* MODAL PANDUAN REKAM LAYAR KHUSUS HP (ANDROID / IOS) */
     #mobileGuideModal {
       position: fixed; inset: 0; z-index: 999; background: rgba(11, 17, 32, 0.85);
       display: none; align-items: center; justify-content: center; padding: 18px; backdrop-filter: blur(5px);
@@ -176,7 +180,7 @@
     }
 
     @media (max-width: 600px) {
-      .video-frame.ratio-mobile { width: 100%; max-width: 412px; height: 78dvh; }
+      .video-frame.ratio-mobile { width: 100%; max-width: 405px; height: 78dvh; }
     }
   </style>
 </head>
@@ -187,13 +191,19 @@
     <div class="ctrl-group">
       <strong style="font-size:13px; color:#38bdf8;"><i class="fas fa-clapperboard"></i> NEEXA Studio:</strong>
       <select id="selModeTour" class="ctrl-select">
-        <option value="PENGGUNA_BARU">1. PENGGUNA_BARU (Mulai Google, Uji Suara & Beranda)</option>
-        <option value="NAVIGASI_TOUR_1">2A. NAVIGASI_TOUR 1 (Peta Progres, Bertahap vs Live & Survival)</option>
-        <option value="NAVIGASI_TOUR_2">2B. NAVIGASI_TOUR 2 (Leaderboard, Bursa Job, Toko & Koin)</option>
-        <option value="BLJ_KN" selected>3. Mode BLJ_KN (Belajar Percakapan s/d Rapor Evaluasi)</option>
-        <option value="BLJ_KL">4. Mode BLJ_KL (Telepon Live Real-Time & Argo Hemat)</option>
-        <option value="MST_JOB">5. Mode MST_JOB (Simulasi Wawancara HRD & Bursa Job)</option>
-        <option value="TOKO_KOIN">6. Mode TOKO_KOIN (Top-Up 24 Jam, Voucher & Tukar Koin)</option>
+        <optgroup label="🔥 KELOMPOK 1 — Onboarding & Uji Suara (Modular Presisi)">
+          <option value="K1_01_LOGIN_TUJUAN" selected>Klip 1.1 — Login Google, Isi Identitas &amp; Fungsi 3 Tujuan</option>
+          <option value="K1_02A_BELAJAR">Klip 1.2A — Cabang "Belajar Bicara" (Sertifikat / Modul &amp; Bab)</option>
+          <option value="K1_02B_WAWANCARA">Klip 1.2B — Cabang "Wawancara Kerja" (Sertifikat &amp; SSW)</option>
+          <option value="K1_02C_TERBANG">Klip 1.2C — Cabang "Persiapan Terbang" (Bidang &amp; Kekhawatiran)</option>
+          <option value="K1_03_UJI_SUARA">Klip 1.3 — Simulasi Uji Suara (Cowok JP vs AI Cewek JP), Mode Chat &amp; Tiket Gratis</option>
+        </optgroup>
+        <optgroup label="📦 Klip Lainnya (Kelompok 2 & 3 Menyusul)">
+          <option value="BLJ_KN">Draft — Belajar Percakapan s/d Rapor</option>
+          <option value="BLJ_KL">Draft — Percakapan Live Real-Time</option>
+          <option value="MST_JOB">Draft — Wawancara HRD &amp; Bursa Job</option>
+          <option value="TOKO_KOIN">Draft — Toko Tiket &amp; Tukar Koin</option>
+        </optgroup>
       </select>
 
       <select id="selRasioLayar" class="ctrl-select" onchange="ubahRasioPanggung()">
@@ -202,16 +212,16 @@
       </select>
 
       <select id="selGenderNarator" class="ctrl-select" onchange="bersihkanCacheAudioJikaGantiSuara()">
-        <option value="female" selected>🎙️ Cloud TTS Wanita (Aoede HD)</option>
-        <option value="male">🎙️ Cloud TTS Pria (Puck HD)</option>
+        <option value="female" selected>🎙️ Suara Cewek Gen-Z (Aoede HD)</option>
+        <option value="male">🎙️ Suara Cowok Gen-Z (Puck HD)</option>
       </select>
     </div>
 
     <div class="ctrl-group">
-      <button id="btnPreviewTour" class="sbtn sbtn-play" onclick="mulaiAlurStudio({ fullscreenBersih: false, rekamTab: false })">
+      <button id="btnPreviewTour" class="sbtn sbtn-play" onclick="mulaiAlurStudio({ fullscreenBersih: false })">
         <i class="fas fa-play"></i> Putar Preview
       </button>
-      <button id="btnFullscreenClean" class="sbtn sbtn-full" onclick="mulaiAlurStudio({ fullscreenBersih: true, rekamTab: false })" title="Sembunyikan bar biru selama video berjalan (Cocok untuk Screen Recorder HP)">
+      <button id="btnFullscreenClean" class="sbtn sbtn-full" onclick="mulaiAlurStudio({ fullscreenBersih: true })">
         <i class="fas fa-expand"></i> Preview Fullscreen
       </button>
       <button id="btnRecordTour" class="sbtn sbtn-rec" onclick="renderOtomatisDanDownloadVideo()">
@@ -220,7 +230,7 @@
       <button id="btnStopTour" class="sbtn sbtn-stop" onclick="hentikanTurPaksa()" disabled>
         <i class="fas fa-stop"></i> Stop
       </button>
-      <a id="linkDownloadVideo" class="sbtn sbtn-dl" style="display:none;" download="Promo-NEEXA.mp4">
+      <a id="linkDownloadVideo" class="sbtn sbtn-dl" style="display:none;" download="Panduan-NEEXA.mp4">
         <i class="fas fa-download"></i> Download Video
       </a>
     </div>
@@ -231,8 +241,8 @@
     <div id="videoStageFrame" class="video-frame ratio-mobile">
       <div class="step-progress-top"><div id="barStepFill" class="step-progress-fill"></div></div>
 
+      <!-- AREA UI APLIKASI (ATAS) -->
       <div class="viewport-mask" id="viewportMask" ondblclick="if(sedangBerjalan) hentikanTurPaksa();">
-        <!-- RIG KAMERA (UNTUK MODE LIVE PREVIEW) -->
         <div id="cameraRig">
           <iframe id="realAppFrame" title="NEEXA Real UI Demo"></iframe>
 
@@ -244,15 +254,19 @@
             </svg>
           </div>
         </div>
+      </div>
 
-        <!-- KARTU PENJELASAN PROMOSI (MODE PREVIEW) -->
+      <!-- DOCK KHUSUS SUBTITLE DI BAWAH (0% MENUTUPI UI APLIKASI!) -->
+      <div class="caption-dock" id="captionDock">
+        <span class="caption-speaker-pill" id="speakerPillLabel">🎙️ PANDUAN NEEXA</span>
         <div id="promoCaptionCard" class="promo-caption-card show">
-          Menyiapkan akun demo mandiri <b>Budi Pratama</b>...
+          Menyiapkan panggung aplikasi <b>NEEXA</b>...
         </div>
+      </div>
 
-        <!-- KANVAS RENDER VIDEO OTOMATIS (TANPA REKAM LAYAR) -->
-        <canvas id="autoRenderCanvas"></canvas>
-        <div id="badgeSedangRender"><i class="fas fa-circle fa-beat-fade"></i> Merender Video Otomatis...</div>
+      <!-- KANVAS RENDER VIDEO OTOMATIS & OVERLAY PERSIAPAN (MENCAKUP PENUH ATAS + BAWAH) -->
+      <canvas id="autoRenderCanvas"></canvas>
+      <div id="badgeSedangRender"><i class="fas fa-circle fa-beat-fade"></i> Merender Video Otomatis...</div>
 
         <!-- OVERLAY PRE-LOAD CLOUD TTS -->
         <div id="preloadOverlay">
@@ -523,6 +537,8 @@
     <\/script>`;
   }
 
+  const speakerPillEl = document.getElementById('speakerPillLabel');
+
   async function muatIframeAplikasiDemoMandiri() {
     try {
       const resHtml = await fetch('index.html', { cache: 'no-store' });
@@ -532,7 +548,11 @@
       const baseHref = `<base href="${new URL('.', window.location.href).href}">`;
       const mockScript = buatScriptMockBackendIframe();
 
-      // Pastikan panel debug lokal (Preview UI hitam) tidak pernah muncul saat rekaman meskipun dites di localhost!
+      // Samakan versi FontAwesome 6.4.0 dengan halaman induk agar ikon Google dll tajam 100% (tidak jadi kotak □)
+      rawHtml = rawHtml.replace(
+        /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[^"']+\/css\/all\.min\.css/g,
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+      );
       rawHtml = rawHtml.replace(
         /function\s+apakahModePreviewLokal\s*\(\)\s*\{/,
         'function apakahModePreviewLokal() { return false;'
@@ -546,14 +566,13 @@
 
       setTimeout(() => {
         iframeSiap = true;
-        captionEl.innerHTML = `✅ Akun Demo <b>Budi Pratama</b> (JFT-Basic A2 / N4 • 15 Tiket) siap! Pilih Mode di atas lalu klik <b>Putar Preview</b> atau <b>Rekam Video</b>.`;
-      }, 650);
+        captionEl.innerHTML = `✅ Panggung siap! Pilih klip <b>Kelompok 1</b> di atas lalu klik <b>Buat &amp; Download Video (Otomatis)</b>.`;
+      }, 700);
     } catch (err) {
-      // Fallback jika dibuka langsung lewat file:// lokal
       frameEl.src = 'index.html';
       frameEl.onload = () => {
         iframeSiap = true;
-        captionEl.innerHTML = `✅ Halaman siap! Pilih Mode di atas lalu klik Putar Preview.`;
+        captionEl.innerHTML = `✅ Panggung siap! Pilih klip di atas lalu mulai.`;
       };
     }
   }
@@ -564,29 +583,25 @@
     resetKameraNormal(true);
   }
 
-  function bersihkanCacheAudioJikaGantiSuara() {
-    // Cache dibedakan otomatis berdasarkan gender narator
-  }
-
-  function apakahPerangkatMobile() {
-    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
-           !navigator.mediaDevices ||
-           typeof navigator.mediaDevices.getDisplayMedia !== 'function';
-  }
-
+  function bersihkanCacheAudioJikaGantiSuara() {}
   function tutupModalPanduanHP() {
     document.getElementById('mobileGuideModal').classList.remove('show');
   }
 
   // =========================================================================
-  // 2. NASKAH 7 MODE PROMOSI (KALIMAT PENDEK 12-15 KATA + SSML BREAK 350ms)
+  // 2. NASKAH KELOMPOK 1 (BAHASA GEN-Z NATURAL + DIALOG USER PRIA & AI WANITA)
   // =========================================================================
-  function siapkanSsmlFonetikId(teksDenganBreak) {
-    return String(teksDenganBreak || '')
+  function siapkanTeksFonetikId(rawText) {
+    // Ubah <break> menjadi jeda koma/titik alami agar Chirp3-HD langsung merender dengan napas manusia asli!
+    return String(rawText || '')
+      .replace(/<break[^>]*>/gi, ', ')
       .replace(/NEEXA|Neexa|neexa/g, 'Nexa')
+      .replace(/nge-blank|ngeblank/gi, 'ngebleng')
       .replace(/Lynk\.id|lynkid/gi, 'Link Aidi')
       .replace(/\bJFT-Basic\b/gi, 'J F T Basic')
       .replace(/\bJFT-A2\b/gi, 'J F T A dua')
+      .replace(/\bSSW\b/g, 'S S W')
+      .replace(/\bJLPT\b/g, 'J L P T')
       .replace(/\bN4\b/g, 'N empat')
       .replace(/\bN5\b/g, 'N lima')
       .replace(/\bTSK\b/g, 'T S K')
@@ -595,13 +610,12 @@
       .replace(/Bunpou|bunpou/g, 'bunpo')
       .replace(/Jikoshoukai|jikoshoukai/g, 'jikosyokai')
       .replace(/Shibou Douki|shibou douki/g, 'syibo doki')
-      .replace(/Mensetsu|mensetsu/g, 'mensetsu')
-      .replace(/Shokyu|shokyu/g, 'syokyu')
-      .replace(/Chukyu|chukyu/g, 'cukyu');
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
-  function bersihkanTagUntukLayar(teksDenganBreak) {
-    return String(teksDenganBreak || '')
+  function bersihkanTagUntukLayar(teksRaw) {
+    return String(teksRaw || '')
       .replace(/<break[^>]*>/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -611,312 +625,452 @@
     d.getElementById('onboardingModal')?.classList.add('hidden');
     d.getElementById('modalRingkasanSesi')?.classList.add('hidden');
     d.getElementById('modalPenolakanJob')?.classList.add('hidden');
+    d.getElementById('barUjiSuaraTertunda')?.classList.add('hidden');
     w.showView('dashboard');
+  }
+
+  function siapkanModalStep1Bersih(w, d, isiNamaDanGender = true) {
+    resetKeBerandaDemo(w, d);
+    d.getElementById('onboardingModal')?.classList.remove('hidden');
+    ['wizStep1', 'wizStep2', 'wizStep3', 'wizStep4'].forEach(id => d.getElementById(id)?.classList.add('hidden'));
+    d.getElementById('wizStep1')?.classList.remove('hidden');
+    d.getElementById('onboardMsg').className = 'msg';
+    if (isiNamaDanGender) {
+      d.getElementById('onboardNama').value = 'Budi';
+      w.pilihGenderUI('onboard', 'male');
+    } else {
+      d.getElementById('onboardNama').value = '';
+      w.pilihGenderUI('onboard', '');
+    }
   }
 
   function ambilSkenarioMode(kodeMode) {
     const SKENARIO = {
 
-      // 1. PENGGUNA_BARU
-      PENGGUNA_BARU: [
+      // =====================================================================
+      // KLIP 1.1: LOGIN GOOGLE, ISI IDENTITAS & FUNGSI MEMILIH 3 TUJUAN
+      // =====================================================================
+      K1_01_LOGIN_TUJUAN: [
         {
-          narasi: 'Sudah hafal banyak kosakata Jepang, tapi mendadak kaku saat diajak bicara? <break time="350ms"/> Di NEEXA, kamu bisa mulai latihan hanya dengan satu klik akun Google.',
-          bukaTampilan: (w, d) => {
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Udah lulus ujian bahasa Jepang, tapi mendadak nge-blank pas diajak ngobrol atau mensetsu? Di NEEXA, kamu bisa latih reflek bicara bareng AI Sensei kapan aja tanpa rasa canggung!',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('onboardingModal')?.classList.add('hidden');
+            w.showView('login');
+            if (w.bukaSubLandingPage) w.bukaSubLandingPage('home');
+          },
+          target: ['#lpSectionHome .hero-text-box h1', '#lpSectionHome .lp-hero-sub'],
+          klikVisual: false,
+          tanpaZoom: true
+        },
+        {
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Cara masuknya praktis banget, nggak pakai ribet daftar manual. Cukup klik tombol Mulai dengan Google, dan akun belajarmu langsung siap dipakai!',
+          bukaTampilan: async (w, d) => {
             d.getElementById('onboardingModal')?.classList.add('hidden');
             w.showView('login');
             if (w.bukaSubLandingPage) w.bukaSubLandingPage('home');
           },
           target: '#lpSectionHome .btn-mulai',
-          klikVisual: true
+          klikVisual: true,
+          tanpaZoom: true
         },
         {
-          narasi: 'Cukup kenalkan nama panggilanmu dan pilih fokus tujuan yang paling kamu butuhkan. <break time="350ms"/> Mulai dari latihan bicara harian hingga persiapan wawancara kerja ke Jepang.',
-          bukaTampilan: (w, d) => {
-            resetKeBerandaDemo(w, d);
-            w.bukaModalOnboarding(false);
-            d.getElementById('onboardNama').value = 'Budi Pratama';
-            w.pilihGenderUI('onboard', 'male');
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Begitu masuk, isi dulu nama panggilan dan jenis kelaminmu ya. Ini penting supaya AI Sensei menyapamu dengan pas dan menyesuaikan simulasi aturan kerja di Jepang.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+          },
+          target: ['#onboardNama', '#wizStep1 .gender-btn-group'],
+          klikVisual: true,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Terakhir, pilih tujuan utamamu pakai NEEXA. Jawabanmu di sini dipakai sistem buat memetakan dan merekomendasikan kamu harus mulai belajar dari mana biar tepat sasaran!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+          },
+          target: ['#btnTujuanA', '#btnTujuanB', '#btnTujuanC'],
+          klikVisual: false,
+          tanpaZoom: true
+        }
+      ],
+
+      // =====================================================================
+      // KLIP 1.2A: CABANG TUJUAN "BELAJAR BICARA" (BERHENTI SEBELUM UJI SUARA)
+      // =====================================================================
+      K1_02A_BELAJAR: [
+        {
+          labelSpeaker: '🎙️ CABANG: BELAJAR BICARA',
+          narasi: 'Kalau kamu pengen melancarkan percakapan harian sesuai materi kelas, klik kartu tujuan Belajar Bicara.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
           },
           target: '#btnTujuanA',
-          klikVisual: true
+          klikVisual: true,
+          tanpaZoom: true
         },
         {
-          narasi: 'Belum punya sertifikat bukan masalah, cukup sesuaikan dengan bab terakhirmu di kelas. <break time="350ms"/> Sistem mengunci kosakata AI agar tidak bocor melebihi materi yang kamu pelajari.',
-          bukaTampilan: (w, d) => {
-            d.getElementById('onboardNama').value = 'Budi Pratama';
-            w.pilihGenderUI('onboard', 'male');
-            w.pilihKartuTujuanWizard('A');
+          labelSpeaker: '🎙️ CABANG: BELAJAR BICARA',
+          narasi: 'Sistem bakal menanyakan apakah kamu udah punya sertifikat bahasa Jepang atau belum. Kalau udah punya seperti JLPT atau JFT-Basic, kamu tinggal pilih levelnya.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('A');
+          },
+          target: '#grupStatusSertifWiz',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎙️ CABANG: BELAJAR BICARA',
+          narasi: 'Kalau belum punya sertifikat juga aman banget! Klik Belum, lalu pilih modul buku yang kamu pakai belajar, seperti Minna no Nihongo, Irodori, atau Marugoto.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('A');
+            w.pilihStatusSertifWizard(false);
+          },
+          target: '#grupBukuWiz',
+          klikVisual: true,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎙️ CABANG: BELAJAR BICARA',
+          narasi: 'Pilih kamu udah belajar sampai bab berapa. Info modul dan bab ini dipakai NEEXA buat mengunci kosakata AI supaya pas sama materimu, sebelum dites lewat Uji Kemampuan!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('A');
             w.pilihStatusSertifWizard(false);
             const btnMinna = d.querySelector('#grupBukuWiz .wiz-buku-btn');
             if (btnMinna) w.pilihBukuWizard('MINNA', btnMinna);
             const selBab = d.getElementById('wizSelectBabBuku');
             if (selBab) selBab.value = 'Minna Bab 13';
           },
-          target: '#wrapPilihBabBuku',
-          klikVisual: false
+          target: ['#wrapPilihBabBuku', '#wizStep2 button[onclick="lanjutKeGerbangUjiKemampuan()"]'],
+          klikVisual: false,
+          tanpaZoom: true
+        }
+      ],
+
+      // =====================================================================
+      // KLIP 1.2B: CABANG TUJUAN "WAWANCARA KERJA" (BERHENTI SEBELUM UJI SUARA)
+      // =====================================================================
+      K1_02B_WAWANCARA: [
+        {
+          labelSpeaker: '🎙️ CABANG: WAWANCARA KERJA',
+          narasi: 'Buat kamu yang fokus mengejar lolos mensetsu perusahaan Jepang, pilih kartu tujuan Wawancara Kerja.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+          },
+          target: '#btnTujuanB',
+          klikVisual: true,
+          tanpaZoom: true
         },
         {
-          narasi: 'Coba dulu simulasi suara singkat tiga giliran secara gratis tanpa potong tiket. <break time="350ms"/> AI langsung mendiagnosis levelmu sekaligus mencairkan bonus tiket latihan pertamamu.',
-          bukaTampilan: (w, d) => {
+          labelSpeaker: '🎙️ CABANG: WAWANCARA KERJA',
+          narasi: 'Kalau udah pegang sertifikat bahasa seperti JFT-Basic A2 atau JLPT N4, klik Sudah lalu pilih jenis sertifikatmu. Kalau belum punya, kamu tetap bisa pilih modul bukumu dulu kok!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('B');
+            w.pilihStatusSertifWizard(true);
+            const btns = d.querySelectorAll('#grupJenisSertifWiz .wiz-sertif-btn');
+            if (btns[1]) w.pilihJenisSertifWizard('JFT', btns[1]);
+          },
+          target: ['#grupStatusSertifWiz', '#wrapDropdownLevelSertif'],
+          klikVisual: true,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎙️ CABANG: WAWANCARA KERJA',
+          narasi: 'Lanjut pilih sertifikat bidang SSW yang kamu miliki. Data ini dipakai sistem buat mengarahkan rekomendasi latihan wawancara yang sesuai bidang kerjamu, sebelum lanjut ke Uji Kemampuan!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('B');
+            w.pilihStatusSertifWizard(true);
+            const btns = d.querySelectorAll('#grupJenisSertifWiz .wiz-sertif-btn');
+            if (btns[1]) w.pilihJenisSertifWizard('JFT', btns[1]);
+            w.pilihStatusSswWizard(true);
+            const selSsw = d.getElementById('wizSelectBidangSSW');
+            if (selSsw) selSsw.value = 'Pengolahan Makanan';
+          },
+          target: ['#areaTanyaSSW', '#wizStep2 button[onclick="lanjutKeGerbangUjiKemampuan()"]'],
+          klikVisual: false,
+          tanpaZoom: true
+        }
+      ],
+
+      // =====================================================================
+      // KLIP 1.2C: CABANG TUJUAN "PERSIAPAN TERBANG" (BERHENTI SEBELUM UJI SUARA)
+      // =====================================================================
+      K1_02C_TERBANG: [
+        {
+          labelSpeaker: '🎙️ CABANG: PERSIAPAN TERBANG',
+          narasi: 'Udah lolos job dan tinggal menghitung hari berangkat ke Jepang? Klik kartu tujuan Persiapan Terbang!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+          },
+          target: '#btnTujuanC',
+          klikVisual: true,
+          tanpaZoom: true
+        },
+        {
+          labelSpeaker: '🎙️ CABANG: PERSIAPAN TERBANG',
+          narasi: 'Pilih bidang kerjamu nanti di Jepang dan isi perkiraan jadwal keberangkatanmu.',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('C');
+            d.getElementById('wizTerbangBidang').value = 'Pengolahan Makanan';
+            d.getElementById('wizTerbangJadwal').value = '2027-02';
+            d.getElementById('wizTerbangKhawatir').value = '';
+          },
+          target: ['#wizTerbangBidang', '#wizTerbangJadwal'],
+          klikVisual: true,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎙️ CABANG: PERSIAPAN TERBANG',
+          narasi: 'Tulis juga hal yang paling bikin kamu khawatir setiba di Jepang. Info ini dipakai NEEXA buat mengarahkan simulasi survival yang paling kamu butuhkan setelah Uji Kemampuan!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            await w.pilihKartuTujuanWizard('C');
+            d.getElementById('wizTerbangBidang').value = 'Pengolahan Makanan';
+            d.getElementById('wizTerbangJadwal').value = '2027-02';
+            d.getElementById('wizTerbangKhawatir').value = 'Takut bingung saat pemeriksaan imigrasi bandara dan urus Zairyu Card di Balai Kota.';
+          },
+          target: ['#wizTerbangKhawatir', '#wizStep2 button[onclick="lanjutKeGerbangUjiKemampuan()"]'],
+          klikVisual: false,
+          tanpaZoom: true
+        }
+      ],
+
+      // =====================================================================
+      // KLIP 1.3: UJI SUARA (COWOK JP vs AI CEWEK JP), MODE CHAT & TIKET GRATIS
+      // =====================================================================
+      K1_03_UJI_SUARA: [
+        {
+          labelSpeaker: '🎙️ TAHAP UJI KEMAMPUAN SUARA',
+          narasi: 'Sekarang masuk ke Uji Kemampuan! Di sini AI Sensei mengetes kemampuan aslimu lewat tiga percakapan singkat sesuai materi pilihanmu. Klik mikrofon dan sapa Sensei duluan ya!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            w.KAIWA_USER.konteksKalibrasi = 'Minna Bab 13';
             w.mulaiRuangUjiKemampuan('SUARA');
-            w.tambahChatMiniUji('user', 'こんにちは！よろしくお願いします。');
-            w.tambahChatMiniUji('ai', 'こんにちは！今、何がいちばん欲しいですか？');
           },
           target: '#btnMicUji',
-          klikVisual: true
+          klikVisual: true,
+          tanpaZoom: true,
+          transisiHalus: true
         },
         {
-          narasi: 'Begitu masuk beranda, target harianmu sudah tersusun rapi tanpa bingung mulai dari mana. <break time="350ms"/> Satu klik langsung membawamu ke latihan yang paling pas hari ini.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('dashboard'); },
-          target: '#tab-dashboard .welcome-banner',
-          klikVisual: false
+          bahasa: 'ja-JP',
+          suaraGender: 'male',
+          labelSpeaker: '🗣️ USER (SUARA COWOK)',
+          teksLayar: '「こんにちは！はじめまして、よろしくお願いします。」',
+          narasi: 'こんにちは！はじめまして、よろしくお願いします。',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            w.KAIWA_USER.konteksKalibrasi = 'Minna Bab 13';
+            w.mulaiRuangUjiKemampuan('SUARA');
+            d.getElementById('statusSuaraUji').innerText = '🔴 Sedang mendengarkan sapaanmu...';
+            d.getElementById('btnMicUji').style.background = '#b91c1c';
+            w.tambahChatMiniUji('user', 'こんにちは！はじめまして、よろしくお願いします。');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
         },
         {
-          narasi: 'Pangkat belajarmu terus naik seiring jam terbang bicara yang kamu kumpulkan. <break time="350ms"/> Jumlah sesi, tabungan koin emas, dan sisa tiket selalu terpantau transparan.',
-          bukaTampilan: (w, d) => { w.bukaTab('dashboard'); },
-          target: '.top-header',
-          klikVisual: false
+          bahasa: 'ja-JP',
+          suaraGender: 'female',
+          labelSpeaker: '👩‍🏫 AI SENSEI (SUARA CEWEK)',
+          teksLayar: '「こんにちは！今、何がいちばん欲しいですか？」',
+          narasi: 'こんにちは！今、何がいちばん欲しいですか？',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('indikatorGiliranUji').innerText = 'Giliran 1 / 3';
+            d.getElementById('statusSuaraUji').innerText = '🔊 Dengarkan pertanyaan AI Sensei...';
+            d.getElementById('btnMicUji').style.background = '#ef4444';
+            w.tambahChatMiniUji('ai', 'こんにちは！今、何がいちばん欲しいですか？');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
         },
         {
-          narasi: 'Peta Progres otomatis menandai bab yang lulus dan menyiapkan tantangan berikutnya. <break time="350ms"/> Grafik nilaimu pun terekam rapi agar peningkatan bicaramu terlihat nyata.',
-          bukaTampilan: (w, d) => { w.bukaTab('progres'); },
-          target: '.progres-rek-card-besar',
-          klikVisual: false
+          bahasa: 'ja-JP',
+          suaraGender: 'male',
+          labelSpeaker: '🗣️ USER — PERCAKAPAN 1 / 3',
+          teksLayar: '「今、新しいパソコンがいちばん欲しいです。」',
+          narasi: '今、新しいパソコンがいちばん欲しいです。',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('statusSuaraUji').innerText = '🔴 Menjawab Giliran 1 / 3...';
+            w.tambahChatMiniUji('user', '今、新しいパソコンがいちばん欲しいです。');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          bahasa: 'ja-JP',
+          suaraGender: 'female',
+          labelSpeaker: '👩‍🏫 AI SENSEI — PERCAKAPAN 2 / 3',
+          teksLayar: '「いいですね！つぎの休みに、どこへ行きたいですか？」',
+          narasi: 'いいですね！つぎの休みに、どこへ行きたいですか？',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('indikatorGiliranUji').innerText = 'Giliran 2 / 3';
+            d.getElementById('statusSuaraUji').innerText = '🔊 Dengarkan AI Sensei...';
+            w.tambahChatMiniUji('ai', 'いいですね！つぎの休みに、どこへ行きたいですか？');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          bahasa: 'ja-JP',
+          suaraGender: 'male',
+          labelSpeaker: '🗣️ USER — PERCAKAPAN 3 / 3',
+          teksLayar: '「友達と東京へ買い物に行きたいです。」',
+          narasi: '友達と東京へ買い物に行きたいです。',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('indikatorGiliranUji').innerText = 'Giliran 3 / 3';
+            d.getElementById('statusSuaraUji').innerText = '🔴 Menjawab Giliran 3 / 3...';
+            w.tambahChatMiniUji('user', '友達と東京へ買い物に行きたいです。');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          bahasa: 'ja-JP',
+          suaraGender: 'female',
+          labelSpeaker: '👩‍🏫 AI SENSEI — PENUTUP EVALUASI',
+          teksLayar: '「ありがとうございます！今のレベルがしっかり身についていますね。お疲れ様でした。」',
+          narasi: 'ありがとうございます！今のレベルがしっかり身についていますね。お疲れ様でした。',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('indikatorGiliranUji').innerText = 'Selesai • Skor 89/100';
+            d.getElementById('statusSuaraUji').innerText = '✅ Evaluasi selesai!';
+            w.tambahChatMiniUji('ai', 'ありがとうございます！今のレベルがしっかり身についていますね。お疲れ様でした。');
+          },
+          target: '#kotakChatUji',
+          klikVisual: false,
+          tanpaZoom: true
+        },
+        {
+          labelSpeaker: '💡 TIPS SAAT TEMPAT RAMAI',
+          narasi: 'Oh iya, kalau posisimu lagi di tempat berisik dan nggak kondusif buat ngomong, kamu boleh klik Mode Chat Singkat di bawah mikrofon dulu kok!',
+          bukaTampilan: async (w, d) => {
+            siapkanModalStep1Bersih(w, d, true);
+            w.KAIWA_USER.konteksKalibrasi = 'Minna Bab 13';
+            w.mulaiRuangUjiKemampuan('SUARA');
+          },
+          target: '#btnPindahModeChatUji',
+          klikVisual: true,
+          tanpaZoom: true
+        },
+        {
+          labelSpeaker: '⚠️ KUOTA TIKET GRATIS TERBATAS!',
+          narasi: 'Tapi ingat ya, mode chat belum mencairkan tiket gratis! Begitu tempatmu tenang, wajib ulangi Uji Suara lewat tombol pengingat di Beranda ini. Buruan sebelum kuota tiket gratisnya habis!',
+          bukaTampilan: async (w, d) => {
+            resetKeBerandaDemo(w, d);
+            w.bukaTab('dashboard');
+            d.getElementById('barUjiSuaraTertunda')?.classList.remove('hidden');
+            const bdg = d.getElementById('badgeVerifProfil');
+            if (bdg) { bdg.className = 'verif-avatar-badge verif-chat'; bdg.innerHTML = '<i class="fas fa-book"></i>'; }
+          },
+          target: '#barUjiSuaraTertunda',
+          klikVisual: true,
+          tanpaZoom: true
+        },
+        {
+          labelSpeaker: '📌 HASIL DIAGNOSIS & REKOMENDASI',
+          narasi: 'Begitu Uji Suara tuntas, sistem menggabungkan pilihan tujuan dan modulmu tadi dengan kemampuan aslimu dari tiga percakapan barusan, buat menentukan rekomendasi mulai belajar yang paling pas!',
+          bukaTampilan: async (w, d) => {
+            resetKeBerandaDemo(w, d);
+            d.getElementById('onboardingModal')?.classList.remove('hidden');
+            ['wizStep1', 'wizStep2', 'wizStep3'].forEach(id => d.getElementById(id)?.classList.add('hidden'));
+            d.getElementById('wizStep4')?.classList.remove('hidden');
+            d.getElementById('ikonHasilDiagnosis').innerText = '🎉';
+            d.getElementById('judulAtasDiagnosis').innerText = 'Selamat! Kemampuanmu Sesuai Pilihanmu';
+            d.getElementById('badgePangkatDiagnosis').innerText = '🌱 Kouhai';
+            d.getElementById('judulRekomendasiDiagnosis').innerText = 'Minna no Nihongo BAB 13 — Keinginan & Tujuan';
+            d.getElementById('teksAlasanDiagnosis').innerText = 'Hasil Evaluasi: 89/100. Pola kalimat keinginan dan tujuan kepergian pada 3 percakapan awal sudah dikuasai dengan baik sesuai profil Minna Bab 13.';
+            d.getElementById('boxRewardSuara')?.classList.remove('hidden');
+            d.getElementById('boxInfoTahanChat')?.classList.add('hidden');
+            d.getElementById('boxRewardSuara').innerHTML = `
+              <div style="font-size:14px; font-weight:900; color:#854d0e;">🎉 +30 Tiket Gratis Telah Cair ke Akunmu!</div>
+              <div style="font-size:11.5px; color:#713f12; margin-top:2px;">Centang Biru aktif & skor pembukamu tercatat di TOP GLOBAL Leaderboard.</div>`;
+          },
+          target: ['#kotakRekomendasiDiagnosis', '#kotakAlasanDiagnosis'],
+          klikVisual: false,
+          tanpaZoom: true,
+          transisiHalus: true
+        },
+        {
+          labelSpeaker: '🎉 TIKET GRATIS CAIR!',
+          narasi: 'Bonus tiket gratismu langsung cair ke saldo, profilmu resmi dapat centang biru, dan kamu siap tancap gas latihan bicara setiap hari di NEEXA!',
+          bukaTampilan: async (w, d) => {
+            d.getElementById('onboardingModal')?.classList.remove('hidden');
+            ['wizStep1', 'wizStep2', 'wizStep3'].forEach(id => d.getElementById(id)?.classList.add('hidden'));
+            d.getElementById('wizStep4')?.classList.remove('hidden');
+          },
+          target: ['#boxRewardSuara', '#wizStep4 button[onclick="tutupDiagnosisMasukProgres()"]'],
+          klikVisual: true,
+          tanpaZoom: true
         }
       ],
 
-      // 2A. NAVIGASI_TOUR_1
-      NAVIGASI_TOUR_1: [
-        {
-          narasi: 'Bingung menyusun urutan latihan bicara yang selaras dengan materi buku di kelas? <break time="350ms"/> Menu Progres menuntunmu naik tahap otomatis setiap kali menembus batas lulus.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('progres'); },
-          target: '#headerStickyProgres',
-          klikVisual: false
-        },
-        {
-          narasi: 'Ingin berlatih merangkai kalimat Jepang dengan tenang tanpa rasa takut salah? <break time="350ms"/> Mode Percakapan Bertahap memberimu ruang berpikir nyaman di setiap giliran bicara.',
-          bukaTampilan: (w, d) => { w.bukaTab('latihan-percakapan'); },
-          target: '#banner-percakapan-kn .page-hero-banner',
-          klikVisual: false
-        },
-        {
-          narasi: 'Mulai dari latihan fokus per bab, gabungan bab, hingga tema pemilik sertifikat. <break time="350ms"/> Tersedia pula ruang persiapan Mensetsu yang dirancang menyerupai seleksi perusahaan Jepang.',
-          bukaTampilan: (w, d) => { w.bukaTab('latihan-percakapan'); },
-          target: '#modul-tujuan-view .kategori-split-grid',
-          klikVisual: false
-        },
-        {
-          narasi: 'Saat kalimat dasarmu mulai lancar, tantang reflek telingamu di Percakapan Live. <break time="350ms"/> Rasakan sensasi menelepon langsung dua arah bersama tutor AI secara real-time.',
-          bukaTampilan: (w, d) => { w.bukaTab('latihan-live'); },
-          target: '#banner-percakapan-kl .page-hero-banner',
-          klikVisual: false
-        },
-        {
-          narasi: 'Latih juga simulasi hidup nyata sejak mendarat di bandara hingga membuka rekening bank. <break time="350ms"/> Seluruh evaluasi dan analisis kecepatan reflek bicaramu tersimpan utuh di Riwayat.',
-          bukaTampilan: (w, d) => { w.bukaHalamanGrafikRiwayat(); },
-          target: '#subViewGrafikRiwayat .score-chart-card',
-          klikVisual: false
-        }
-      ],
-
-      // 2B. NAVIGASI_TOUR_2
-      NAVIGASI_TOUR_2: [
-        {
-          narasi: 'Belajar mandiri kini terasa jauh lebih seru berkat papan klasemen nasional. <break time="350ms"/> Posisi tiga besarmu dan lencana siap kerja tampil mencolok bagi perekrut TSK.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('leaderboard'); },
-          target: '#wadahTabelLeaderboard',
-          klikVisual: false
-        },
-        {
-          narasi: 'NEEXA menghubungkan jam terbang latihanmu langsung menuju peluang karier nyata di Jepang. <break time="350ms"/> Cek rincian gaji dan jadwal wawancara resmi pada halaman Bursa Job.',
-          bukaTampilan: (w, d) => { w.bukaTab('joborder'); },
-          target: '#wadahKartuBursaJob .job-item-card',
-          klikVisual: false
-        },
-        {
-          narasi: 'Butuh tambahan tiket latihan kapan saja bahkan saat belajar tengah malam? <break time="350ms"/> Toko Tiket aktif otomatis dua puluh empat jam tanpa menunggu konfirmasi manual.',
-          bukaTampilan: (w, d) => { w.bukaTab('toko'); },
-          target: '#wadahTokoSatuan',
-          klikVisual: false
-        },
-        {
-          narasi: 'Ketekunan belajarmu selalu dihargai lewat tabungan koin emas di setiap sesi. <break time="350ms"/> Tukarkan koinmu menjadi puluhan hingga ratusan tiket latihan secara gratis.',
-          bukaTampilan: (w, d) => { w.bukaTab('tukar'); },
-          target: '#tab-tukar .page-hero-banner',
-          klikVisual: false
-        }
-      ],
-
-      // 3. BLJ_KN (STEP-BY-STEP BELAJAR PERCAKAPAN S/D RAPOR)
+      // Draft Kelompok 2 & 3 tetap tersimpan aman
       BLJ_KN: [
         {
-          narasi: 'Sering grogi saat diminta praktik Kaiwa langsung di depan teman sekelas? <break time="350ms"/> Di ruang Belajar Bertahap, kamu bebas melatih pelafalan kapan saja tanpa canggung.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('latihan-percakapan'); },
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Di ruang Belajar Bertahap, kamu bebas melatih pelafalan per bab sampai mendapat evaluasi Rapor AI secara otomatis.',
+          bukaTampilan: async (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('latihan-percakapan'); },
           target: '#modul-tujuan-view .kategori-card-tall:first-child',
           klikVisual: true
-        },
-        {
-          narasi: 'Pilih Shokyu untuk per bab, Chukyu untuk gabungan, atau Jokyu bagi pemilik sertifikat. <break time="350ms"/> Setiap level menjaga percakapan tetap pas dengan kemampuan tata bahasamu.',
-          bukaTampilan: (w, d) => { w.bukaKategoriTujuan('blj'); },
-          target: '#sub-tier-blj .tier-visual-card:first-child',
-          klikVisual: true
-        },
-        {
-          narasi: 'Cek target giliran bicara dan pilih karakter suara tutor favoritmu sebelum mulai. <break time="350ms"/> Riwayat skor terakhirmu juga tampil jelas di sudut kartu sebagai pemacu semangat.',
-          bukaTampilan: (w, d) => { w.bukaDaftarTema('detail-blj-bsc'); },
-          target: '#wadah-tema-blj-bsc .product-box-card',
-          klikVisual: true
-        },
-        {
-          narasi: 'Cukup ketuk mikrofon sekali untuk bicara, lalu ketuk lagi untuk mengirim suaramu. <break time="350ms"/> Tutor AI langsung merespons hangat layaknya lawan bicara orang Jepang asli.',
-          contohJepang: 'こんにちは！日本語教師の松本ふみです。今、何がいちばん欲しいですか？',
-          bukaTampilan: (w, d) => {
-            w.showView('kaiwaRoom');
-            d.getElementById('micWrapper')?.classList.remove('kl-call-mode', 'kl-split-active');
-            d.getElementById('btnSelesaiKaiwa')?.classList.remove('hidden');
-            d.getElementById('activeProductDisplay').innerText = 'Minna Bab 13 — Keinginan & Tujuan';
-            d.getElementById('namaUserDiKaiwa').innerText = 'Budi Pratama';
-            d.getElementById('indikatorPutaran').innerText = 'Putaran: 9 / 9';
-            d.getElementById('progressBarKaiwa').style.width = '100%';
-            d.getElementById('chatContainer').innerHTML = `
-              <div class="chat-row ai"><div class="chat-bubble">こんにちは！今、何がいちばん欲しいですか？</div></div>
-              <div class="chat-row user"><div class="chat-bubble">今、新しいパソコンが欲しいです。</div></div>`;
-          },
-          target: '#tombolMicUtama',
-          klikVisual: true
-        },
-        {
-          narasi: 'Begitu seluruh giliran tuntas, ketekunanmu langsung dihadiahi tambahan koin emas. <break time="350ms"/> Rincian pemakaian tiket pun tercatat transparan dan sangat hemat.',
-          bukaTampilan: (w, d) => {
-            w.tampilkanPopRingkasanSesi({
-              sesi: { modeMesin: 'KN', namaTema: 'Minna Bab 13', tiketMasuk: 3, putaranSaatIni: 9, hargaPenuh: 14 },
-              koinDidapat: 248, tagihanAkhir: 11, isPelanggaran: false, isSelesaiPenuh: true
-            });
-          },
-          target: '#kartuRingkasanSesi',
-          klikVisual: true
-        },
-        {
-          narasi: 'Tidak perlu menebak letak salahmu karena penguji AI membedahnya secara otomatis. <break time="350ms"/> Pelajari skor kosakata, Bunpou, kelancaran, hingga koreksi kalimatmu dalam hitungan detik.',
-          bukaTampilan: (w, d) => {
-            w.tutupModalRingkasanSesi();
-            w.showView('rapor');
-            d.getElementById('loadingRapor')?.classList.add('hidden');
-            d.getElementById('lencanaTotalArea')?.classList.remove('hidden');
-            d.getElementById('hasilRapor')?.classList.remove('hidden');
-            d.getElementById('valTotalScore').innerText = '91';
-            w.setLingkaran('chartKosaKata', 'valKosaKata', 92);
-            w.setLingkaran('chartBunpou', 'valBunpou', 90);
-            w.setLingkaran('chartKelancaran', 'valKelancaran', 91);
-            d.getElementById('teksPerbaikan').innerText = 'Pola keinginan 〜が欲しいです dan tujuan 〜に行きます diucapkan dengan sangat natural, sopan, dan tepat sasaran!';
-          },
-          target: '#hasilRapor .rapor-grid',
-          klikVisual: false
         }
       ],
-
-      // 4. BLJ_KL (PERCAKAPAN LIVE REAL-TIME)
       BLJ_KL: [
         {
-          narasi: 'Sudah lancar menyusun kalimat dan siap menguji reflek spontan tanpa jeda? <break time="350ms"/> Fitur Anti Suara Bocor menjaga obrolan teleponmu tetap jernih meski tanpa headset.',
-          bukaTampilan: (w, d) => {
-            resetKeBerandaDemo(w, d);
-            w.bukaTab('latihan-live');
-            w.bukaKategoriLive('blj');
-            w.bukaDaftarTemaLive('detail-live-blj-bsc');
-          },
-          target: '#wadah-live-blj-bsc .product-box-card',
-          klikVisual: true
-        },
-        {
-          narasi: 'Ketuk tombol hijau sekali, lalu mengobrollah mengalir saat indikator tengah menyala merah. <break time="350ms"/> Tanpa bolak-balik menekan tombol, telinga dan mulutmu terlatih merespons cepat.',
-          bukaTampilan: (w, d) => {
-            w.showView('kaiwaRoom');
-            d.getElementById('btnSelesaiKaiwa')?.classList.add('hidden');
-            d.getElementById('activeProductDisplay').innerText = '📞 LIVE • Minna Bab 14';
-            d.getElementById('namaUserDiKaiwa').innerText = 'Budi Pratama';
-            d.getElementById('statusTeksInfo').innerText = '🔴 LIVE BERLANGSUNG — Silakan berbicara sekarang!';
-            d.getElementById('indikatorPutaran').innerText = '⏱️ Sisa Waktu: 03:30 • Argo Hemat 30 Detik';
-            const mw = d.getElementById('micWrapper');
-            mw?.classList.add('kl-call-mode', 'kl-split-active', 'is-recording');
-            d.getElementById('btnTelpKiriKL')?.classList.add('arrived-disabled');
-            const mb = d.getElementById('tombolMicUtama');
-            if (mb) { mb.style.backgroundColor = '#ef4444'; mb.innerHTML = '<i class="fas fa-microphone"></i>'; }
-          },
-          target: '#micWrapper',
-          klikVisual: false
-        },
-        {
-          narasi: 'Sistem argo tiga puluh detik memastikan tiketmu hanya terpakai sesuai durasi bicara. <break time="350ms"/> Grafik skor Live pun dipisahkan agar rekor belajar bertahapmu tetap terjaga.',
-          bukaTampilan: (w, d) => {
-            resetKeBerandaDemo(w, d);
-            w.bukaHalamanGrafikRiwayat();
-            if (w.pilihModeMesinGrafik) w.pilihModeMesinGrafik('KL');
-          },
-          target: '#wadahAnalisisTransisiKnKl',
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Uji reflek spontan tanpa jeda lewat fitur Telepon Live real-time dengan sistem argo tiga puluh detik yang super hemat.',
+          bukaTampilan: async (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('latihan-live'); },
+          target: '#banner-percakapan-kl .page-hero-banner',
           klikVisual: false
         }
       ],
-
-      // 5. MST_JOB (WAWANCARA HRD & BURSA JOB)
       MST_JOB: [
         {
-          narasi: 'Banyak kandidat gagal Mensetsu bukan karena kurang pintar, melainkan kaget menghadapi tekanan HRD. <break time="350ms"/> Pemanasan dulu per topik seperti Jikoshoukai, lalu taklukkan simulasi lima fase penuh.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('latihan-percakapan'); w.bukaKategoriTujuan('mst'); },
-          target: '#sub-tier-mst .tier-visual-grid',
-          klikVisual: true
-        },
-        {
-          narasi: 'Suasana dibuat persis ruang wawancara Zoom bersama Direktur Jepang di tujuh belas bidang. <break time="350ms"/> Latih etika menyapa lebih dulu hingga menjawab kasus kejutan lapangan dengan tegas.',
-          contohJepang: 'はい、聞こえていますよ。本日は面接に参加していただき、ありがとうございます。では、自己紹介をお願いします。',
-          bukaTampilan: (w, d) => {
-            w.showView('kaiwaRoom');
-            d.getElementById('micWrapper')?.classList.remove('kl-call-mode', 'kl-split-active');
-            d.getElementById('btnSelesaiKaiwa')?.classList.remove('hidden');
-            d.getElementById('activeProductDisplay').innerText = 'Wawancara — Pengolahan Makanan';
-            d.getElementById('namaUserDiKaiwa').innerText = 'Budi Pratama';
-            d.getElementById('statusTeksInfo').innerText = '🎙️ Direktur Takahashi menunggu salam pembuka Anda...';
-            d.getElementById('chatContainer').innerHTML = `<div id="zoomBannerMstDemo" style="background:#eff6ff; border:1.5px dashed #93c5fd; color:#1e40af; padding:12px; border-radius:12px; font-size:12px; text-align:center; font-weight:700;">💻 Ruang Wawancara Online Terhubung<br>Ucapkan salam pembuka wawancara online lebih dulu!</div>`;
-          },
-          target: '#zoomBannerMstDemo',
-          klikVisual: true
-        },
-        {
-          narasi: 'Saat skor simulasimu menembus tujuh puluh lima, gerbang karier sesungguhnya langsung terbuka. <break time="350ms"/> Lamar lowongan resmi pilihanmu dan terhubung langsung ke WhatsApp lembaga perekrut.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('joborder'); },
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Taklukkan simulasi wawancara lima fase bersama Direktur Jepang dan buka akses melamar lowongan resmi di Bursa Job.',
+          bukaTampilan: async (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('joborder'); },
           target: '#wadahKartuBursaJob .job-item-card',
           klikVisual: true
         }
       ],
-
-      // 6. TOKO_KOIN (TOP-UP 24 JAM, VOUCHER & TUKAR KOIN)
       TOKO_KOIN: [
         {
-          narasi: 'Jangan biarkan semangat belajarmu terputus hanya karena menunggu konfirmasi admin manual. <break time="350ms"/> Salin email akunmu saat membayar di Lynk.id agar tiket masuk otomatis detik itu juga.',
-          bukaTampilan: (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('toko'); },
-          target: '#tab-toko button[onclick="salinEmailCheckout()"]',
-          klikVisual: true
-        },
-        {
-          narasi: 'Punya kode voucher khusus dari kelas LPK atau program promo rilis NEEXA? <break time="350ms"/> Cukup tempelkan kodenya di beranda dan saldo tiketmu langsung bertambah instan.',
-          bukaTampilan: (w, d) => { w.bukaTab('dashboard'); },
-          target: '.voucher-horizontal-card',
-          klikVisual: true
-        },
-        {
-          narasi: 'Semakin rajin kamu menuntaskan materi baru dengan skor tinggi, semakin tebal tabungan koinmu. <break time="350ms"/> Tukarkan koin emas menjadi puluhan hingga ratusan tiket latihan secara gratis.',
-          bukaTampilan: (w, d) => { w.bukaTab('tukar'); },
-          target: '#tab-tukar .page-hero-banner',
+          labelSpeaker: '🎙️ PANDUAN NEEXA',
+          narasi: 'Isi ulang tiket otomatis dua puluh empat jam atau tukarkan tabungan koin emasmu menjadi puluhan tiket latihan gratis.',
+          bukaTampilan: async (w, d) => { resetKeBerandaDemo(w, d); w.bukaTab('toko'); },
+          target: '#wadahTokoSatuan',
           klikVisual: false
         }
       ]
     };
 
-    return SKENARIO[kodeMode] || SKENARIO.BLJ_KN;
+    return SKENARIO[kodeMode] || SKENARIO.K1_01_LOGIN_TUJUAN;
   }
 
   // =========================================================================
-  // 3. MESIN CLOUD TTS MURNI + KABEL MIXER AUDIO INTERNAL (TANPA MIC LUAR!)
+  // 3. MESIN CLOUD TTS CHIRP3-HD + KABEL MIXER AUDIO INTERNAL
   // =========================================================================
   let destRekamInternal = null;
   let oscPenjagaClockAudio = null;
@@ -935,7 +1089,6 @@
     const ctx = pastikanAudioContext();
     destRekamInternal = ctx.createMediaStreamDestination();
 
-    // Sinyal hening 0 desibel agar clock audio perekam berjalan mulus tanpa jeda/desync
     const silentGain = ctx.createGain();
     silentGain.gain.value = 0.00001;
     const osc = ctx.createOscillator();
@@ -957,8 +1110,10 @@
   }
 
   async function unduhSatuAudioCloudTTS(rawText, lang = 'id-ID', gender = 'female') {
-    const payloadText = lang === 'id-ID' ? siapkanSsmlFonetikId(rawText) : rawText;
-    const cacheKey = `${lang}|${gender}|${payloadText}`;
+    const isJP = String(lang).toLowerCase().startsWith('ja');
+    const payloadText = isJP ? String(rawText || '').trim() : siapkanTeksFonetikId(rawText);
+    const rateBicara = isJP ? 1.0 : 1.06; // Tempo ceria & natural ala kreator Gen-Z
+    const cacheKey = `${lang}|${gender}|${rateBicara}|${payloadText}`;
     if (cacheAudioBuffer.has(cacheKey)) return cacheAudioBuffer.get(cacheKey);
 
     const res = await fetch(WORKER_URL + 'api/tts-tour', {
@@ -969,14 +1124,14 @@
       },
       body: JSON.stringify({
         text: payloadText,
-        lang: lang,
+        lang: isJP ? 'ja-JP' : 'id-ID',
         gender: gender,
-        rate: lang === 'ja-JP' ? 1.0 : 1.02
+        rate: rateBicara
       })
     });
 
     if (!res.ok) {
-      throw new Error(`Cloud TTS gagal (HTTP ${res.status}). Pastikan Worker aktif.`);
+      throw new Error(`Cloud TTS gagal (HTTP ${res.status}).`);
     }
     const data = await res.json();
     if (!data.audioContent) throw new Error('Audio Cloud TTS kosong.');
@@ -991,36 +1146,33 @@
     return decoded;
   }
 
-  async function preloadSeluruhAudioMode(langkahList, genderNarator) {
+  async function preloadSeluruhAudioMode(langkahList, genderNaratorDefault) {
     preloadOvEl.classList.add('show');
-    document.getElementById('preloadTitle').textContent = 'Mengunduh Suara Studio Cloud TTS...';
+    document.getElementById('preloadTitle').textContent = 'Mengunduh Suara Studio HD (ID & Jepang)...';
     const barFill = document.getElementById('preloadBarFill');
     const subTxt  = document.getElementById('preloadSub');
 
-    const daftarTugas = [];
-    langkahList.forEach((st, idx) => {
-      daftarTugas.push({ stepIdx: idx, tipe: 'id', teks: st.narasi, lang: 'id-ID', gender: genderNarator });
-      if (st.contohJepang) {
-        daftarTugas.push({ stepIdx: idx, tipe: 'jp', teks: st.contohJepang, lang: 'ja-JP', gender: 'female' });
-      }
-    });
+    const hasilPerStep = [];
 
-    const hasilPerStep = langkahList.map(() => ({ bufId: null, bufJp: null }));
-
-    for (let i = 0; i < daftarTugas.length; i++) {
+    for (let i = 0; i < langkahList.length; i++) {
       if (batalTur) throw new Error('Dibatalkan');
-      const t = daftarTugas[i];
-      subTxt.textContent = `Menyiapkan segmen suara HD (${i + 1} / ${daftarTugas.length})...`;
-      barFill.style.width = `${Math.round(((i + 0.5) / daftarTugas.length) * 100)}%`;
+      const st = langkahList[i];
+      const bhs = st.bahasa || 'id-ID';
+      const gdr = st.suaraGender || genderNaratorDefault;
 
-      const buf = await unduhSatuAudioCloudTTS(t.teks, t.lang, t.gender);
-      if (t.tipe === 'id') hasilPerStep[t.stepIdx].bufId = buf;
-      else hasilPerStep[t.stepIdx].bufJp = buf;
+      subTxt.textContent = `Menyiapkan segmen suara HD (${i + 1} / ${langkahList.length})...`;
+      barFill.style.width = `${Math.round(((i + 0.5) / langkahList.length) * 100)}%`;
 
-      barFill.style.width = `${Math.round(((i + 1) / daftarTugas.length) * 100)}%`;
+      const bufUtama = await unduhSatuAudioCloudTTS(st.narasi, bhs, gdr);
+      let bufTambahanJp = null;
+      if (st.contohJepang) {
+        bufTambahanJp = await unduhSatuAudioCloudTTS(st.contohJepang, 'ja-JP', 'female');
+      }
+      hasilPerStep.push({ bufUtama, bufJp: bufTambahanJp });
+      barFill.style.width = `${Math.round(((i + 1) / langkahList.length) * 100)}%`;
     }
 
-    await jedaMs(150);
+    await jedaMs(140);
     return hasilPerStep;
   }
 
@@ -1044,7 +1196,7 @@
   }
 
   // =========================================================================
-  // 4. HELPER UMUM & KOREOGRAFI LIVE PREVIEW DOM
+  // 4. PERHITUNGAN GEOMETRI MULTI-ELEMEN PRESISI TINGGI (0PX OFFSET!)
   // =========================================================================
   function jedaMs(ms) { return new Promise(r => setTimeout(r, ms)); }
   function tungguRenderDOM(iWin) {
@@ -1052,6 +1204,75 @@
       if (!iWin || !iWin.requestAnimationFrame) return setTimeout(r, 50);
       iWin.requestAnimationFrame(() => iWin.requestAnimationFrame(r));
     });
+  }
+
+  function cariDaftarElemenTarget(iDoc, targetSpec) {
+    if (!targetSpec) return [];
+    const listSel = Array.isArray(targetSpec) ? targetSpec : [targetSpec];
+    const hasil = [];
+    listSel.forEach(spec => {
+      try {
+        const el = typeof spec === 'function' ? spec(iDoc) : iDoc.querySelector(spec);
+        if (el && el.isConnected) hasil.push(el);
+      } catch (e) {}
+    });
+    return hasil;
+  }
+
+  function hitungGeometriUnionTarget(iDoc, step, W, H) {
+    const els = cariDaftarElemenTarget(iDoc, step.target);
+    if (els.length === 0) return { valid: false, els: [] };
+
+    // Scroll hanya jika elemen pertama terpotong keluar batas viewport
+    const rAwal = els[0].getBoundingClientRect();
+    if (rAwal.top < 10 || rAwal.bottom > H - 10) {
+      try { els[0].scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }); } catch (e) {
+        try { els[0].scrollIntoView(true); } catch (e2) {}
+      }
+    }
+
+    let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+    let rectKlik = null;
+
+    els.forEach((el, idx) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 4 && r.height > 4) {
+        if (r.left < minL) minL = r.left;
+        if (r.top < minT) minT = r.top;
+        if (r.right > maxR) maxR = r.right;
+        if (r.bottom > maxB) maxB = r.bottom;
+        if (idx === els.length - 1) rectKlik = r;
+      }
+    });
+
+    if (!isFinite(minL) || (maxR - minL) < 8 || (maxB - minT) < 8) {
+      return { valid: false, els: [] };
+    }
+
+    const pad = 7;
+    const hLeft   = Math.max(4, minL - pad);
+    const hTop    = Math.max(4, minT - pad);
+    const hRight  = Math.min(W - 4, maxR + pad);
+    const hBottom = Math.min(H - 4, maxB + pad);
+    const hWidth  = Math.max(16, hRight - hLeft);
+    const hHeight = Math.max(16, hBottom - hTop);
+
+    // Jika step.tanpaZoom aktif atau modal sedang terbuka, kunci scale = 1.0 agar header/modal tidak pernah terpotong!
+    const modalAktif = Boolean(iDoc.querySelector('#onboardingModal:not(.hidden)'));
+    const pakaiZoom = (!step.tanpaZoom) && (!modalAktif);
+    const scale = pakaiZoom ? 1.04 : 1.0;
+
+    const midX = hLeft + hWidth * 0.5;
+    const midY = hTop + hHeight * 0.5;
+    const tx = scale === 1 ? 0 : Math.min(0, Math.max(W * (1 - scale), (W * 0.5) - (midX * scale)));
+    const ty = scale === 1 ? 0 : Math.min(0, Math.max(H * (1 - scale), (H * 0.5) - (midY * scale)));
+
+    // Tempatkan ujung panah merah di area kanan tombol agar tulisan di tengah tombol 100% terbaca jelas!
+    const rk = rectKlik || { left: hLeft, top: hTop, width: hWidth, height: hHeight };
+    const cx = rk.width > 130 ? (rk.left + rk.width * 0.82) : (rk.left + rk.width * 0.58);
+    const cy = rk.top + Math.min(rk.height * 0.65, 28);
+
+    return { valid: true, els, hLeft, hTop, hWidth, hHeight, scale, tx, ty, cx, cy };
   }
 
   function munculkanRipple(x, y) {
@@ -1064,23 +1285,19 @@
   }
 
   function bersihkanEfekPopElemen() {
-    if (elemenPopSebelumnya) {
-      try { elemenPopSebelumnya.classList.remove('neexa-studio-target-pop'); } catch (e) {}
-      elemenPopSebelumnya = null;
+    if (Array.isArray(elemenPopSebelumnya)) {
+      elemenPopSebelumnya.forEach(el => {
+        try { el.classList.remove('neexa-studio-target-pop'); } catch (e) {}
+      });
     }
+    elemenPopSebelumnya = null;
   }
 
   async function resetKameraNormal(cepat = true) {
     bersihkanEfekPopElemen();
-    if (cepat) {
-      cameraRigEl.classList.add('fast-reset');
-      holeEl.classList.add('fast-reset');
-      fallbackDimEl.classList.add('fast-reset');
-    } else {
-      cameraRigEl.classList.remove('fast-reset');
-      holeEl.classList.remove('fast-reset');
-      fallbackDimEl.classList.remove('fast-reset');
-    }
+    cameraRigEl.classList.toggle('fast-reset', cepat);
+    holeEl.classList.toggle('fast-reset', cepat);
+    fallbackDimEl.classList.toggle('fast-reset', cepat);
 
     cameraRigEl.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
     holeEl.classList.remove('visible');
@@ -1088,93 +1305,62 @@
     cursorEl.classList.remove('visible');
     captionEl.classList.remove('show');
 
-    await jedaMs(cepat ? 230 : 350);
+    await jedaMs(cepat ? 210 : 320);
     cameraRigEl.classList.remove('fast-reset');
     holeEl.classList.remove('fast-reset');
     fallbackDimEl.classList.remove('fast-reset');
   }
 
-  async function jalankanKoreografiFokus(iWin, iDoc, targetSelector, teksLayar, klikVisual) {
+  async function jalankanKoreografiFokus(iWin, iDoc, step, teksLayar, labelSpk) {
     bersihkanEfekPopElemen();
     const W = frameEl.clientWidth || 405;
-    const H = frameEl.clientHeight || 720;
+    const H = frameEl.clientHeight || 586;
 
-    let el = null;
-    try {
-      if (typeof targetSelector === 'function') el = targetSelector(iDoc);
-      else if (typeof targetSelector === 'string') el = iDoc.querySelector(targetSelector);
-    } catch (e) { el = null; }
+    const geo = hitungGeometriUnionTarget(iDoc, step, W, H);
+    await tungguRenderDOM(iWin);
 
-    if (el && el.isConnected) {
-      try { el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e) {}
-      await jedaMs(440);
-    }
+    speakerPillEl.textContent = labelSpk || '🎙️ PANDUAN NEEXA';
+    captionEl.textContent = teksLayar;
+    captionEl.classList.add('show');
 
-    const rect = (el && el.isConnected) ? el.getBoundingClientRect() : null;
-    const elemenValidTerlihat = rect && rect.width > 8 && rect.height > 8 && rect.bottom > 0 && rect.top < H;
-
-    if (!elemenValidTerlihat) {
+    if (!geo.valid) {
       cameraRigEl.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
       holeEl.classList.remove('visible');
       cursorEl.classList.remove('visible');
       fallbackDimEl.classList.add('active');
-
-      captionEl.className = 'promo-caption-card pos-center';
-      captionEl.textContent = teksLayar;
-      requestAnimationFrame(() => captionEl.classList.add('show'));
-      await jedaMs(500);
+      await jedaMs(400);
       return;
     }
 
     fallbackDimEl.classList.remove('active');
-    const pad = 6;
-    const hLeft = Math.max(4, rect.left - pad);
-    const hTop  = Math.max(4, rect.top - pad);
-    const hWidth = Math.min(W - hLeft - 4, rect.width + pad * 2);
-    const hHeight = Math.min(H - hTop - 4, rect.height + pad * 2);
-
-    holeEl.style.left   = `${hLeft}px`;
-    holeEl.style.top    = `${hTop}px`;
-    holeEl.style.width  = `${hWidth}px`;
-    holeEl.style.height = `${hHeight}px`;
+    holeEl.style.left   = `${geo.hLeft}px`;
+    holeEl.style.top    = `${geo.hTop}px`;
+    holeEl.style.width  = `${geo.hWidth}px`;
+    holeEl.style.height = `${geo.hHeight}px`;
     holeEl.classList.add('visible');
 
-    el.classList.add('neexa-studio-target-pop');
-    elemenPopSebelumnya = el;
+    cameraRigEl.style.transform = `translate3d(${geo.tx.toFixed(1)}px, ${geo.ty.toFixed(1)}px, 0px) scale(${geo.scale})`;
 
-    const elemenBesar = (rect.height > H * 0.58) || (rect.width > W * 0.88);
-    const scale = elemenBesar ? 1.035 : 1.075;
-    const cx = rect.left + rect.width * 0.5;
-    const cy = rect.top + rect.height * 0.5;
-    const txIdeal = (W * 0.5) - (cx * scale);
-    const tyIdeal = (H * 0.5) - (cy * scale);
-    const tx = Math.min(0, Math.max(W * (1 - scale), txIdeal));
-    const ty = Math.min(0, Math.max(H * (1 - scale), tyIdeal));
-
-    cameraRigEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) scale(${scale})`;
-
-    cursorEl.style.left = `${cx}px`;
-    cursorEl.style.top  = `${cy}px`;
-    cursorEl.classList.add('visible');
-
-    const cyTertransformasi = cy * scale + ty;
-    captionEl.className = 'promo-caption-card' + (cyTertransformasi > H * 0.56 ? ' pos-top' : '');
-    captionEl.textContent = teksLayar;
-    requestAnimationFrame(() => captionEl.classList.add('show'));
-
-    await jedaMs(520);
-
-    if (klikVisual) {
+    if (step.klikVisual) {
+      cursorEl.style.left = `${geo.cx}px`;
+      cursorEl.style.top  = `${geo.cy}px`;
+      cursorEl.classList.add('visible');
+      await jedaMs(460);
       cursorEl.classList.add('clicking');
-      munculkanRipple(cx, cy);
-      setTimeout(() => cursorEl.classList.remove('clicking'), 210);
+      munculkanRipple(geo.cx, geo.cy);
+      setTimeout(() => cursorEl.classList.remove('clicking'), 200);
+      // Sembunyikan panah merah secara halus setelah klik selesai agar layar bersih!
+      setTimeout(() => cursorEl.classList.remove('visible'), 680);
+    } else {
+      cursorEl.classList.remove('visible');
+      await jedaMs(440);
     }
   }
 
   async function mulaiAlurStudio({ fullscreenBersih = false }) {
     if (sedangBerjalan) return;
     if (!iframeSiap || !frameEl.contentWindow || !frameEl.contentDocument) {
-      return alert('Tunggu sebentar hingga halaman demo selesai dimuat.');
+      return alert('Tunggu sebentar hingga panggung selesai dimuat.');
     }
 
     pastikanAudioContext();
@@ -1215,38 +1401,43 @@
       const audioStep = daftarAudioSiap[i];
       barStep.style.width = `${Math.round(((i + 1) / langkahList.length) * 100)}%`;
 
-      try { if (step.bukaTampilan) step.bukaTampilan(iWin, iDoc); } catch (e) {}
+      try { if (step.bukaTampilan) await step.bukaTampilan(iWin, iDoc); } catch (e) {}
       await tungguRenderDOM(iWin);
-      await jedaMs(180);
+      await jedaMs(120);
       if (batalTur) break;
 
-      const teksBersihLayar = bersihkanTagUntukLayar(step.narasi);
-      await jalankanKoreografiFokus(iWin, iDoc, step.target, teksBersihLayar, Boolean(step.klikVisual));
+      const teksLayar = bersihkanTagUntukLayar(step.teksLayar || step.narasi);
+      await jalankanKoreografiFokus(iWin, iDoc, step, teksLayar, step.labelSpeaker);
       if (batalTur) break;
 
-      await putarBufferTungguSelesai(audioStep.bufId);
+      await putarBufferTungguSelesai(audioStep.bufUtama);
       if (batalTur) break;
 
       if (audioStep.bufJp && step.contohJepang) {
-        captionEl.textContent = `🔊 Contoh Suara AI: 「${step.contohJepang}」`;
-        await jedaMs(200);
+        speakerPillEl.textContent = '👩‍🏫 CONTOH SUARA AI';
+        captionEl.textContent = `「${step.contohJepang}」`;
+        await jedaMs(180);
         await putarBufferTungguSelesai(audioStep.bufJp);
         if (batalTur) break;
       }
 
-      await jedaMs(400);
+      await jedaMs(step.transisiHalus ? 220 : 380);
       if (batalTur) break;
-      await resetKameraNormal(true);
+
+      if (!step.transisiHalus && i < langkahList.length - 1) {
+        await resetKameraNormal(true);
+      }
     }
 
-    try { resetKeBerandaDemo(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (e) {}
-    captionEl.className = 'promo-caption-card show';
-    captionEl.innerHTML = '✨ Preview selesai! Klik tombol merah <b>Buat &amp; Download Video (Otomatis)</b> untuk mengunduh videonya.';
+    await resetKameraNormal(true);
+    speakerPillEl.textContent = '✅ PREVIEW SELESAI';
+    captionEl.classList.add('show');
+    captionEl.innerHTML = 'Klip selesai diputar! Klik tombol merah <b>Buat &amp; Download Video (Otomatis)</b> untuk mengunduh file videonya.';
     akhiriStatusStudio();
   }
 
   // =========================================================================
-  // 5. MESIN OPSI A: AUTO-RENDER CANVAS HD 30 FPS -> LANGSUNG JADI FILE VIDEO!
+  // 5. MESIN AUTO-RENDER VIDEO HD (PANGGUNG ATAS + DOCK SUBTITLE BAWAH PRESISI!)
   // =========================================================================
   async function amankanGambarIframeBebasCORS(iDoc) {
     const imgs = Array.from(iDoc.querySelectorAll('img'));
@@ -1277,68 +1468,51 @@
 
   async function potretSnapshotAdeganIframe(iWin, iDoc, step) {
     const W = frameEl.clientWidth || 405;
-    const H = frameEl.clientHeight || 720;
+    const H = frameEl.clientHeight || 586;
 
     bersihkanEfekPopElemen();
-    try { if (step.bukaTampilan) step.bukaTampilan(iWin, iDoc); } catch (e) {}
+    try { if (step.bukaTampilan) await step.bukaTampilan(iWin, iDoc); } catch (e) {}
     await tungguRenderDOM(iWin);
+
+    // Bekukan animasi CSS mengambang saat snapshot diambil agar posisi 100% akurat 0.0px
+    let styleBeku = iDoc.getElementById('studioFreezeStyle');
+    if (!styleBeku) {
+      styleBeku = iDoc.createElement('style');
+      styleBeku.id = 'studioFreezeStyle';
+      styleBeku.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+      iDoc.head.appendChild(styleBeku);
+    }
+
     await amankanGambarIframeBebasCORS(iDoc);
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
     if (iDoc.fonts && iDoc.fonts.ready) { try { await iDoc.fonts.ready; } catch (e) {} }
-    await jedaMs(150);
+    await tungguRenderDOM(iWin);
+    await jedaMs(90);
 
-    let el = null;
-    try {
-      if (typeof step.target === 'function') el = step.target(iDoc);
-      else if (typeof step.target === 'string') el = iDoc.querySelector(step.target);
-    } catch (e) { el = null; }
+    iWin.scrollTo(0, 0);
+    const geometri = hitungGeometriUnionTarget(iDoc, step, W, H);
+    await tungguRenderDOM(iWin);
 
-    // Scroll instan ke elemen target agar koordinat & tampilan selaras 100%
-    if (el && el.isConnected) {
-      try { el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }); } catch (e) {
-        try { el.scrollIntoView(true); } catch (e2) {}
-      }
-      await tungguRenderDOM(iWin);
-      await jedaMs(80);
-    }
-
-    const rect = (el && el.isConnected) ? el.getBoundingClientRect() : null;
-    const valid = Boolean(rect && rect.width > 8 && rect.height > 8 && rect.bottom > 0 && rect.top < H);
-
-    let geometri = { valid: false };
-    if (valid) {
-      const pad = 6;
-      const hLeft = Math.max(4, rect.left - pad);
-      const hTop  = Math.max(4, rect.top - pad);
-      const hWidth = Math.min(W - hLeft - 4, rect.width + pad * 2);
-      const hHeight = Math.min(H - hTop - 4, rect.height + pad * 2);
-
-      const elemenBesar = (rect.height > H * 0.58) || (rect.width > W * 0.88);
-      const scale = elemenBesar ? 1.035 : 1.075;
-      const cx = rect.left + rect.width * 0.5;
-      const cy = rect.top + rect.height * 0.5;
-      const txIdeal = (W * 0.5) - (cx * scale);
-      const tyIdeal = (H * 0.5) - (cy * scale);
-      const tx = Math.min(0, Math.max(W * (1 - scale), txIdeal));
-      const ty = Math.min(0, Math.max(H * (1 - scale), tyIdeal));
-      const posCaption = (cy * scale + ty) > H * 0.56 ? 'top' : 'bottom';
-
-      geometri = { valid: true, hLeft, hTop, hWidth, hHeight, scale, tx, ty, cx, cy, posCaption };
-    }
-
-    // Tandai semua kontainer yang ter-scroll di dalam iframe agar html2canvas merender posisi scroll yang persis sama!
+    // Catat kontainer internal yang memiliki scrollTop > 0 beserta properti layout aslinya
     const scrolledEls = [];
     iDoc.querySelectorAll('*').forEach((node, idx) => {
       if (node.scrollTop > 0 || node.scrollLeft > 0) {
         const sid = 'st_scr_' + idx;
+        const cs = iWin.getComputedStyle(node);
         node.setAttribute('data-studio-sid', sid);
-        scrolledEls.push({ sid, top: node.scrollTop, left: node.scrollLeft });
+        scrolledEls.push({
+          sid, top: node.scrollTop, left: node.scrollLeft,
+          display: cs.display, flexDirection: cs.flexDirection, gap: cs.gap,
+          alignItems: cs.alignItems, justifyContent: cs.justifyContent,
+          gridTemplateColumns: cs.gridTemplateColumns
+        });
       }
     });
 
     let snapCanvas = null;
     try {
       const rasioRender = W > 800 ? (1280 / W) : (720 / W);
-      snapCanvas = await html2canvas(iDoc.body, {
+      snapCanvas = await html2canvas(iDoc.documentElement, {
         scale: rasioRender,
         width: W,
         height: H,
@@ -1358,6 +1532,12 @@
             cNode.scrollTop = 0;
             cNode.style.overflow = 'hidden';
             const pembungkus = clonedDoc.createElement('div');
+            pembungkus.style.display = item.display === 'inline' ? 'block' : item.display;
+            pembungkus.style.flexDirection = item.flexDirection;
+            pembungkus.style.gap = item.gap;
+            pembungkus.style.alignItems = item.alignItems;
+            pembungkus.style.justifyContent = item.justifyContent;
+            pembungkus.style.gridTemplateColumns = item.gridTemplateColumns;
             pembungkus.style.transform = `translate(${-item.left}px, ${-item.top}px)`;
             pembungkus.style.width = '100%';
             while (cNode.firstChild) {
@@ -1369,7 +1549,7 @@
       });
     } catch (eSnap) {
       snapCanvas = document.createElement('canvas');
-      snapCanvas.width = 720; snapCanvas.height = 1280;
+      snapCanvas.width = 720; snapCanvas.height = 1042;
       const cFallback = snapCanvas.getContext('2d');
       cFallback.fillStyle = '#F4F7FA';
       cFallback.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
@@ -1377,6 +1557,7 @@
       scrolledEls.forEach(item => {
         iDoc.querySelector(`[data-studio-sid="${item.sid}"]`)?.removeAttribute('data-studio-sid');
       });
+      styleBeku?.remove();
     }
 
     return { snapCanvas, geometri, W, H };
@@ -1414,13 +1595,29 @@
   }
 
   function gambarFrameVideoKeCanvas(ctx, outW, outH, state) {
-    const { snapCanvas, W, H, camScale, camTx, camTy, spotAlpha, spRect, fallbackAlpha, curX, curY, curAlpha, curScale, rippleProg, teksCaption, capAlpha, posCaption, progressPct, waktuMs } = state;
+    const { snapCanvas, W, H, totalFrameH, barTopH, camScale, camTx, camTy, spotAlpha, spRect, fallbackAlpha, curX, curY, curAlpha, curScale, rippleProg, labelSpeaker, teksCaption, capAlpha, progressPct, waktuMs } = state;
 
+    const skalaGlobal = outW / W;
     ctx.save();
     ctx.clearRect(0, 0, outW, outH);
-    ctx.scale(outW / W, outH / H);
+    ctx.scale(skalaGlobal, skalaGlobal);
 
-    // 1. GAMBAR PANGGUNG KAMERA (UI ASLI + SPOTLIGHT + KURSOR)
+    // 1. PROGRESS BAR PALING ATAS (4px)
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, W, barTopH);
+    const gradBar = ctx.createLinearGradient(0, 0, W, 0);
+    gradBar.addColorStop(0, '#38bdf8');
+    gradBar.addColorStop(1, '#facc15');
+    ctx.fillStyle = gradBar;
+    ctx.fillRect(0, 0, (W * progressPct) / 100, barTopH);
+
+    // 2. AREA VIEWPORT APLIKASI (DIKLIP AGAR TIDAK BOCOR KE DOCK SUBTITLE BAWAH)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, barTopH, W, H);
+    ctx.clip();
+    ctx.translate(0, barTopH);
+
     ctx.save();
     ctx.translate(camTx, camTy);
     ctx.scale(camScale, camScale);
@@ -1429,17 +1626,15 @@
       ctx.drawImage(snapCanvas, 0, 0, W, H);
     }
 
-    // Gelap sekeliling dengan lubang Spotlight tajam (Even-Odd Cutout)
     if (spotAlpha > 0.01 && spRect) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(-120, -120, W + 240, H + 240);
+      ctx.rect(-80, -80, W + 160, H + 160);
       gambarRoundRectPath(ctx, spRect.x, spRect.y, spRect.w, spRect.h, 14);
-      ctx.fillStyle = `rgba(15, 23, 42, ${(0.55 * spotAlpha).toFixed(3)})`;
+      ctx.fillStyle = `rgba(15, 23, 42, ${(0.56 * spotAlpha).toFixed(3)})`;
       ctx.fill('evenodd');
 
-      // Efek denyut cahaya halus pada bingkai kuning Spotlight
-      const denyut = 18 + Math.sin(waktuMs / 220) * 5;
+      const denyut = 16 + Math.sin(waktuMs / 210) * 4;
       ctx.shadowColor = `rgba(250, 204, 21, ${(0.92 * spotAlpha).toFixed(3)})`;
       ctx.shadowBlur = denyut;
       ctx.lineWidth = 3;
@@ -1449,18 +1644,17 @@
       ctx.stroke();
       ctx.restore();
     } else if (fallbackAlpha > 0.01) {
-      ctx.fillStyle = `rgba(15, 23, 42, ${(0.44 * fallbackAlpha).toFixed(3)})`;
+      ctx.fillStyle = `rgba(15, 23, 42, ${(0.38 * fallbackAlpha).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Efek Gelombang Klik (Ripple Kuning)
     if (rippleProg > 0 && rippleProg < 1) {
-      const radRip = 6 + rippleProg * 30;
+      const radRip = 6 + rippleProg * 28;
       const alphaRip = 1 - rippleProg;
       ctx.save();
       ctx.beginPath();
       ctx.arc(curX, curY, radRip, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(250, 204, 21, ${(0.28 * alphaRip).toFixed(3)})`;
+      ctx.fillStyle = `rgba(250, 204, 21, ${(0.3 * alphaRip).toFixed(3)})`;
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = `rgba(250, 204, 21, ${alphaRip.toFixed(3)})`;
@@ -1468,14 +1662,13 @@
       ctx.restore();
     }
 
-    // Kursor Panah Merah-Putih Presisi
     if (curAlpha > 0.01) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0, curAlpha));
       ctx.translate(curX, curY);
       ctx.scale(curScale, curScale);
       ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 7;
       ctx.shadowOffsetY = 3;
       ctx.beginPath();
       ctx.moveTo(2, 2);
@@ -1491,55 +1684,63 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    ctx.restore();
     ctx.restore();
 
-    // 2. PROGRESS BAR ATAS
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(0, 0, W, 4.5);
-    const gradBar = ctx.createLinearGradient(0, 0, W, 0);
-    gradBar.addColorStop(0, '#38bdf8');
-    gradBar.addColorStop(1, '#facc15');
-    ctx.fillStyle = gradBar;
-    ctx.fillRect(0, 0, (W * progressPct) / 100, 4.5);
+    // 3. DOCK KHUSUS SUBTITLE DI BAWAH (0% MENUTUPI LAYAR APLIKASI!)
+    const dockY = barTopH + H;
+    const dockH = totalFrameH - dockY;
+    const gradDock = ctx.createLinearGradient(0, dockY, 0, totalFrameH);
+    gradDock.addColorStop(0, '#0f172a');
+    gradDock.addColorStop(1, '#090d16');
+    ctx.fillStyle = gradDock;
+    ctx.fillRect(0, dockY, W, dockH);
 
-    // 3. KARTU TEKS PENJELASAN PROMOSI (NYAMAN DIBACA & OTOMATIS HINDARI SPOTLIGHT)
+    // Garis pemisah emas elegan
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(0, dockY, W, 2);
+
     if (capAlpha > 0.01 && teksCaption) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0, capAlpha));
-      const ukuranFont = W > 800 ? 15 : 13;
-      const tinggiBaris = ukuranFont * 1.48;
-      ctx.font = `700 ${ukuranFont}px "Plus Jakarta Sans", sans-serif`;
 
-      const marginSamping = W > 800 ? Math.round(W * 0.16) : 14;
-      const lebarKartu = W - marginSamping * 2;
-      const barisTeks = pecahBarisTeksCanvas(ctx, teksCaption, lebarKartu - 30);
-      const padVert = 13;
-      const tinggiKartu = barisTeks.length * tinggiBaris + padVert * 2;
+      // Pill Label Pembicara
+      const spkTeks = String(labelSpeaker || '🎙️ PANDUAN NEEXA').toUpperCase();
+      ctx.font = `800 9.5px "Plus Jakarta Sans", sans-serif`;
+      const pillW = ctx.measureText(spkTeks).width + 20;
+      const pillH = 19;
+      const pillX = (W - pillW) * 0.5;
+      const pillY = dockY + 10;
 
-      const geserY = (1 - capAlpha) * 8;
-      let yKartu = H - tinggiKartu - 14 + geserY;
-      if (posCaption === 'top') yKartu = 14 + geserY;
-      else if (posCaption === 'center') yKartu = (H - tinggiKartu) * 0.5 + geserY;
-
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 8;
       ctx.beginPath();
-      gambarRoundRectPath(ctx, marginSamping, yKartu, lebarKartu, tinggiKartu, 15);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      gambarRoundRectPath(ctx, pillX, pillY, pillW, pillH, 10);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
       ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.48)';
       ctx.stroke();
 
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = '#fde047';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillText(spkTeks, W * 0.5, pillY + pillH * 0.5 + 0.5);
+
+      // Baris Subtitle Utama
+      const ukuranFont = W > 800 ? 14 : 12.2;
+      const tinggiBaris = ukuranFont * 1.44;
+      ctx.font = `700 ${ukuranFont}px "Plus Jakarta Sans", sans-serif`;
+      const maxLebarTeks = W > 800 ? Math.min(W - 80, 820) : (W - 28);
+      const barisTeks = pecahBarisTeksCanvas(ctx, teksCaption, maxLebarTeks);
+
+      const areaTeksTop = pillY + pillH + 6;
+      const areaTeksH   = totalFrameH - areaTeksTop - 8;
+      const totalTinggiTeks = barisTeks.length * tinggiBaris;
+      const startY = areaTeksTop + Math.max(0, (areaTeksH - totalTinggiTeks) * 0.5);
+
+      ctx.fillStyle = '#FFFFFF';
       barisTeks.forEach((brs, idxB) => {
-        const yTeks = yKartu + padVert + (idxB + 0.5) * tinggiBaris;
-        ctx.fillText(brs, W * 0.5, yTeks);
+        ctx.fillText(brs, W * 0.5, startY + (idxB + 0.5) * tinggiBaris);
       });
       ctx.restore();
     }
@@ -1573,7 +1774,7 @@
   async function renderOtomatisDanDownloadVideo() {
     if (sedangBerjalan) return;
     if (!iframeSiap || !frameEl.contentWindow || !frameEl.contentDocument) {
-      return alert('Tunggu sebentar hingga halaman demo selesai dimuat.');
+      return alert('Tunggu sebentar hingga panggung selesai dimuat.');
     }
 
     const canvasOut = document.getElementById('autoRenderCanvas');
@@ -1587,9 +1788,9 @@
     const genderNarator = document.getElementById('selGenderNarator').value;
     const langkahList = ambilSkenarioMode(kodeMode);
 
-    // Resolusi Video HD Standar (Kelipatan 16 untuk Encoder MP4/WebM Mulus)
     const outW = rasioPilihan === 'desktop' ? 1280 : 720;
     const outH = rasioPilihan === 'desktop' ? 720  : 1280;
+    const totalFrameCssH = stageFrameEl.clientHeight || (rasioPilihan === 'desktop' ? 576 : 720);
     canvasOut.width  = outW;
     canvasOut.height = outH;
     const ctxOut = canvasOut.getContext('2d');
@@ -1602,19 +1803,18 @@
     const iWin = frameEl.contentWindow;
     const iDoc = frameEl.contentDocument;
 
-    // TAHAP 1 & 2: PRE-LOAD SUARA CLOUD TTS + POTRET FRAME UI PRESISI TINGGI
     let daftarAudioSiap = [];
     const daftarSnapshot = [];
     try {
       daftarAudioSiap = await preloadSeluruhAudioMode(langkahList, genderNarator);
 
-      document.getElementById('preloadTitle').textContent = 'Memotret Adegan Aplikasi Presisi Tinggi...';
+      document.getElementById('preloadTitle').textContent = 'Memotret Adegan & Mengunci Koordinat Presisi...';
       const barFill = document.getElementById('preloadBarFill');
       const subTxt  = document.getElementById('preloadSub');
 
       for (let i = 0; i < langkahList.length; i++) {
         if (batalTur) throw new Error('Dibatalkan');
-        subTxt.textContent = `Menyiapkan visual & koordinat Spotlight (${i + 1} / ${langkahList.length})...`;
+        subTxt.textContent = `Menyiapkan frame HD (${i + 1} / ${langkahList.length})...`;
         barFill.style.width = `${Math.round(((i + 1) / langkahList.length) * 100)}%`;
 
         const paketSnap = await potretSnapshotAdeganIframe(iWin, iDoc, langkahList[i]);
@@ -1628,7 +1828,6 @@
       return;
     }
 
-    // TAHAP 3: AKTIFKAN PEREKAM KANVAS + AUDIO INTERNAL (0 POP-UP SHARE SCREEN!)
     canvasOut.classList.add('active');
     document.getElementById('badgeSedangRender').classList.add('active');
 
@@ -1642,8 +1841,8 @@
     const formatPilih = pilihFormatVideoTerbaik();
     potonganRekaman = [];
     const opsiRecorder = formatPilih.mime
-      ? { mimeType: formatPilih.mime, videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 }
-      : { videoBitsPerSecond: 4500000 };
+      ? { mimeType: formatPilih.mime, videoBitsPerSecond: 4800000, audioBitsPerSecond: 128000 }
+      : { videoBitsPerSecond: 4800000 };
 
     perekamLayar = new MediaRecorder(gabunganStream, opsiRecorder);
     perekamLayar.ondataavailable = (ev) => {
@@ -1658,31 +1857,31 @@
         if (!batalTur && potonganRekaman.length > 0) {
           const blobFinal = new Blob(potonganRekaman, { type: formatPilih.mime || 'video/webm' });
           const urlVid = URL.createObjectURL(blobFinal);
-          const namaFile = `Panduan-NEEXA-${kodeMode}.${formatPilih.ext}`;
+          const namaFile = `NEEXA-${kodeMode}.${formatPilih.ext}`;
 
           const btnDl = document.getElementById('linkDownloadVideo');
           btnDl.href = urlVid;
           btnDl.download = namaFile;
           btnDl.innerHTML = `<i class="fas fa-download"></i> Download Video (.${formatPilih.ext.toUpperCase()})`;
           btnDl.style.display = 'inline-flex';
-
-          // Otomatis mulai download begitu render tuntas!
           btnDl.click();
         }
         resolve();
       };
     });
 
-    // State animasi 30 FPS real-time
     const animState = {
       snapCanvas: daftarSnapshot[0].snapCanvas,
       W: daftarSnapshot[0].W,
       H: daftarSnapshot[0].H,
+      totalFrameH: totalFrameCssH,
+      barTopH: 4,
       camScale: 1, camTx: 0, camTy: 0,
       spotAlpha: 0, spRect: null, fallbackAlpha: 0,
-      curX: daftarSnapshot[0].W * 0.5, curY: daftarSnapshot[0].H * 0.6,
+      curX: daftarSnapshot[0].W * 0.75, curY: daftarSnapshot[0].H * 0.5,
       curAlpha: 0, curScale: 1, rippleProg: 0,
-      teksCaption: '', capAlpha: 0, posCaption: 'bottom',
+      labelSpeaker: '🎙️ PANDUAN NEEXA',
+      teksCaption: '', capAlpha: 0,
       progressPct: 0, waktuMs: 0
     };
 
@@ -1704,41 +1903,44 @@
       stepTween();
     });
 
-    // Mulai rekam video!
     gambarFrameVideoKeCanvas(ctxOut, outW, outH, animState);
     perekamLayar.start(400);
-    await jedaMs(180);
+    await jedaMs(150);
 
-    // TAHAP 4: PUTAR SELURUH ADEGAN SECARA PRESISI DI ATAS KANVAS
     for (let i = 0; i < langkahList.length; i++) {
       if (batalTur) break;
       const step = langkahList[i];
       const snap = daftarSnapshot[i];
       const audioStep = daftarAudioSiap[i];
       const geo = snap.geometri;
+      const dariHalus = i > 0 && Boolean(langkahList[i - 1].transisiHalus);
 
       animState.snapCanvas = snap.snapCanvas;
       animState.W = snap.W;
       animState.H = snap.H;
       animState.progressPct = Math.round(((i + 1) / langkahList.length) * 100);
       document.getElementById('barStepFill').style.width = `${animState.progressPct}%`;
-      animState.teksCaption = bersihkanTagUntukLayar(step.narasi);
+      animState.labelSpeaker = step.labelSpeaker || '🎙️ PANDUAN NEEXA';
+      animState.teksCaption = bersihkanTagUntukLayar(step.teksLayar || step.narasi);
       animState.rippleProg = 0;
 
       const curAwalX = animState.curX;
       const curAwalY = animState.curY;
+      const scaleAwal = animState.camScale;
+      const txAwal = animState.camTx;
+      const tyAwal = animState.camTy;
+      const spotAlphaAwal = animState.spotAlpha;
 
       if (geo.valid) {
-        animState.posCaption = geo.posCaption;
-        const spAwal = animState.spRect || { x: geo.cx - 30, y: geo.cy - 20, w: 60, h: 40 };
+        const spAwal = animState.spRect || { x: geo.hLeft, y: geo.hTop, w: geo.hWidth, h: geo.hHeight };
+        const durasiMasuk = dariHalus ? 340 : 480;
 
-        // Transisi Masuk Fokus (0.52s easeOutCubic)
-        await jalankanTween(520, (p) => {
+        await jalankanTween(durasiMasuk, (p) => {
           const e = easeOutCubic(p);
-          animState.camScale = lerp(1, geo.scale, e);
-          animState.camTx    = lerp(0, geo.tx, e);
-          animState.camTy    = lerp(0, geo.ty, e);
-          animState.spotAlpha = e;
+          animState.camScale  = lerp(scaleAwal, geo.scale, e);
+          animState.camTx     = lerp(txAwal, geo.tx, e);
+          animState.camTy     = lerp(tyAwal, geo.ty, e);
+          animState.spotAlpha = lerp(spotAlphaAwal, 1, e);
           animState.fallbackAlpha = 0;
           animState.spRect = {
             x: lerp(spAwal.x, geo.hLeft, e),
@@ -1748,21 +1950,20 @@
           };
           animState.curX = lerp(curAwalX, geo.cx, e);
           animState.curY = lerp(curAwalY, geo.cy, e);
-          animState.curAlpha = e;
-          animState.capAlpha = e;
+          animState.curAlpha = step.klikVisual ? e : 0;
+          animState.capAlpha = dariHalus ? 1 : e;
         });
 
-        // Animasi Klik Kursor + Gelombang Ripple
         if (step.klikVisual && !batalTur) {
-          jalankanTween(620, (p) => {
+          jalankanTween(650, (p) => {
             animState.rippleProg = p;
-            animState.curScale = p < 0.32 ? lerp(1, 0.78, p / 0.32) : lerp(0.78, 1, Math.min(1, (p - 0.32) / 0.35));
+            animState.curScale = p < 0.30 ? lerp(1, 0.78, p / 0.30) : lerp(0.78, 1, Math.min(1, (p - 0.30) / 0.35));
+            // Pudarkan kursor setelah klik selesai agar tombol terlihat bersih
+            if (p > 0.65) animState.curAlpha = Math.max(0, 1 - ((p - 0.65) / 0.35));
           });
         }
       } else {
-        // Safe Fallback jika elemen tidak terlihat
-        animState.posCaption = 'center';
-        await jalankanTween(480, (p) => {
+        await jalankanTween(380, (p) => {
           const e = easeOutCubic(p);
           animState.camScale = 1; animState.camTx = 0; animState.camTy = 0;
           animState.spotAlpha = 0;
@@ -1774,37 +1975,38 @@
 
       if (batalTur) break;
 
-      // Putar Suara Narator Indonesia sampai tuntas
-      await putarBufferTungguSelesai(audioStep.bufId);
+      await putarBufferTungguSelesai(audioStep.bufUtama);
       if (batalTur) break;
 
-      // Putar Contoh Suara AI Jepang jika ada pada skenario ini
       if (audioStep.bufJp && step.contohJepang) {
-        animState.teksCaption = `🔊 Contoh Suara AI: 「${step.contohJepang}」`;
-        await jedaMs(200);
+        animState.labelSpeaker = '👩‍🏫 CONTOH SUARA AI';
+        animState.teksCaption = `「${step.contohJepang}」`;
+        await jedaMs(180);
         await putarBufferTungguSelesai(audioStep.bufJp);
         if (batalTur) break;
       }
 
-      await jedaMs(400);
+      await jedaMs(step.transisiHalus ? 200 : 380);
       if (batalTur) break;
 
-      // Transisi Keluar Cepat (0.23s easeInQuad) sebelum adegan berikutnya
-      const sAkhir = animState.camScale, txAkhir = animState.camTx, tyAkhir = animState.camTy;
-      const spAlphaAkhir = animState.spotAlpha, fbAlphaAkhir = animState.fallbackAlpha;
-      await jalankanTween(230, (p) => {
-        const e = easeInQuad(p);
-        animState.camScale = lerp(sAkhir, 1, e);
-        animState.camTx    = lerp(txAkhir, 0, e);
-        animState.camTy    = lerp(tyAkhir, 0, e);
-        animState.spotAlpha = lerp(spAlphaAkhir, 0, e);
-        animState.fallbackAlpha = lerp(fbAlphaAkhir, 0, e);
-        animState.curAlpha = lerp(1, 0, e);
-        animState.capAlpha = lerp(1, 0, e);
-      });
+      // Jika bukan transisi halus ke chat berikutnya, kembalikan terang sejenak sebelum ganti halaman
+      if (!step.transisiHalus && i < langkahList.length - 1) {
+        const sAk = animState.camScale, txAk = animState.camTx, tyAk = animState.camTy;
+        const spAk = animState.spotAlpha, fbAk = animState.fallbackAlpha;
+        await jalankanTween(210, (p) => {
+          const e = easeInQuad(p);
+          animState.camScale = lerp(sAk, 1, e);
+          animState.camTx    = lerp(txAk, 0, e);
+          animState.camTy    = lerp(tyAk, 0, e);
+          animState.spotAlpha = lerp(spAk, 0, e);
+          animState.fallbackAlpha = lerp(fbAk, 0, e);
+          animState.curAlpha = 0;
+          animState.capAlpha = lerp(1, 0, e);
+        });
+      }
     }
 
-    await jedaMs(250);
+    await jedaMs(300);
     clearInterval(timerLoopCanvas);
     timerLoopCanvas = null;
 
@@ -1818,8 +2020,9 @@
     try { resetKeBerandaDemo(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (e) {}
 
     if (!batalTur) {
-      captionEl.className = 'promo-caption-card show';
-      captionEl.innerHTML = '🎉 <b>Video Selesai Dibuat &amp; Diunduh!</b> Jika unduhan belum masuk, klik tombol hijau <b>Download Video</b> di atas.';
+      speakerPillEl.textContent = '🎉 VIDEO BERHASIL DIBUAT';
+      captionEl.classList.add('show');
+      captionEl.innerHTML = 'File video klip ini telah otomatis diunduh! Silakan pilih klip Kelompok 1 berikutnya di menu atas.';
     }
     akhiriStatusStudio();
   }
@@ -1858,7 +2061,7 @@
     if (ev.key === 'Escape' && sedangBerjalan) hentikanTurPaksa();
   });
 
-  // Inisialisasi Otomatis Akun Demo Budi Pratama Saat Halaman Studio Dibuka
+  // Inisialisasi Otomatis Saat Studio Dibuka
   muatIframeAplikasiDemoMandiri();
 </script>
 </body>
