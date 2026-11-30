@@ -52,6 +52,44 @@
  let mstFinalBlobKL = null;
  let mstMimeKL = 'audio/webm';
 
+ // Perekam Suara Siswa Per Giliran untuk Koreksi Hatsuon (Mode Live)
+ let turnRecorderKL = null;
+ let turnChunksKL = [];
+ let turnMimeKL = 'audio/webm';
+
+ function mulaiRekamTurnBaruKL() {
+  if (!mediaStreamKL || !window.NEEXA_SESI || !window.NEEXA_SESI.aktif) return;
+  try {
+   turnMimeKL = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+    ? 'audio/webm;codecs=opus'
+    : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm');
+   turnChunksKL = [];
+   turnRecorderKL = new MediaRecorder(mediaStreamKL, { mimeType: turnMimeKL, audioBitsPerSecond: 28000 });
+   turnRecorderKL.ondataavailable = ev => { if (ev.data && ev.data.size > 0) turnChunksKL.push(ev.data); };
+   turnRecorderKL.start(400);
+  } catch (e) {}
+ }
+
+ function simpanPotonganTurnKL(idxTurn) {
+  if (!turnRecorderKL) return;
+  const recLama = turnRecorderKL;
+  const chunksSalin = turnChunksKL.slice();
+  const mimeSalin = turnMimeKL;
+  turnRecorderKL = null;
+  turnChunksKL = [];
+  try {
+   recLama.onstop = function() {
+    const all = chunksSalin;
+    if (all.length > 0 && window.NEEXA_SESI) {
+     if (!window.NEEXA_SESI.studentAudioTurns) window.NEEXA_SESI.studentAudioTurns = {};
+     window.NEEXA_SESI.studentAudioTurns[idxTurn] = new Blob(all, { type: mimeSalin });
+    }
+   };
+   if (recLama.state !== 'inactive') recLama.stop();
+  } catch (e) {}
+  if (window.NEEXA_SESI && window.NEEXA_SESI.aktif) mulaiRekamTurnBaruKL();
+ }
+
  function bersihkanTimerJedaPedagogiKL() {
   clearTimeout(timerGantung4DetikKL);
   clearTimeout(timerHeningTotalKL);
@@ -269,7 +307,10 @@
   if (!sesi) return;
 
   if (pengirim === 'user' && currentUserTeksKL.trim() !== '') {
-   sesi.historyPercakapan += `Siswa: ${currentUserTeksKL.trim()}\n`;
+   sesi.hatsuonTurnCounter = (Number(sesi.hatsuonTurnCounter) || 0) + 1;
+   const idxT = sesi.hatsuonTurnCounter;
+   simpanPotonganTurnKL(idxT);
+   sesi.historyPercakapan += `[TURN ${idxT}] Siswa: ${currentUserTeksKL.trim()}\n`;
    currentUserTeksKL = "";
    currentUserBubbleKL = null;
   } else if (pengirim === 'ai' && currentAiTeksKL.trim() !== '') {
@@ -596,6 +637,7 @@
 
    panggilanSudahDimulaiKL = true;
    sedangMenyambungKL = false;
+   mulaiRekamTurnBaruKL();
 
    // 2. Sambungkan WebSocket ke Gemini 3.8 Live
    bukaKoneksiWebSocketKL(false);
@@ -924,6 +966,8 @@
    sesiConfig.seedAcak = Math.floor(Math.random() * 900000) + 100000;
    sesiConfig.selesaiResmiKL = false;
    sesiConfig.detikAktualKL = 0;
+   sesiConfig.hatsuonTurnCounter = 0;
+   sesiConfig.studentAudioTurns = {};
    sessionResumeHandleKL = "";
    jumlahAutoReconnectKL = 0;
    sedangAutoResumeKL = false;
@@ -1024,6 +1068,12 @@
    } catch (e) {}
   }
   mstMixDestKL = null;
+
+  if (turnRecorderKL && turnRecorderKL.state !== 'inactive') {
+   try { turnRecorderKL.onstop = null; turnRecorderKL.stop(); } catch (e) {}
+  }
+  turnRecorderKL = null;
+  turnChunksKL = [];
 
   if (mediaStreamKL) {
    mediaStreamKL.getTracks().forEach(t => t.stop());
