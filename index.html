@@ -1058,6 +1058,95 @@
     .riwayat-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   }
 
+  /* =========================================
+     CSS FITUR KOREKSI HATSUON (TOMBOL 2 BARIS & HALAMAN TERPISAH)
+  ========================================= */
+  .btn-hatsuon-2line {
+    width: 100%; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-family: inherit; transition: all 0.2s ease; box-sizing: border-box;
+    border: 2px solid #cbd5e1; background: #f8fafc; color: var(--text-main);
+  }
+  .btn-hatsuon-2line .h-line1 { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+  .btn-hatsuon-2line .h-line2 { font-size: 11px; font-weight: 700; opacity: 0.92; line-height: 1.2; }
+
+  .btn-hatsuon-2line.state-locked {
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b; color: #92400e;
+    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.14);
+  }
+  .btn-hatsuon-2line.state-locked:hover { transform: translateY(-1px); background: #fef3c7; }
+
+  .btn-hatsuon-2line.state-unlocked {
+    background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #22c55e; color: #166534;
+    box-shadow: 0 4px 10px rgba(34, 197, 94, 0.14);
+  }
+  .btn-hatsuon-2line.state-unlocked:hover { transform: translateY(-1px); background: #dcfce7; }
+
+  .btn-hatsuon-2line:disabled, .btn-hatsuon-2line.state-zero {
+    background: #f1f5f9; border-color: #e2e8f0; color: #64748b;
+    cursor: default; transform: none; box-shadow: none;
+  }
+
+  /* Kartu Item Daftar Putar di Halaman Koreksi Hatsuon */
+  .hatsuon-error-card {
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 16px;
+    padding: 16px; margin-bottom: 12px; text-align: left;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+  }
+  .hatsuon-compare-title {
+    font-size: 14px; font-weight: 800; color: var(--text-main); line-height: 1.5; margin-bottom: 6px;
+  }
+  .hatsuon-note-text {
+    font-size: 12px; color: #475569; background: #f8fafc; border-left: 3px solid var(--primary);
+    padding: 7px 10px; border-radius: 0 8px 8px 0; margin-bottom: 12px; line-height: 1.45;
+  }
+  .hatsuon-audio-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .btn-play-hatsuon {
+    border: none; border-radius: 10px; padding: 9px 13px; font-family: inherit;
+    font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex;
+    align-items: center; gap: 6px; transition: 0.2s;
+  }
+  .btn-play-wrong { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fecaca; }
+  .btn-play-wrong:hover:not(:disabled) { background: #fecaca; }
+  .btn-play-correct { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+  .btn-play-correct:hover:not(:disabled) { background: #bbf7d0; }
+  .btn-play-slow {
+    background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe;
+    padding: 9px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-play-slow:hover:not(:disabled) { background: #dbeafe; }
+  .btn-play-hatsuon:disabled, .btn-play-slow:disabled { opacity: 0.48; cursor: not-allowed; }
+
+  /* =========================================
+     CSS PROMO SPESIAL "特別な割引" & MAINTENANCE MODAL
+  ========================================= */
+  .ruby-promo-title {
+    font-weight: 900; letter-spacing: 0.5px; line-height: 1.55; display: inline-block;
+  }
+  .ruby-promo-title ruby { ruby-align: center; }
+  .ruby-promo-title rt {
+    font-size: 0.48em; font-weight: 800; color: #dc2626; letter-spacing: 0.3px;
+  }
+
+  .special-promo-dash-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+    border: 2.5px solid #f59e0b; border-radius: 18px; padding: 18px 22px;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.14);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .sp-quota-track {
+    width: 100%; height: 8px; background: #fde68a; border-radius: 10px; overflow: hidden; margin-top: 6px;
+  }
+  .sp-quota-fill {
+    height: 100%; background: linear-gradient(90deg, #dc2626, #f59e0b); border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  </style>
+
   /* Sub-Tab MST (Latihan Per Bagian vs Simulasi Penuh) */
   .mst-mode-switch { display: flex; gap: 8px; margin-bottom: 14px; }
   .mst-mode-btn {
@@ -1606,6 +1695,9 @@
          <i class="fas fa-rocket" style="font-size: 80px; opacity: 0.2; transform: rotate(15deg);"></i>
         </div>
        </div>
+
+       <!-- Wadah Dinamis Promo Spesial "特別な割引" di Dashboard (Muncul hanya jika isAvailable === true) -->
+       <div id="wadahPromoSpesialDash" style="display: none;"></div>
 
        <!-- 2. Kotak Klaim Voucher -->
        <div class="voucher-horizontal-card">
@@ -2725,6 +2817,9 @@
        </button>
       </div>
 
+      <!-- Kondisi A (isAvailable === true): Di atas judul Tiket Recehan, lebar & tinggi persis 1 kotak paket satuan! -->
+      <div id="wadahPromoSpesialTokoAtas" style="display: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px;"></div>
+
       <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0 0 12px 0;">🎫 Tiket Recehan (Harian &amp; Coba Fitur)</h3>
       <div id="wadahTokoSatuan" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px;">
        <p style="font-size: 13px; color: #94a3b8;">Memuat daftar harga...</p>
@@ -2740,11 +2835,14 @@
        </div>
       </div>
 
-      <div id="wadahTokoIntensifWrap" class="hidden" style="margin-bottom: 26px;">
+      <div id="wadahTokoIntensifWrap" class="hidden" style="margin-bottom: 18px;">
        <div id="wadahTokoIntensif" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
         <p style="font-size: 13px; color: #94a3b8;">Memuat paket intensif...</p>
        </div>
       </div>
+
+      <!-- Kondisi B (isAvailable === false): Pindah ke bawah Paket Intensif dengan ukuran bar horizontal persis kotak Paket Intensif! -->
+      <div id="wadahPromoSpesialTokoBawah" style="display: none; margin-bottom: 18px;"></div>
 
       <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
        <div>
@@ -3575,8 +3673,16 @@
                     </div>
                 </div>
 
+                <!-- TOMBOL 2 BARIS KOREKSI HATSUON (TEPAT DI ATAS BERANDA & RIWAYAT) -->
+                <div style="margin-top: 12px; flex-shrink: 0;">
+                    <button type="button" id="btnHatsuonRapor" class="btn-hatsuon-2line state-zero" onclick="klikTombolHatsuonUtama()" disabled>
+                        <span class="h-line1">🎙️ Koreksi Hatsuon</span>
+                        <span class="h-line2" id="subTeksBtnHatsuonRapor">(✨ Pelafalan Bagus - 0 kesalahan)</span>
+                    </button>
+                </div>
+
                 <!-- TOMBOL BAWAH PINNED (TIDAK AKAN TENGGELAM) -->
-                <div style="display: flex; gap: 10px; margin-top: 15px; flex-shrink: 0;">
+                <div style="display: flex; gap: 10px; margin-top: 10px; flex-shrink: 0;">
                     <button id="btnKembaliDash" class="btn" style="flex: 1; background: #e2e8f0; color: #475569; font-size: 13px; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;"><i class="fas fa-home"></i> Beranda</button>
                     
                     <button onclick="showView('dashboard'); bukaTab('riwayat'); tarikDataRiwayat();" class="btn" style="flex: 1; font-size: 13px; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;"><i class="fas fa-history"></i> Riwayat</button>
@@ -3584,6 +3690,38 @@
 
             </div>
         </div>
+    </div>
+
+    <!-- ================= VIEW 6: HALAMAN TERPISAH KOREKSI HATSUON ================= -->
+    <div id="viewHatsuon" class="hidden kaiwa-fullscreen-overlay" style="padding: 15px; justify-content: center;">
+      <div style="width: 100%; max-width: 650px; height: 95vh; max-height: 850px; background: #ffffff; border-radius: 20px; box-shadow: 0 12px 35px rgba(0,0,0,0.08); overflow: hidden; display: flex; flex-direction: column; margin: auto;">
+        
+        <!-- Header Halaman Koreksi Hatsuon -->
+        <div style="background: linear-gradient(135deg, #1e3a8a, #2563eb); padding: 18px 20px; color: #ffffff; flex-shrink: 0; text-align: left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <h2 style="margin:0; font-size:17px; font-weight:800;">🎙️ Koreksi Hatsuon (Pelafalan)</h2>
+              <p id="subJudulModulHatsuon" style="margin:3px 0 0 0; font-size:12px; opacity:0.9;">Bandingkan rekaman suaramu dengan pelafalan asli Jepang</p>
+            </div>
+            <span style="background:rgba(255,255,255,0.2); font-size:11px; font-weight:800; padding:4px 10px; border-radius:20px; white-space:nowrap;">✅ Replay Gratis</span>
+          </div>
+        </div>
+
+        <!-- Daftar Item Perbandingan Suara (Scrollable) -->
+        <div id="wadahDaftarItemHatsuon" style="padding: 16px; flex: 1; overflow-y: auto; background: #f8fafc;">
+        </div>
+
+        <!-- Navigasi Bawah -->
+        <div style="padding: 14px 16px; background: #ffffff; border-top: 1.5px solid #e2e8f0; display: flex; gap: 10px; flex-shrink: 0;">
+          <button type="button" id="btnKembaliKeRaporDariHatsuon" onclick="kembaliDariHalamanHatsuon()" class="btn" style="flex: 1.2; background: #e2e8f0; color: #334155; font-size: 13px; padding: 12px;">
+            ⬅️ Kembali ke Rapor
+          </button>
+          <button type="button" onclick="hentikanAudioHatsuon(); showView('dashboard'); tarikDataRiwayat();" class="btn" style="flex: 1; background: var(--primary); color: #ffffff; font-size: 13px; padding: 12px;">
+            🏠 Beranda
+          </button>
+        </div>
+
+      </div>
     </div>
 
   <!-- ================= MODAL 1: WIZARD PROFIL CABANG A/B/C & GERBANG UJI KEMAMPUAN ================= -->
@@ -4150,9 +4288,57 @@
   </div>
  </div>
 
+ <!-- ================= MODAL 6: KONFIRMASI BUKA KOREKSI HATSUON (2 TIKET) ================= -->
+ <div id="modalKonfirmasiHatsuon" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.74); z-index: 10090; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px); padding: 16px; box-sizing: border-box;">
+  <div style="background: #ffffff; border: 2px solid #fde68a; border-radius: 20px; width: 100%; max-width: 410px; padding: 24px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); text-align: center;">
+   <div style="width: 52px; height: 52px; border-radius: 50%; background: #fef3c7; color: #d97706; font-size: 24px; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px auto;">
+    🎙️
+   </div>
+   <h3 style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: var(--text-main); line-height: 1.35;">
+    2 tiket diperlukan untuk mengakses koreksi hatsuon
+   </h3>
+   <p style="margin: 0 0 16px 0; font-size: 12px; color: #64748b; line-height: 1.55;">
+    Catatan: Di dalam percakapan tadi, AI sebenarnya sudah mengulang kata yang benar secara halus. Buka fitur ini untuk membandingkan rekaman suaramu dengan pelafalan aslinya.
+   </p>
+   <div id="msgUnlockHatsuon" class="msg" style="margin-bottom: 12px;"></div>
+   <div style="display: flex; gap: 10px;">
+    <button type="button" id="btnBatalUnlockHatsuon" onclick="tutupModalKonfirmasiHatsuon()" class="btn" style="flex: 1; padding: 12px; font-size: 13px; background: #e2e8f0; color: #334155;">
+     Batal
+    </button>
+    <button type="button" id="btnEksekusiUnlockHatsuon" onclick="eksekusiBukaHatsuonSekarang()" class="btn" style="flex: 1.3; padding: 12px; font-size: 13px; background: #d97706; color: #ffffff;">
+     Buka Sekarang
+    </button>
+   </div>
+  </div>
+ </div>
+
+ <!-- ================= MODAL 7: MAINTENANCE MODE GLOBAL ================= -->
+ <div id="maintenanceModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.78); z-index: 10120; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); padding: 16px; box-sizing: border-box;">
+  <div style="background: #ffffff; border: 2.5px solid #fcd34d; border-radius: 22px; width: 100%; max-width: 430px; padding: 26px 24px; box-shadow: 0 22px 50px rgba(0,0,0,0.35); text-align: center;">
+   <div style="width: 58px; height: 58px; border-radius: 50%; background: #fef3c7; color: #d97706; font-size: 26px; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px auto;">
+    <i class="fas fa-screwdriver-wrench"></i>
+   </div>
+   <div style="display: inline-flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #fde68a; color: #b45309; font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;">
+    <i class="fas fa-clock"></i> Estimasi: <span id="mtEstimateBadge">± 10-15 menit</span>
+   </div>
+   <h3 id="mtTitleText" style="margin: 0 0 8px 0; font-size: 18.5px; font-weight: 900; color: var(--text-main); line-height: 1.3;">
+    Pemeliharaan &amp; Upgrade Sistem
+   </h3>
+   <p id="mtMessageText" style="margin: 0 0 14px 0; font-size: 13px; color: #475569; line-height: 1.6;">
+    NEEXA sedang melakukan pemeliharaan dan upgrade fitur agar pengalaman belajarmu makin maksimal. Silakan coba beberapa menit lagi ya!
+   </p>
+   <div id="mtRegisterNoteBox" class="hidden" style="background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.5; margin-bottom: 16px;">
+    Pendaftaran akun baru ditunda sementara selama proses pemeliharaan. Silakan coba beberapa menit lagi.
+   </div>
+   <button type="button" id="btnTutupMaintenanceModal" onclick="tutupModalMaintenance()" class="btn" style="padding: 13px; font-size: 13.5px; font-weight: 800; border-radius: 12px;">
+    Mengerti, Lanjutkan Lihat-Lihat
+   </button>
+  </div>
+ </div>
+
 <!-- MEMUAT MESIN KAIWA NORMAL & KAIWA LIVE (EKSTERNAL DENGAN PEMECAH CACHE) -->
-<script src="kaiwa-normal.js?v=20261128v13"></script>
-<script src="kaiwa-live.js?v=20261128v13"></script>
+<script src="kaiwa-normal.js?v=20261130v14"></script>
+<script src="kaiwa-live.js?v=20261130v14"></script>
 
 <script>
   // ==========================================
@@ -4194,6 +4380,13 @@
     historyPercakapan: ""
   };
 
+  window.isSessionActive = false;
+  let isSessionActive = false;
+  function setStatusSesiAktifGlobal(val) {
+    isSessionActive = Boolean(val);
+    window.isSessionActive = isSessionActive;
+  }
+
   let sedangProsesRapor = false;
   let timerKeluarLayar = null;
   let jumlahPeringatanLayar = 0;
@@ -4205,7 +4398,8 @@
     login: document.getElementById('viewLogin'),
     dashboard: document.getElementById('viewDashboard'),
     kaiwaRoom: document.getElementById('viewKaiwaRoom'),
-    rapor: document.getElementById('viewRapor')
+    rapor: document.getElementById('viewRapor'),
+    hatsuon: document.getElementById('viewHatsuon')
   };
 
   function showView(viewName) {
@@ -4334,18 +4528,18 @@
     bukaModalOnboarding(false);
    } else if (stKal === 'CHAT') {
     bukaTab('dashboard');
-    bukaModalOnboarding(true); // Langsung tawarkan Gerbang Uji Kemampuan Suara
+    bukaModalOnboarding(true);
    } else {
     bukaTab('dashboard');
+    cekStatusMaintenanceFrontend('soft');
    }
+  } else if (data.status === 'maintenance') {
+   document.getElementById('loginMsg').className = 'msg';
+   tampilkanModalMaintenance(data.data || {}, 'register');
   } else {
    showMsg('loginMsg', 'error', escapeHtml(data.message));
    kirimBlackBox("Proses Login/Daftar OAuth", data.message);
   }
- } catch (err) {
-  showMsg('loginMsg', 'error', 'Gagal memproses login: ' + escapeHtml(err.message));
-  kirimBlackBox("Koneksi GAS (OAuth)", err.message);
- }
  }
 
  function terapkanDataUserKeUI(d) {
@@ -4874,6 +5068,10 @@
  // 3. DISPATCHER MULTIROUTING (MEMBACA 2 HURUF AWAL: KN vs KL)
  // =========================================================
  async function mulaiSesiDispatcher(elemenTombol) {
+  // HARD BLOCK: Cek status Maintenance sebelum memotong tiket atau membuka ruang obrolan!
+  const sedangMt = await cekStatusMaintenanceFrontend('hard_start');
+  if (sedangMt) return;
+
   const kodeProduk = String(elemenTombol.dataset.kode || '').trim().toUpperCase();
   const namaTema = String(elemenTombol.dataset.nama || 'Latihan Kaiwa');
   const duaHurufAwal = kodeProduk.substring(0, 2);
@@ -4913,12 +5111,19 @@
    });
 
    if (!data.success) {
-    alert(data.message);
+    if (data.status === 'maintenance') {
+     tampilkanModalMaintenance(data.data || {}, 'hard_start');
+    } else {
+     alert(data.message);
+    }
     return;
    }
 
    KAIWA_USER.saldo = Number(data.data.saldo);
    document.getElementById('saldoTiketDisplay').innerText = KAIWA_USER.saldo;
+
+   // KUNCI PROTEKSI SESI AKTIF: Dilarang memunculkan pop-up maintenance selama percakapan s/d rapor dimuat!
+   setStatusSesiAktifGlobal(true);
 
    window.NEEXA_SESI = {
     aktif: true,
@@ -4981,6 +5186,7 @@
   if (sesi.historyPercakapan.trim() === "") {
    if (confirm("Belum ada percakapan yang terekam. Yakin ingin mengakhiri dan kembali ke Beranda? (Tiket biaya masuk yang sudah terpakai tidak dikembalikan)")) {
     sesi.aktif = false;
+    setStatusSesiAktifGlobal(false);
     hentikanMesinAktif();
     showView('dashboard');
    }
@@ -5028,7 +5234,8 @@
     polaKalimat: 0,
     kelancaran: 0,
     perbaikan: "Sesi dihentikan otomatis oleh sistem karena meninggalkan layar lebih dari 3 detik sebelum percakapan tercatat.",
-    rekomendasi: "Tetap fokus di dalam layar selama sesi latihan berlangsung agar tidak terkena pinalti tiket penuh."
+    rekomendasi: "Tetap fokus di dalam layar selama sesi latihan berlangsung agar tidak terkena pinalti tiket penuh.",
+    hatsuon_errors: []
    };
    let evalSig = "";
    let tokenUntukDisimpan = 0;
@@ -5052,7 +5259,6 @@
     if (rawData.engine) activeEngineEvaluator = rawData.engine;
     if (rawData.error) throw new Error("Evaluator Error: " + rawData.error);
 
-    // PENTING: evalSignature dari Worker menggunakan rawData.tokens, maka kirimkan angka yang sama persis ke GAS!
     tokenUntukDisimpan = Number(rawData.tokens) || 0;
     evalSig = rawData.evalSignature || "";
 
@@ -5063,6 +5269,7 @@
 
     const jsonContent = rawData.choices[0].message.content.replace(/```json/gi, '').replace(/```/g, '').trim();
     raporData = JSON.parse(jsonContent);
+    if (!Array.isArray(raporData.hatsuon_errors)) raporData.hatsuon_errors = [];
     kirimAktivitas(activeEngineEvaluator + " (Jalur Evaluasi)");
    }
 
@@ -5100,6 +5307,17 @@
     }
    }
 
+   // Setel tampilan awal tombol Koreksi Hatsuon di Rapor (sebelum ID baris masuk)
+   siapkanKonteksHatsuonAktif({
+    idBaris: 0,
+    produk: sesi.produk,
+    genderSuara: sesi.suaraTutor || 'female',
+    asalView: 'rapor',
+    hatsuon_unlocked: false,
+    hatsuon_errors: raporData.hatsuon_errors || [],
+    sedangSinkronDrive: (raporData.hatsuon_errors || []).length > 0
+   });
+
    document.getElementById('loadingRapor').classList.add('hidden');
    document.getElementById('hasilRapor').classList.remove('hidden');
 
@@ -5120,6 +5338,7 @@
     kelancaran: raporData.kelancaran,
     perbaikan: raporData.perbaikan,
     rekomendasi: raporData.rekomendasi,
+    hatsuonErrors: raporData.hatsuon_errors || [],
     history: historyUntukDisimpan,
     totalToken: tokenUntukDisimpan,
     apiUsage: sesi.apiUsage || buatObjekApiUsageKosong(),
@@ -5130,6 +5349,7 @@
    });
 
    if (dataGasRapor.success && dataGasRapor.data) {
+    const idBarisRaporServer = Number(dataGasRapor.data.idBarisRapor) || 0;
     const koinLama = Number(KAIWA_USER.koin) || 0;
     if (dataGasRapor.data.koin !== undefined) {
      KAIWA_USER.koin = Number(dataGasRapor.data.koin);
@@ -5143,9 +5363,13 @@
     document.getElementById('totalSesiDisplay').innerText = KAIWA_USER.sesi;
     simpanSesiUserLokal();
 
-    // Sisipkan hasil sesi terbaru langsung ke memori lokal agar Progres & Lencana Nilai langsung berubah tanpa jeda!
-    dataRiwayatLokal.push({
-     idBaris: Date.now(),
+    const koinSesiIni = dataGasRapor.data.koinDidapat !== undefined
+     ? Number(dataGasRapor.data.koinDidapat)
+     : Math.max(0, KAIWA_USER.koin - koinLama);
+
+    // Sisipkan hasil sesi terbaru langsung ke memori lokal
+    const entriRiwayatBaru = {
+     idBaris: idBarisRaporServer || Date.now(),
      produk: sesi.produk,
      waktu: new Date().toLocaleString('id-ID'),
      nilaiTotal: skorRata,
@@ -5154,11 +5378,31 @@
      nilaiKelancaran: Number(raporData.kelancaran) || 0,
      koreksi: raporData.perbaikan,
      rekomendasi: raporData.rekomendasi,
-     rekamanChat: (sesi.modeMesin === 'KL' && statusSelesaiPenuh ? '[STATUS: TUNTAS]\n' : '') + sesi.historyPercakapan
-    });
+     rekamanChat: (sesi.modeMesin === 'KL' && statusSelesaiPenuh ? '[STATUS: TUNTAS]\n' : '') + sesi.historyPercakapan,
+     hatsuon_unlocked: false,
+     hatsuon_errors: raporData.hatsuon_errors || []
+    };
+    dataRiwayatLokal.push(entriRiwayatBaru);
     perbaruiSemuaLencanaSkorKatalog();
     renderSemuaGrafikNilai();
     renderHalamanProgres();
+
+    // Perbarui konteks Hatsuon dengan idBaris resmi & unggah HANYA potongan audio yang salah ke Google Drive!
+    siapkanKonteksHatsuonAktif({
+     idBaris: idBarisRaporServer,
+     produk: sesi.produk,
+     genderSuara: sesi.suaraTutor || 'female',
+     asalView: 'rapor',
+     hatsuon_unlocked: false,
+     hatsuon_errors: raporData.hatsuon_errors || [],
+     sedangSinkronDrive: false
+    });
+
+    if (idBarisRaporServer >= 2 && Array.isArray(raporData.hatsuon_errors) && raporData.hatsuon_errors.length > 0) {
+     unggahPotonganSalahHatsuonKeDrive(idBarisRaporServer, raporData.hatsuon_errors, sesi.studentAudioTurns || {});
+    } else {
+     sesi.studentAudioTurns = {};
+    }
 
     const koinSesiIni = dataGasRapor.data.koinDidapat !== undefined
      ? Number(dataGasRapor.data.koinDidapat)
@@ -5194,6 +5438,7 @@
       `;
     } finally {
       sedangProsesRapor = false;
+      setStatusSesiAktifGlobal(false); // Halaman Rapor telah selesai dimuat -> lepas kunci sesi aktif
     }
   }
 
@@ -5510,6 +5755,12 @@
   } else if (namaTab === 'latihan-percakapan' || namaTab === 'riwayat' || namaTab === 'dashboard') {
    muatDataLeaderboard(false);
   }
+
+  // Soft-check Maintenance saat berpindah menu (selama tidak sedang sesi aktif) & atur polling 15 detik Promo Spesial!
+  if (!isSessionActive) {
+   cekStatusMaintenanceFrontend('soft');
+  }
+  aturPollingPromoSpesial(namaTab);
  }
 
  function sinkronkanCheckboxSensorUI() {
@@ -6622,10 +6873,14 @@
     } else if (namaTab === 'rekomendasi') {
       document.getElementById('tabBtnRekomendasi').classList.add('active');
       document.getElementById('tabKontenRekomendasi').classList.remove('hidden');
+DARI SINI    } else if (namaTab === 'chat') {
+      document.getElementById('tabBtnChat').classList.add('active');
+      document.getElementById('tabKontenChat').classList.remove('hidden');
     } else if (namaTab === 'chat') {
       document.getElementById('tabBtnChat').classList.add('active');
       document.getElementById('tabKontenChat').classList.remove('hidden');
-      document.getElementById('teksRiwayatChat').innerText = window.NEEXA_SESI.historyPercakapan || "Tidak ada rekaman chat di sesi ini.";
+      const bersihChat = String(window.NEEXA_SESI.historyPercakapan || '').replace(/\[TURN\s+\d+\]\s*/g, '');
+      document.getElementById('teksRiwayatChat').innerText = bersihChat || "Tidak ada rekaman chat di sesi ini.";
     }
   }
 
@@ -6739,14 +6994,367 @@
             <div style="font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 3px;">REKOMENDASI:</div>
             <div style="font-size: 12px; color: #475569; line-height: 1.5; white-space: pre-line;">${escapeHtml(item.rekomendasi || '-')}</div>
           </div>
-          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; max-height: 150px; overflow-y: auto;">
+          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; max-height: 150px; overflow-y: auto; margin-bottom: 12px;">
             <div style="font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 5px;">REKAMAN CHAT:</div>
-            <div style="font-size: 11px; color: #475569; font-family: monospace; white-space: pre-line;">${escapeHtml(item.rekamanChat || '-')}</div>
+            <div style="font-size: 11px; color: #475569; font-family: monospace; white-space: pre-line;">${escapeHtml(String(item.rekamanChat || '-').replace(/\[TURN\s+\d+\]\s*/g, ''))}</div>
           </div>
+          ${buatTombolHatsuonRiwayatHTML(item)}
         </div>
       `;
       wadah.appendChild(kartu);
     });
+  }
+
+  // =========================================================================
+  // MESIN FRONTEND FITUR "KOREKSI HATSUON" (UNLOCK 2 TIKET & REPLAY 0 BIAYA)
+  // =========================================================================
+  let HATSUON_KONTEKS = {
+    idBaris: 0,
+    produk: '',
+    genderSuara: 'female',
+    asalView: 'rapor', // 'rapor' atau 'riwayat'
+    hatsuon_unlocked: false,
+    hatsuon_errors: [],
+    sedangSinkronDrive: false
+  };
+  let janjiUploadSalahDrive = null;
+  let audioPlayerHatsuon = new Audio();
+  const CACHE_AUDIO_HATSUON_RAM = new Map(); // Cache permanen sesi browser: 0 token & instan saat replay!
+
+  function hentikanAudioHatsuon() {
+    try {
+      audioPlayerHatsuon.pause();
+      audioPlayerHatsuon.currentTime = 0;
+    } catch (e) {}
+  }
+
+  function buatTombolHatsuonRiwayatHTML(item) {
+    if (String(item.produk || '').toUpperCase().startsWith('UJI-')) return '';
+    const errArr = Array.isArray(item.hatsuon_errors) ? item.hatsuon_errors : [];
+    const jmlSalah = errArr.length;
+    const sudahBuka = Boolean(item.hatsuon_unlocked);
+
+    if (jmlSalah === 0) {
+      return `
+        <button type="button" class="btn-hatsuon-2line state-zero" disabled>
+          <span class="h-line1">🎙️ Koreksi Hatsuon</span>
+          <span class="h-line2">(✨ Pelafalan Bagus - 0 kesalahan)</span>
+        </button>`;
+    }
+    if (sudahBuka) {
+      return `
+        <button type="button" class="btn-hatsuon-2line state-unlocked" onclick="klikTombolHatsuonDariRiwayat(${Number(item.idBaris) || 0})">
+          <span class="h-line1">🎙️ Koreksi Hatsuon</span>
+          <span class="h-line2">(✅ Terbuka)</span>
+        </button>`;
+    }
+    return `
+      <button type="button" class="btn-hatsuon-2line state-locked" onclick="klikTombolHatsuonDariRiwayat(${Number(item.idBaris) || 0})">
+        <span class="h-line1">🎙️ Koreksi Hatsuon</span>
+        <span class="h-line2">(🔒 ${jmlSalah} kesalahan)</span>
+      </button>`;
+  }
+
+  function siapkanKonteksHatsuonAktif(cfg) {
+    HATSUON_KONTEKS = Object.assign({}, HATSUON_KONTEKS, cfg);
+    perbaruiTampilanTombolHatsuonRapor();
+  }
+
+  function perbaruiTampilanTombolHatsuonRapor() {
+    const btn = document.getElementById('btnHatsuonRapor');
+    const sub = document.getElementById('subTeksBtnHatsuonRapor');
+    if (!btn || !sub) return;
+
+    const jml = Array.isArray(HATSUON_KONTEKS.hatsuon_errors) ? HATSUON_KONTEKS.hatsuon_errors.length : 0;
+    if (jml === 0) {
+      btn.className = 'btn-hatsuon-2line state-zero';
+      btn.disabled = true;
+      sub.textContent = '(✨ Pelafalan Bagus - 0 kesalahan)';
+    } else if (HATSUON_KONTEKS.hatsuon_unlocked) {
+      btn.className = 'btn-hatsuon-2line state-unlocked';
+      btn.disabled = false;
+      sub.textContent = '(✅ Terbuka)';
+    } else {
+      btn.className = 'btn-hatsuon-2line state-locked';
+      btn.disabled = Boolean(HATSUON_KONTEKS.sedangSinkronDrive);
+      sub.textContent = HATSUON_KONTEKS.sedangSinkronDrive
+        ? `(⏳ Menyiapkan ${jml} rekaman...)`
+        : `(🔒 ${jml} kesalahan)`;
+    }
+  }
+
+  async function unggahPotonganSalahHatsuonKeDrive(idBarisRapor, daftarErrors, mapBlobTurns) {
+    const turnUnik = [...new Set(daftarErrors.map(e => Number(e.turn_index)).filter(n => n > 0))];
+    const payloadTurns = {};
+
+    janjiUploadSalahDrive = (async () => {
+      try {
+        for (const idxTurn of turnUnik) {
+          const blob = mapBlobTurns[idxTurn];
+          if (!blob || blob.size < 300 || blob.size > 2500000) continue;
+
+          // Simpan juga URL lokal di RAM agar selama belum tutup tab bisa langsung diputar 0ms!
+          CACHE_AUDIO_HATSUON_RAM.set(`LOCAL_WRONG_${idBarisRapor}_${idxTurn}`, URL.createObjectURL(blob));
+
+          const b64 = await new Promise((resolve, reject) => {
+            const rd = new FileReader();
+            rd.onload = () => resolve(String(rd.result).split(',')[1]);
+            rd.onerror = err => reject(err);
+            rd.readAsDataURL(blob);
+          });
+          payloadTurns[String(idxTurn)] = {
+            mimeType: blob.type || 'audio/webm',
+            base64: b64
+          };
+        }
+
+        if (Object.keys(payloadTurns).length > 0) {
+          const resUp = await panggilGAS('uploadHatsuonWrongTurns', {
+            email: KAIWA_USER.email,
+            idBarisRapor: idBarisRapor,
+            wrongTurnAudios: payloadTurns
+          });
+          if (resUp.success && Array.isArray(resUp.data?.hatsuon_errors)) {
+            if (HATSUON_KONTEKS.idBaris === idBarisRapor) {
+              HATSUON_KONTEKS.hatsuon_errors = resUp.data.hatsuon_errors;
+            }
+            const itemRiw = dataRiwayatLokal.find(r => Number(r.idBaris) === Number(idBarisRapor));
+            if (itemRiw) itemRiw.hatsuon_errors = resUp.data.hatsuon_errors;
+          }
+        }
+      } catch (e) {
+        console.warn('Info unggah potongan hatsuon:', e.message);
+      } finally {
+        if (window.NEEXA_SESI) window.NEEXA_SESI.studentAudioTurns = {};
+      }
+    })();
+
+    return janjiUploadSalahDrive;
+  }
+
+  function klikTombolHatsuonUtama() {
+    const jml = (HATSUON_KONTEKS.hatsuon_errors || []).length;
+    if (jml === 0) return;
+
+    if (HATSUON_KONTEKS.hatsuon_unlocked) {
+      bukaHalamanTerpisahHatsuon();
+    } else {
+      bukaModalKonfirmasiHatsuon();
+    }
+  }
+
+  function klikTombolHatsuonDariRiwayat(idBaris) {
+    const item = dataRiwayatLokal.find(r => Number(r.idBaris) === Number(idBaris));
+    if (!item) return;
+
+    siapkanKonteksHatsuonAktif({
+      idBaris: Number(item.idBaris),
+      produk: item.produk || 'Latihan Kaiwa',
+      genderSuara: 'female',
+      asalView: 'riwayat',
+      hatsuon_unlocked: Boolean(item.hatsuon_unlocked),
+      hatsuon_errors: Array.isArray(item.hatsuon_errors) ? item.hatsuon_errors : [],
+      sedangSinkronDrive: false
+    });
+
+    if (HATSUON_KONTEKS.hatsuon_unlocked) {
+      bukaHalamanTerpisahHatsuon();
+    } else {
+      bukaModalKonfirmasiHatsuon();
+    }
+  }
+
+  function bukaModalKonfirmasiHatsuon() {
+    const msgEl = document.getElementById('msgUnlockHatsuon');
+    if (msgEl) { msgEl.className = 'msg'; msgEl.innerHTML = ''; }
+    document.getElementById('btnEksekusiUnlockHatsuon').disabled = false;
+    document.getElementById('btnBatalUnlockHatsuon').disabled = false;
+    document.getElementById('modalKonfirmasiHatsuon')?.classList.remove('hidden');
+  }
+
+  function tutupModalKonfirmasiHatsuon() {
+    document.getElementById('modalKonfirmasiHatsuon')?.classList.add('hidden');
+  }
+
+  async function eksekusiBukaHatsuonSekarang() {
+    const saldoUser = Number(KAIWA_USER.saldo) || 0;
+    if (saldoUser < 2) {
+      showMsg('msgUnlockHatsuon', 'error', `Saldo tiket Anda tidak mencukupi (${saldoUser} tiket). Butuh 2 tiket untuk membuka Koreksi Hatsuon.`);
+      return;
+    }
+
+    const btnBuka = document.getElementById('btnEksekusiUnlockHatsuon');
+    const btnBatal = document.getElementById('btnBatalUnlockHatsuon');
+    btnBuka.disabled = true;
+    btnBatal.disabled = true;
+    showMsg('msgUnlockHatsuon', 'loading', '<i class="fas fa-spinner fa-spin"></i> Membuka akses & menyiapkan audio pelafalan asli...');
+
+    try {
+      // Pastikan unggahan audio salah latar selesai lebih dulu agar ID filenya utuh di Sheet
+      if (janjiUploadSalahDrive) {
+        try { await janjiUploadSalahDrive; } catch (e) {}
+      }
+
+      const res = await panggilGAS('unlockHatsuonCorrection', {
+        email: KAIWA_USER.email,
+        idBarisRapor: HATSUON_KONTEKS.idBaris,
+        gender: HATSUON_KONTEKS.genderSuara || 'female'
+      });
+
+      if (!res.success) {
+        showMsg('msgUnlockHatsuon', 'error', escapeHtml(res.message || 'Gagal membuka Koreksi Hatsuon.'));
+        btnBuka.disabled = false;
+        btnBatal.disabled = false;
+        return;
+      }
+
+      // Update Saldo Tiket & Status Permanen di Memori Lokal
+      if (res.data && res.data.saldo !== undefined) {
+        KAIWA_USER.saldo = Number(res.data.saldo);
+        document.getElementById('saldoTiketDisplay').innerText = KAIWA_USER.saldo;
+        simpanSesiUserLokal();
+      }
+
+      const listTerbuka = Array.isArray(res.data?.hatsuon_errors) ? res.data.hatsuon_errors : HATSUON_KONTEKS.hatsuon_errors;
+      simpanAudioHatsuonKeCacheRAM(HATSUON_KONTEKS.idBaris, listTerbuka);
+
+      HATSUON_KONTEKS.hatsuon_unlocked = true;
+      HATSUON_KONTEKS.hatsuon_errors = listTerbuka;
+      perbaruiTampilanTombolHatsuonRapor();
+
+      const itemRiw = dataRiwayatLokal.find(r => Number(r.idBaris) === Number(HATSUON_KONTEKS.idBaris));
+      if (itemRiw) {
+        itemRiw.hatsuon_unlocked = true;
+        itemRiw.hatsuon_errors = listTerbuka;
+        renderRiwayatCards();
+      }
+
+      tutupModalKonfirmasiHatsuon();
+      bukaHalamanTerpisahHatsuon();
+    } catch (err) {
+      showMsg('msgUnlockHatsuon', 'error', 'Gagal terhubung ke server. Periksa koneksi internet Anda.');
+      btnBuka.disabled = false;
+      btnBatal.disabled = false;
+    }
+  }
+
+  function simpanAudioHatsuonKeCacheRAM(idBaris, items) {
+    (items || []).forEach(it => {
+      if (it.wrong_audio_data) {
+        CACHE_AUDIO_HATSUON_RAM.set(`WRONG_${idBaris}_${it.id}`, it.wrong_audio_data);
+      }
+      if (it.correct_audio_data) {
+        CACHE_AUDIO_HATSUON_RAM.set(`CORRECT_${idBaris}_${it.id}`, it.correct_audio_data);
+      }
+    });
+  }
+
+  async function bukaHalamanTerpisahHatsuon() {
+    hentikanAudioHatsuon();
+    const idBaris = HATSUON_KONTEKS.idBaris;
+    const wadah = document.getElementById('wadahDaftarItemHatsuon');
+    const subModul = document.getElementById('subJudulModulHatsuon');
+    const btnBack = document.getElementById('btnKembaliKeRaporDariHatsuon');
+
+    if (subModul) subModul.textContent = `Modul: ${HATSUON_KONTEKS.produk || 'Latihan Kaiwa'}`;
+    if (btnBack) {
+      btnBack.innerHTML = HATSUON_KONTEKS.asalView === 'riwayat' ? '⬅️ Kembali ke Riwayat' : '⬅️ Kembali ke Rapor';
+    }
+
+    showView('hatsuon');
+
+    // Cek apakah audio untuk baris ini sudah ada di RAM browser; jika belum (dibuka dari Riwayat di hari lain), tarik 1x dari Drive (0 tiket & 0 token!)
+    const contohPertama = (HATSUON_KONTEKS.hatsuon_errors || [])[0];
+    const butuhTarikDrive = contohPertama && !CACHE_AUDIO_HATSUON_RAM.has(`CORRECT_${idBaris}_${contohPertama.id}`);
+
+    if (butuhTarikDrive && idBaris >= 2) {
+      wadah.innerHTML = `<div style="text-align:center; padding:45px 15px; color:#64748b;"><i class="fas fa-circle-notch fa-spin" style="font-size:28px; color:var(--primary); margin-bottom:10px;"></i><br>Memuat arsip audio pelafalan dari penyimpanan...</div>`;
+      try {
+        const resAudio = await panggilGAS('getHatsuonAudioData', {
+          email: KAIWA_USER.email,
+          idBarisRapor: idBaris
+        });
+        if (resAudio.success && Array.isArray(resAudio.data?.hatsuon_errors)) {
+          HATSUON_KONTEKS.hatsuon_errors = resAudio.data.hatsuon_errors;
+          simpanAudioHatsuonKeCacheRAM(idBaris, resAudio.data.hatsuon_errors);
+        }
+      } catch (e) {}
+    }
+
+    renderDaftarKartuHatsuon();
+  }
+
+  function renderDaftarKartuHatsuon() {
+    const wadah = document.getElementById('wadahDaftarItemHatsuon');
+    if (!wadah) return;
+
+    const idBaris = HATSUON_KONTEKS.idBaris;
+    const list = HATSUON_KONTEKS.hatsuon_errors || [];
+
+    if (list.length === 0) {
+      wadah.innerHTML = `<div style="text-align:center; padding:40px; color:#15803d; font-weight:800;">✨ Tidak ada kesalahan pelafalan pada sesi ini!</div>`;
+      return;
+    }
+
+    wadah.innerHTML = list.map((it, idx) => {
+      const no = idx + 1;
+      const srcWrong = CACHE_AUDIO_HATSUON_RAM.get(`WRONG_${idBaris}_${it.id}`) ||
+                       CACHE_AUDIO_HATSUON_RAM.get(`LOCAL_WRONG_${idBaris}_${it.turn_index}`) || '';
+      const srcCorrect = CACHE_AUDIO_HATSUON_RAM.get(`CORRECT_${idBaris}_${it.id}`) || '';
+
+      return `
+        <div class="hatsuon-error-card">
+          <div class="hatsuon-compare-title">
+            <span style="color:var(--primary); margin-right:4px;">${no}.</span>
+            Seharusnya <span style="color:#15803d;">"${escapeHtml(it.correct_display)}"</span> malah terdengar <span style="color:#dc2626;">"${escapeHtml(it.heard_text)}"</span>
+          </div>
+          <div class="hatsuon-note-text">
+            💡 ${escapeHtml(it.note || 'Perhatikan panjang ketukan vokal dan kejelasan artikulasi suku katanya.')}
+          </div>
+          <div class="hatsuon-audio-row">
+            <button type="button" class="btn-play-hatsuon btn-play-wrong" onclick="putarAudioItemHatsuon('WRONG', ${Number(it.id)}, ${Number(it.turn_index)}, 1.0)" ${srcWrong ? '' : 'disabled title="Rekaman giliran ini tidak tersedia"'}>
+              ▶ Ucapan Salah
+            </button>
+            <button type="button" class="btn-play-hatsuon btn-play-correct" onclick="putarAudioItemHatsuon('CORRECT', ${Number(it.id)}, ${Number(it.turn_index)}, 1.0)" ${srcCorrect ? '' : 'disabled'}>
+              🔊 Ucapan Benar
+            </button>
+            <button type="button" class="btn-play-slow" onclick="putarAudioItemHatsuon('CORRECT', ${Number(it.id)}, ${Number(it.turn_index)}, 0.75)" ${srcCorrect ? '' : 'disabled'} title="Putar pelafalan asli lebih lambat (0.75x)">
+              🐢 0.75x
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function putarAudioItemHatsuon(jenis, itemId, turnIdx, kecepatan = 1.0) {
+    const idBaris = HATSUON_KONTEKS.idBaris;
+    let src = '';
+    if (jenis === 'WRONG') {
+      src = CACHE_AUDIO_HATSUON_RAM.get(`WRONG_${idBaris}_${itemId}`) ||
+            CACHE_AUDIO_HATSUON_RAM.get(`LOCAL_WRONG_${idBaris}_${turnIdx}`) || '';
+    } else {
+      src = CACHE_AUDIO_HATSUON_RAM.get(`CORRECT_${idBaris}_${itemId}`) || '';
+    }
+    if (!src) return;
+
+    hentikanAudioHatsuon();
+    audioPlayerHatsuon.src = src;
+    audioPlayerHatsuon.defaultPlaybackRate = kecepatan;
+    audioPlayerHatsuon.playbackRate = kecepatan;
+    audioPlayerHatsuon.play().then(() => {
+      audioPlayerHatsuon.playbackRate = kecepatan;
+    }).catch(err => console.warn('Gagal memutar audio hatsuon:', err));
+  }
+
+  function kembaliDariHalamanHatsuon() {
+    hentikanAudioHatsuon();
+    if (HATSUON_KONTEKS.asalView === 'riwayat') {
+      showView('dashboard');
+      bukaTab('riwayat');
+    } else {
+      showView('rapor');
+    }
   }
 
   function toggleHistoryCard(headerEl) {
@@ -7964,7 +8572,10 @@
  }
 
  // --- LOGIKA INTERAKTIF WIZARD CABANG A / B / C (DENGAN KARTU MELEBAR-TENGAH) ---
- bukaModalOnboarding = function(langsungKeUjiSuara = false) {
+ bukaModalOnboarding = async function(langsungKeUjiSuara = false) {
+  const sedangMt = await cekStatusMaintenanceFrontend('register');
+  if (sedangMt) return;
+
   document.getElementById('onboardNama').value = KAIWA_USER.nama || '';
   pilihGenderUI('onboard', KAIWA_USER.gender || '');
   document.getElementById('onboardMsg').className = 'msg';
@@ -8002,7 +8613,10 @@
   });
  }
 
- function pilihKartuTujuanWizard(kode) {
+ async function pilihKartuTujuanWizard(kode) {
+  const sedangMt = await cekStatusMaintenanceFrontend('register');
+  if (sedangMt) return;
+
   const namaIn = document.getElementById('onboardNama').value.trim();
   const genderIn = document.getElementById('onboardGenderVal').value;
   if (!namaIn) return showMsg('onboardMsg', 'error', 'Isi Nama Panggilan terlebih dahulu.');
@@ -10019,11 +10633,263 @@
   }
  }
 
+ // =========================================================================
+ // MESIN MAINTENANCE MODE (4 KONDISI: PROTEKSI SESI, SOFT NAV, HARD START & HARD REGISTER)
+ // =========================================================================
+ let terakhirCekMtSoftMs = 0;
+ let statusMaintenanceTerakhir = null;
+
+ function tampilkanModalMaintenance(mtObj, modeBlokir = 'soft') {
+  // ATURAN MUTLAK #1: DILARANG memunculkan pop-up maintenance selama percakapan / sesi sedang berjalan!
+  if (isSessionActive) return;
+
+  const modal = document.getElementById('maintenanceModal');
+  if (!modal) return;
+
+  const title = mtObj.title || 'Pemeliharaan & Upgrade Sistem';
+  const message = mtObj.message || 'NEEXA sedang melakukan pemeliharaan dan upgrade fitur agar pengalaman belajarmu makin maksimal. Silakan coba beberapa menit lagi ya!';
+  const estimate = mtObj.estimate || '± 10-15 menit';
+
+  document.getElementById('mtTitleText').textContent = title;
+  document.getElementById('mtMessageText').textContent = message;
+  document.getElementById('mtEstimateBadge').textContent = estimate;
+
+  const boxReg = document.getElementById('mtRegisterNoteBox');
+  const btnTutup = document.getElementById('btnTutupMaintenanceModal');
+
+  if (modeBlokir === 'register') {
+   boxReg?.classList.remove('hidden');
+   btnTutup.textContent = 'Tutup';
+   btnTutup.style.background = '#dc2626';
+  } else if (modeBlokir === 'hard_start') {
+   boxReg?.classList.add('hidden');
+   btnTutup.textContent = 'Tutup';
+   btnTutup.style.background = '#dc2626';
+  } else {
+   boxReg?.classList.add('hidden');
+   btnTutup.textContent = 'Mengerti, Lanjutkan Lihat-Lihat';
+   btnTutup.style.background = 'var(--primary)';
+  }
+
+  modal.classList.remove('hidden');
+ }
+
+ function tutupModalMaintenance() {
+  document.getElementById('maintenanceModal')?.classList.add('hidden');
+ }
+
+ async function cekStatusMaintenanceFrontend(mode = 'soft') {
+  if (apakahModePreviewLokal()) return false;
+  if (isSessionActive && mode === 'soft') return false;
+
+  // Hindari spam saat klik tab cepat berturut-turut di bawah 4 detik untuk soft-warning
+  const now = Date.now();
+  if (mode === 'soft' && statusMaintenanceTerakhir && (now - terakhirCekMtSoftMs < 4000)) {
+   if (statusMaintenanceTerakhir.isMaintenance) {
+    tampilkanModalMaintenance(statusMaintenanceTerakhir, 'soft');
+    return true;
+   }
+   return false;
+  }
+
+  try {
+   const res = await panggilGAS('getMaintenanceStatus', {});
+   if (res.success && res.data) {
+    statusMaintenanceTerakhir = res.data;
+    terakhirCekMtSoftMs = now;
+    if (res.data.isMaintenance === true) {
+     tampilkanModalMaintenance(res.data, mode);
+     return true;
+    }
+   }
+  } catch (e) {}
+  return false;
+ }
+
+ // Pasang pencegat awal pada tombol "Mulai dengan Google" di Landing Page jika sedang Maintenance
+ const _mulaiOAuthAsli = mulaiOAuthSatuKlik;
+ mulaiOAuthSatuKlik = async function(modePilihan) {
+  if (!apakahModePreviewLokal()) {
+   try {
+    const resMt = await panggilGAS('getMaintenanceStatus', {});
+    if (resMt.success && resMt.data && resMt.data.isMaintenance === true) {
+     // Tampilkan peringatan bahwa pendaftaran akun baru ditunda (akun lama tetap boleh lanjut jika klik Tutup lalu login)
+     if (!window._sudahInfoMtLoginDepan) {
+      window._sudahInfoMtLoginDepan = true;
+      tampilkanModalMaintenance(resMt.data, 'register');
+      return;
+     }
+    }
+   } catch (e) {}
+  }
+  return _mulaiOAuthAsli(modePilihan);
+ };
+
+ // =========================================================================
+ // MESIN KARTU PROMO DINAMIS "特別な割引" (REAL-TIME POLLING 15 DETIK)
+ // =========================================================================
+ const JUDUL_RUBY_PROMO_WAJIB = `<ruby>特別<rt>とくべつ</rt></ruby>な<ruby>割引<rt>わりびき</rt></ruby>`;
+ let intervalPollingPromoSpesial = null;
+ let dataPromoSpesialTerakhir = null;
+
+ function aturPollingPromoSpesial(tabAktif) {
+  clearInterval(intervalPollingPromoSpesial);
+  intervalPollingPromoSpesial = null;
+
+  if (tabAktif === 'dashboard' || tabAktif === 'toko') {
+   muatDanRenderPromoSpesial();
+   intervalPollingPromoSpesial = setInterval(() => {
+    if (!document.hidden && !isSessionActive) {
+     muatDanRenderPromoSpesial();
+    }
+   }, 15000);
+  }
+ }
+
+ async function muatDanRenderPromoSpesial() {
+  if (apakahModePreviewLokal()) {
+   renderSemuaKartuPromoSpesial({
+    isActive: true, isAvailable: true,
+    subtitle: 'Promo Spesial 5.000 Tiket',
+    ticketAmount: 5000,
+    originalPrice: 'Rp 500.000',
+    promoPrice: 'Rp 199.000',
+    description: 'Khusus untuk 100 pembeli tercepat!',
+    totalQuota: 100, soldCount: 50, remainingQuota: 50,
+    checkoutUrl: 'https://lynk.id'
+   });
+   return;
+  }
+
+  try {
+   const res = await panggilGAS('getSpecialPromo', {});
+   if (res.success && res.data) {
+    dataPromoSpesialTerakhir = res.data;
+    renderSemuaKartuPromoSpesial(res.data);
+   }
+  } catch (e) {}
+ }
+
+ function renderSemuaKartuPromoSpesial(d) {
+  if (!d) return;
+  const wDash = document.getElementById('wadahPromoSpesialDash');
+  const wTokoAtas = document.getElementById('wadahPromoSpesialTokoAtas');
+  const wTokoBawah = document.getElementById('wadahPromoSpesialTokoBawah');
+
+  const sisa = Math.max(0, Number(d.remainingQuota) || 0);
+  const total = Math.max(1, Number(d.totalQuota) || 100);
+  const persenSisa = Math.min(100, Math.max(0, Math.round((sisa / total) * 100)));
+  const jmlTiketFmt = Number(d.ticketAmount || 0).toLocaleString('id-ID');
+  const urlAman = escapeHtml(d.checkoutUrl || 'https://lynk.id');
+  const subAman = escapeHtml(d.subtitle || 'Promo Spesial Terbatas');
+  const deskAman = escapeHtml(d.description || '');
+  const hrgCoretAman = escapeHtml(d.originalPrice || '');
+  const hrgPromoAman = escapeHtml(d.promoPrice || '');
+
+  // 1. RENDER DI DASHBOARD (Antara Banner Utama & Kotak Klaim Voucher)
+  if (wDash) {
+   if (d.isAvailable === true) {
+    wDash.style.display = 'block';
+    wDash.innerHTML = `
+     <div class="special-promo-dash-card">
+      <div style="flex: 1.4; min-width: 230px;">
+       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+        <span class="ruby-promo-title" style="font-size:20px; color:#991b1b;">${JUDUL_RUBY_PROMO_WAJIB}</span>
+        <span style="background:#dc2626; color:#ffffff; font-size:10.5px; font-weight:900; padding:3px 9px; border-radius:20px;">🔥 Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
+       </div>
+       <div style="font-size:14px; font-weight:800; color:var(--text-main);">${subAman} • <span style="color:#0284c7;">🎫 ${jmlTiketFmt} Tiket</span></div>
+       ${deskAman ? `<div style="font-size:11.5px; color:#78350f; margin-top:2px;">${deskAman}</div>` : ''}
+       <div class="sp-quota-track" style="max-width:280px;"><div class="sp-quota-fill" style="width:${persenSisa}%;"></div></div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+       <div style="text-align:right;">
+        <div style="font-size:11.5px; color:#94a3b8; text-decoration:line-through; font-weight:700;">${hrgCoretAman}</div>
+        <div style="font-size:20px; font-weight:900; color:#dc2626; line-height:1.1;">${hrgPromoAman}</div>
+       </div>
+       <button type="button" onclick="bukaTab('toko')" class="btn" style="width:auto; padding:11px 18px; font-size:13px; background:#dc2626; white-space:nowrap;">
+        Ambil Promo &rarr;
+       </button>
+      </div>
+     </div>
+    `;
+   } else {
+    wDash.style.display = 'none';
+    wDash.innerHTML = '';
+   }
+  }
+
+  // 2. RENDER DI TOKO TIKET (Kondisi A: Atas Seukuran Paket Satuan | Kondisi B: Bawah Seukuran Bar Paket Intensif)
+  if (wTokoAtas && wTokoBawah) {
+   if (d.isAvailable === true) {
+    wTokoBawah.style.display = 'none';
+    wTokoBawah.innerHTML = '';
+
+    wTokoAtas.style.display = 'grid';
+    wTokoAtas.innerHTML = `
+     <div style="background:linear-gradient(180deg, #fffbeb 0%, #ffffff 65%); border:2.5px solid #f59e0b; border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(245,158,11,0.14); max-width:320px;">
+      <div>
+       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+        <span style="font-size:10px; font-weight:900; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:3px 9px; border-radius:8px;">🔥 Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
+        <span style="font-size:10px; font-weight:800; background:#fef08a; color:#854d0e; padding:3px 8px; border-radius:8px;">TERBATAS</span>
+       </div>
+       <h4 class="ruby-promo-title" style="margin:0 0 4px 0; font-size:21px; color:var(--text-main);">${JUDUL_RUBY_PROMO_WAJIB}</h4>
+       <div style="font-size:13px; font-weight:800; color:#334155; margin-bottom:4px;">${subAman}</div>
+       <div style="font-size:19px; font-weight:900; color:#0284c7; margin-bottom:8px; letter-spacing:-0.2px;">🎫 ${jmlTiketFmt} Tiket</div>
+       <p style="margin:0 0 10px 0; font-size:11px; color:#64748b; line-height:1.42;">${deskAman || 'Penawaran khusus kuota terbatas!'}</p>
+       <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:#92400e;">
+         <span>Kuota Tersedia</span><span>Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
+        </div>
+        <div class="sp-quota-track"><div class="sp-quota-fill" style="width:${persenSisa}%;"></div></div>
+       </div>
+      </div>
+      <div>
+       <div style="border-top:1px dashed #fde68a; padding-top:10px; margin-bottom:12px;">
+        <div style="font-size:12px; color:#94a3b8; text-decoration:line-through; font-weight:700;">${hrgCoretAman}</div>
+        <div style="font-size:22px; font-weight:900; color:#dc2626;">${hrgPromoAman}</div>
+       </div>
+       <button class="btn" data-url="${urlAman}" data-nama="${subAman}" onclick="beliPaketLynk(this)" style="padding:11px; font-size:13px; background:#dc2626;">
+        <i class="fas fa-bolt"></i> Beli Sekarang
+       </button>
+      </div>
+     </div>
+    `;
+   } else {
+    wTokoAtas.style.display = 'none';
+    wTokoAtas.innerHTML = '';
+
+    const ketNonaktif = (d.isActive && sisa <= 0)
+     ? `Kuota promo telah habis (Sisa 0/${Number(d.totalQuota) || 0}). Nantikan gelombang promo berikutnya!`
+     : `Promo terbatas belum tersedia saat ini.`;
+
+    wTokoBawah.style.display = 'block';
+    wTokoBawah.innerHTML = `
+     <div class="intensif-accordion-bar" style="cursor:default; background:#f8fafc; border-color:#e2e8f0; margin-bottom:0;">
+      <div>
+       <h3 class="ruby-promo-title" style="font-size:18px; color:#475569; margin:0 0 3px 0;">${JUDUL_RUBY_PROMO_WAJIB}</h3>
+       <p style="font-size:12px; color:#64748b; margin:0; line-height:1.45;">${escapeHtml(ketNonaktif)}</p>
+      </div>
+      <button type="button" disabled style="background:#e2e8f0; color:#64748b; border:none; padding:9px 16px; border-radius:10px; font-size:12px; font-weight:800; cursor:not-allowed; white-space:nowrap; font-family:inherit;">
+       Tidak Tersedia
+      </button>
+     </div>
+    `;
+   }
+  }
+ }
+
  // PULIHKAN SESI & VERIFIKASI OTOMATIS KE DATABASE USERS SAAT REFRESH
  (async function pulihkanSesiSaatRefresh() {
   pastikanStrukturLayoutRapi();
   pasangPanelPreviewJikaLokal();
-  if (apakahModePreviewLokal()) return;
+  if (apakahModePreviewLokal()) {
+   muatDanRenderPromoSpesial();
+   return;
+  }
+
+  // Cek Maintenance saat halaman pertama kali dibuka (Soft Warning jika di halaman depan)
+  cekStatusMaintenanceFrontend('soft');
 
   try {
    const rawSesi = localStorage.getItem('neexa_auth_session_v1');
