@@ -6,6 +6,7 @@
   <title>NEEXA Studio — Real-UI Promo & Video Generator</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,7 +15,7 @@
       display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
     }
 
-    /* BAR KONTROL ATAS STUDIO (OTOMATIS DISEMBUNYIKAN SAAT REKAM / PREVIEW FULLSCREEN) */
+    /* BAR KONTROL ATAS STUDIO */
     .studio-toolbar {
       width: 98%; max-width: 1320px; margin: 10px auto 6px auto; padding: 12px 16px;
       background: #1e293b; border: 1.5px solid #334155; border-radius: 14px;
@@ -40,13 +41,13 @@
     }
     .sbtn-play { background: #2563eb; color: #fff; }
     .sbtn-full { background: #0d9488; color: #fff; }
-    .sbtn-rec  { background: #dc2626; color: #fff; }
+    .sbtn-rec  { background: #dc2626; color: #fff; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35); }
     .sbtn-stop { background: #475569; color: #fff; }
     .sbtn-dl   { background: #16a34a; color: #fff; text-decoration: none; }
     .sbtn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
     .sbtn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    /* PANGGUNG VIDEO */
+    /* PANGGUNG VIDEO (RASIO MURNI 9:16 & 16:9) */
     .stage-outer {
       flex: 1; display: flex; align-items: center; justify-content: center;
       padding: 8px; width: 100%;
@@ -56,8 +57,22 @@
       box-shadow: 0 25px 65px rgba(0,0,0,0.65); border: 3px solid #334155;
       display: flex; flex-direction: column;
     }
-    .video-frame.ratio-mobile  { width: 412px; height: 732px; border-radius: 24px; }
+    .video-frame.ratio-mobile  { width: 405px; height: 720px; border-radius: 24px; }
     .video-frame.ratio-desktop { width: 1120px; height: 630px; border-radius: 16px; }
+
+    /* KANVAS AUTO-RENDER VIDEO OTOMATIS */
+    #autoRenderCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 135; display: none; background: #F4F7FA;
+    }
+    #autoRenderCanvas.active { display: block; }
+    #badgeSedangRender {
+      position: absolute; top: 12px; right: 12px; z-index: 145;
+      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 5px 11px; border-radius: 20px; display: none; align-items: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); pointer-events: none;
+    }
+    #badgeSedangRender.active { display: inline-flex; }
 
     .step-progress-top { height: 4px; background: #1e293b; width: 100%; flex-shrink: 0; z-index: 120; }
     .step-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width 0.35s ease; }
@@ -199,13 +214,13 @@
       <button id="btnFullscreenClean" class="sbtn sbtn-full" onclick="mulaiAlurStudio({ fullscreenBersih: true, rekamTab: false })" title="Sembunyikan bar biru selama video berjalan (Cocok untuk Screen Recorder HP)">
         <i class="fas fa-expand"></i> Preview Fullscreen
       </button>
-      <button id="btnRecordTour" class="sbtn sbtn-rec" onclick="klikTombolRekamVideo()">
-        <i class="fas fa-circle"></i> Rekam &amp; Download Video
+      <button id="btnRecordTour" class="sbtn sbtn-rec" onclick="renderOtomatisDanDownloadVideo()">
+        <i class="fas fa-film"></i> Buat &amp; Download Video (Otomatis)
       </button>
       <button id="btnStopTour" class="sbtn sbtn-stop" onclick="hentikanTurPaksa()" disabled>
         <i class="fas fa-stop"></i> Stop
       </button>
-      <a id="linkDownloadVideo" class="sbtn sbtn-dl" style="display:none;" download="Promo-NEEXA.webm">
+      <a id="linkDownloadVideo" class="sbtn sbtn-dl" style="display:none;" download="Promo-NEEXA.mp4">
         <i class="fas fa-download"></i> Download Video
       </a>
     </div>
@@ -217,7 +232,7 @@
       <div class="step-progress-top"><div id="barStepFill" class="step-progress-fill"></div></div>
 
       <div class="viewport-mask" id="viewportMask" ondblclick="if(sedangBerjalan) hentikanTurPaksa();">
-        <!-- RIG KAMERA (MEMBUNGKUS IFRAME + SPOTLIGHT AGAR KOORDINAT 100% TERKUNCI PRESISI) -->
+        <!-- RIG KAMERA (UNTUK MODE LIVE PREVIEW) -->
         <div id="cameraRig">
           <iframe id="realAppFrame" title="NEEXA Real UI Demo"></iframe>
 
@@ -230,10 +245,14 @@
           </div>
         </div>
 
-        <!-- KARTU PENJELASAN PROMOSI -->
+        <!-- KARTU PENJELASAN PROMOSI (MODE PREVIEW) -->
         <div id="promoCaptionCard" class="promo-caption-card show">
           Menyiapkan akun demo mandiri <b>Budi Pratama</b>...
         </div>
+
+        <!-- KANVAS RENDER VIDEO OTOMATIS (TANPA REKAM LAYAR) -->
+        <canvas id="autoRenderCanvas"></canvas>
+        <div id="badgeSedangRender"><i class="fas fa-circle fa-beat-fade"></i> Merender Video Otomatis...</div>
 
         <!-- OVERLAY PRE-LOAD CLOUD TTS -->
         <div id="preloadOverlay">
@@ -897,8 +916,12 @@
   }
 
   // =========================================================================
-  // 3. MESIN CLOUD TTS MURNI (PRE-LOAD SEMUA STEP SEBELUM ANIMASI DIMULAI!)
+  // 3. MESIN CLOUD TTS MURNI + KABEL MIXER AUDIO INTERNAL (TANPA MIC LUAR!)
   // =========================================================================
+  let destRekamInternal = null;
+  let oscPenjagaClockAudio = null;
+  const cacheGambarDataUrl = new Map();
+
   function pastikanAudioContext() {
     if (!audioCtxTour) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -908,19 +931,42 @@
     return audioCtxTour;
   }
 
+  function siapkanJalurAudioInternalRekam() {
+    const ctx = pastikanAudioContext();
+    destRekamInternal = ctx.createMediaStreamDestination();
+
+    // Sinyal hening 0 desibel agar clock audio perekam berjalan mulus tanpa jeda/desync
+    const silentGain = ctx.createGain();
+    silentGain.gain.value = 0.00001;
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 440;
+    osc.connect(silentGain);
+    silentGain.connect(destRekamInternal);
+    osc.start();
+    oscPenjagaClockAudio = { osc, silentGain };
+
+    return destRekamInternal.stream;
+  }
+
+  function tutupJalurAudioInternalRekam() {
+    if (oscPenjagaClockAudio) {
+      try { oscPenjagaClockAudio.osc.stop(); oscPenjagaClockAudio.osc.disconnect(); } catch (e) {}
+      oscPenjagaClockAudio = null;
+    }
+    destRekamInternal = null;
+  }
+
   async function unduhSatuAudioCloudTTS(rawText, lang = 'id-ID', gender = 'female') {
     const payloadText = lang === 'id-ID' ? siapkanSsmlFonetikId(rawText) : rawText;
     const cacheKey = `${lang}|${gender}|${payloadText}`;
     if (cacheAudioBuffer.has(cacheKey)) return cacheAudioBuffer.get(cacheKey);
 
-    const headers = {
-      'Content-Type': 'application/json',
-      'X-Neexa-Studio': STUDIO_ACCESS_KEY
-    };
-
     const res = await fetch(WORKER_URL + 'api/tts-tour', {
       method: 'POST',
-      headers: headers,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Neexa-Studio': STUDIO_ACCESS_KEY
+      },
       body: JSON.stringify({
         text: payloadText,
         lang: lang,
@@ -930,7 +976,7 @@
     });
 
     if (!res.ok) {
-      throw new Error(`Cloud TTS gagal (HTTP ${res.status}). Pastikan perubahan worker-hanasu sudah di-deploy.`);
+      throw new Error(`Cloud TTS gagal (HTTP ${res.status}). Pastikan Worker aktif.`);
     }
     const data = await res.json();
     if (!data.audioContent) throw new Error('Audio Cloud TTS kosong.');
@@ -947,6 +993,7 @@
 
   async function preloadSeluruhAudioMode(langkahList, genderNarator) {
     preloadOvEl.classList.add('show');
+    document.getElementById('preloadTitle').textContent = 'Mengunduh Suara Studio Cloud TTS...';
     const barFill = document.getElementById('preloadBarFill');
     const subTxt  = document.getElementById('preloadSub');
 
@@ -973,8 +1020,7 @@
       barFill.style.width = `${Math.round(((i + 1) / daftarTugas.length) * 100)}%`;
     }
 
-    await jedaMs(200);
-    preloadOvEl.classList.remove('show');
+    await jedaMs(150);
     return hasilPerStep;
   }
 
@@ -985,6 +1031,9 @@
       const src = ctx.createBufferSource();
       src.buffer = audioBuf;
       src.connect(ctx.destination);
+      if (destRekamInternal) {
+        src.connect(destRekamInternal);
+      }
       sumberAudioAktif = src;
       src.onended = () => {
         sumberAudioAktif = null;
@@ -995,7 +1044,7 @@
   }
 
   // =========================================================================
-  // 4. KOREOGRAFI KAMERA, AUTO-SCROLL, SPOTLIGHT & SAFE FALLBACK ANTI-MACET
+  // 4. HELPER UMUM & KOREOGRAFI LIVE PREVIEW DOM
   // =========================================================================
   function jedaMs(ms) { return new Promise(r => setTimeout(r, ms)); }
   function tungguRenderDOM(iWin) {
@@ -1021,7 +1070,6 @@
     }
   }
 
-  // Transisi Keluar Cepat (0.22s ease-in) sebelum pindah tampilan
   async function resetKameraNormal(cepat = true) {
     bersihkanEfekPopElemen();
     if (cepat) {
@@ -1046,11 +1094,10 @@
     fallbackDimEl.classList.remove('fast-reset');
   }
 
-  // Fokus Kamera & Spotlight (0.5s ease-out) + SAFE FALLBACK jika elemen tidak ditemukan/tersembunyi!
   async function jalankanKoreografiFokus(iWin, iDoc, targetSelector, teksLayar, klikVisual) {
     bersihkanEfekPopElemen();
-    const W = frameEl.clientWidth || 412;
-    const H = frameEl.clientHeight || 732;
+    const W = frameEl.clientWidth || 405;
+    const H = frameEl.clientHeight || 720;
 
     let el = null;
     try {
@@ -1058,18 +1105,14 @@
       else if (typeof targetSelector === 'string') el = iDoc.querySelector(targetSelector);
     } catch (e) { el = null; }
 
-    // Cek ketersediaan & keterlihatan awal
     if (el && el.isConnected) {
-      try {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      } catch (eScroll) {}
-      await jedaMs(440); // Tunggu smooth scroll benar-benar berhenti sebelum hitung koordinat!
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e) {}
+      await jedaMs(440);
     }
 
     const rect = (el && el.isConnected) ? el.getBoundingClientRect() : null;
     const elemenValidTerlihat = rect && rect.width > 8 && rect.height > 8 && rect.bottom > 0 && rect.top < H;
 
-    // SAFE FALLBACK ANTI-MACET: Jika elemen tidak ada / tersembunyi, kembali ke scale(1) & tampilkan kartu di tengah!
     if (!elemenValidTerlihat) {
       cameraRigEl.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
       holeEl.classList.remove('visible');
@@ -1083,7 +1126,6 @@
       return;
     }
 
-    // ELEMEN VALID: Hitung pan & zoom lembut (0.5s ease-out) tanpa memotong tepi layar
     fallbackDimEl.classList.remove('active');
     const pad = 6;
     const hLeft = Math.max(4, rect.left - pad);
@@ -1097,11 +1139,9 @@
     holeEl.style.height = `${hHeight}px`;
     holeEl.classList.add('visible');
 
-    // Efek elemen target sedikit timbul
     el.classList.add('neexa-studio-target-pop');
     elemenPopSebelumnya = el;
 
-    // Hitung zoom kamera proporsional
     const elemenBesar = (rect.height > H * 0.58) || (rect.width > W * 0.88);
     const scale = elemenBesar ? 1.035 : 1.075;
     const cx = rect.left + rect.width * 0.5;
@@ -1113,18 +1153,16 @@
 
     cameraRigEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) scale(${scale})`;
 
-    // Posisi kursor tepat di tengah tombol
     cursorEl.style.left = `${cx}px`;
     cursorEl.style.top  = `${cy}px`;
     cursorEl.classList.add('visible');
 
-    // Posisikan kartu teks di atas jika target berada di paruh bawah layar (agar tidak saling menutupi!)
     const cyTertransformasi = cy * scale + ty;
     captionEl.className = 'promo-caption-card' + (cyTertransformasi > H * 0.56 ? ' pos-top' : '');
     captionEl.textContent = teksLayar;
     requestAnimationFrame(() => captionEl.classList.add('show'));
 
-    await jedaMs(520); // Tunggu transisi 0.5s ease-out tuntas!
+    await jedaMs(520);
 
     if (klikVisual) {
       cursorEl.classList.add('clicking');
@@ -1133,10 +1171,7 @@
     }
   }
 
-  // =========================================================================
-  // 5. ANTREAN TUNGGAL ASYNC/AWAIT + FULLSCREEN HP + REKAM VIDEO DESKTOP
-  // =========================================================================
-  async function mulaiAlurStudio({ fullscreenBersih = false, rekamTab = false }) {
+  async function mulaiAlurStudio({ fullscreenBersih = false }) {
     if (sedangBerjalan) return;
     if (!iframeSiap || !frameEl.contentWindow || !frameEl.contentDocument) {
       return alert('Tunggu sebentar hingga halaman demo selesai dimuat.');
@@ -1150,22 +1185,19 @@
     sedangBerjalan = true;
     batalTur = false;
     document.getElementById('linkDownloadVideo').style.display = 'none';
-    document.getElementById('btnPreviewTour').disabled = true;
-    document.getElementById('btnFullscreenClean').disabled = true;
-    document.getElementById('btnRecordTour').disabled = true;
-    document.getElementById('btnStopTour').disabled = false;
+    setStatusTombolKontrol(true);
 
     if (fullscreenBersih) {
       document.body.classList.add('clean-stage-mode');
-      if (!rekamTab && document.documentElement.requestFullscreen) {
-        try { await document.documentElement.requestFullscreen(); } catch (eFs) {}
+      if (document.documentElement.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); } catch (e) {}
       }
     }
 
-    // 1. PRE-LOAD SELURUH BUFFER CLOUD TTS TERLEBIH DAHULU (ANTI BUFFERING DI TENGAH VIDEO!)
     let daftarAudioSiap = [];
     try {
       daftarAudioSiap = await preloadSeluruhAudioMode(langkahList, genderNarator);
+      preloadOvEl.classList.remove('show');
     } catch (errPreload) {
       preloadOvEl.classList.remove('show');
       if (!batalTur) alert('Gagal memuat suara Cloud TTS: ' + errPreload.message);
@@ -1173,35 +1205,25 @@
       return;
     }
 
-    // Jika mode rekam tab desktop, mulai perekam tepat setelah pre-load selesai agar awal video langsung bersih!
-    if (rekamTab && perekamLayar && perekamLayar.state === 'inactive') {
-      await jedaMs(350);
-      perekamLayar.start(500);
-    }
-
     const iWin = frameEl.contentWindow;
     const iDoc = frameEl.contentDocument;
     const barStep = document.getElementById('barStepFill');
 
-    // 2. EKSEKUSI BERURUTAN TUNGGAL (VISUAL SELESAI -> SUARA ONENDED + 0.4s -> RESET TERANG 0.22s -> NEXT)
     for (let i = 0; i < langkahList.length; i++) {
       if (batalTur) break;
       const step = langkahList[i];
       const audioStep = daftarAudioSiap[i];
       barStep.style.width = `${Math.round(((i + 1) / langkahList.length) * 100)}%`;
 
-      // A. Buka halaman/tab/modal tujuan lebih dulu & tunggu render DOM selesai
-      try { if (step.bukaTampilan) step.bukaTampilan(iWin, iDoc); } catch (eView) {}
+      try { if (step.bukaTampilan) step.bukaTampilan(iWin, iDoc); } catch (e) {}
       await tungguRenderDOM(iWin);
       await jedaMs(180);
       if (batalTur) break;
 
-      // B. Auto-scroll + Koreografi Kamera & Spotlight (0.5s ease-out) + Safe Fallback
       const teksBersihLayar = bersihkanTagUntukLayar(step.narasi);
       await jalankanKoreografiFokus(iWin, iDoc, step.target, teksBersihLayar, Boolean(step.klikVisual));
       if (batalTur) break;
 
-      // C. Putar Suara Cloud TTS hingga benar-benar selesai (onended) + jeda napas 0.4 detik!
       await putarBufferTungguSelesai(audioStep.bufId);
       if (batalTur) break;
 
@@ -1212,82 +1234,613 @@
         if (batalTur) break;
       }
 
-      await jedaMs(400); // Jeda wajib 0.4 detik setelah audio selesai sebelum pindah langkah!
+      await jedaMs(400);
       if (batalTur) break;
-
-      // D. Kembalikan kamera & terangkan layar lebih cepat (0.22s ease-in) sebelum langkah berikutnya
       await resetKameraNormal(true);
     }
 
-    try { resetKeBerandaDemo(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (eEnd) {}
+    try { resetKeBerandaDemo(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (e) {}
     captionEl.className = 'promo-caption-card show';
-    captionEl.innerHTML = '✨ Demo selesai! Pilih mode lain atau klik <b>Download Video</b> di bar atas.';
-
-    if (rekamTab && perekamLayar && perekamLayar.state !== 'inactive') {
-      await jedaMs(450);
-      perekamLayar.stop();
-    }
-
+    captionEl.innerHTML = '✨ Preview selesai! Klik tombol merah <b>Buat &amp; Download Video (Otomatis)</b> untuk mengunduh videonya.';
     akhiriStatusStudio();
   }
 
-  async function klikTombolRekamVideo() {
-    // Deteksi HP Android/iOS -> Tampilkan panduan Preview Fullscreen + Screen Recorder HP tanpa error!
-    if (apakahPerangkatMobile()) {
-      document.getElementById('mobileGuideModal').classList.add('show');
+  // =========================================================================
+  // 5. MESIN OPSI A: AUTO-RENDER CANVAS HD 30 FPS -> LANGSUNG JADI FILE VIDEO!
+  // =========================================================================
+  async function amankanGambarIframeBebasCORS(iDoc) {
+    const imgs = Array.from(iDoc.querySelectorAll('img'));
+    for (const img of imgs) {
+      const src = img.getAttribute('src') || '';
+      if (!src || src.startsWith('data:')) continue;
+      if (cacheGambarDataUrl.has(src)) {
+        img.src = cacheGambarDataUrl.get(src);
+        continue;
+      }
+      try {
+        const res = await fetch(src, { mode: 'cors' });
+        if (res.ok) {
+          const blob = await res.blob();
+          const dataUrl = await new Promise((resolve) => {
+            const rd = new FileReader();
+            rd.onloadend = () => resolve(rd.result);
+            rd.readAsDataURL(blob);
+          });
+          if (dataUrl) {
+            cacheGambarDataUrl.set(src, dataUrl);
+            img.src = dataUrl;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  async function potretSnapshotAdeganIframe(iWin, iDoc, step) {
+    const W = frameEl.clientWidth || 405;
+    const H = frameEl.clientHeight || 720;
+
+    bersihkanEfekPopElemen();
+    try { if (step.bukaTampilan) step.bukaTampilan(iWin, iDoc); } catch (e) {}
+    await tungguRenderDOM(iWin);
+    await amankanGambarIframeBebasCORS(iDoc);
+    if (iDoc.fonts && iDoc.fonts.ready) { try { await iDoc.fonts.ready; } catch (e) {} }
+    await jedaMs(150);
+
+    let el = null;
+    try {
+      if (typeof step.target === 'function') el = step.target(iDoc);
+      else if (typeof step.target === 'string') el = iDoc.querySelector(step.target);
+    } catch (e) { el = null; }
+
+    // Scroll instan ke elemen target agar koordinat & tampilan selaras 100%
+    if (el && el.isConnected) {
+      try { el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }); } catch (e) {
+        try { el.scrollIntoView(true); } catch (e2) {}
+      }
+      await tungguRenderDOM(iWin);
+      await jedaMs(80);
+    }
+
+    const rect = (el && el.isConnected) ? el.getBoundingClientRect() : null;
+    const valid = Boolean(rect && rect.width > 8 && rect.height > 8 && rect.bottom > 0 && rect.top < H);
+
+    let geometri = { valid: false };
+    if (valid) {
+      const pad = 6;
+      const hLeft = Math.max(4, rect.left - pad);
+      const hTop  = Math.max(4, rect.top - pad);
+      const hWidth = Math.min(W - hLeft - 4, rect.width + pad * 2);
+      const hHeight = Math.min(H - hTop - 4, rect.height + pad * 2);
+
+      const elemenBesar = (rect.height > H * 0.58) || (rect.width > W * 0.88);
+      const scale = elemenBesar ? 1.035 : 1.075;
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const txIdeal = (W * 0.5) - (cx * scale);
+      const tyIdeal = (H * 0.5) - (cy * scale);
+      const tx = Math.min(0, Math.max(W * (1 - scale), txIdeal));
+      const ty = Math.min(0, Math.max(H * (1 - scale), tyIdeal));
+      const posCaption = (cy * scale + ty) > H * 0.56 ? 'top' : 'bottom';
+
+      geometri = { valid: true, hLeft, hTop, hWidth, hHeight, scale, tx, ty, cx, cy, posCaption };
+    }
+
+    // Tandai semua kontainer yang ter-scroll di dalam iframe agar html2canvas merender posisi scroll yang persis sama!
+    const scrolledEls = [];
+    iDoc.querySelectorAll('*').forEach((node, idx) => {
+      if (node.scrollTop > 0 || node.scrollLeft > 0) {
+        const sid = 'st_scr_' + idx;
+        node.setAttribute('data-studio-sid', sid);
+        scrolledEls.push({ sid, top: node.scrollTop, left: node.scrollLeft });
+      }
+    });
+
+    let snapCanvas = null;
+    try {
+      const rasioRender = W > 800 ? (1280 / W) : (720 / W);
+      snapCanvas = await html2canvas(iDoc.body, {
+        scale: rasioRender,
+        width: W,
+        height: H,
+        windowWidth: W,
+        windowHeight: H,
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0,
+        useCORS: true,
+        backgroundColor: '#F4F7FA',
+        logging: false,
+        onclone: (clonedDoc) => {
+          scrolledEls.forEach(item => {
+            const cNode = clonedDoc.querySelector(`[data-studio-sid="${item.sid}"]`);
+            if (!cNode) return;
+            cNode.scrollTop = 0;
+            cNode.style.overflow = 'hidden';
+            const pembungkus = clonedDoc.createElement('div');
+            pembungkus.style.transform = `translate(${-item.left}px, ${-item.top}px)`;
+            pembungkus.style.width = '100%';
+            while (cNode.firstChild) {
+              pembungkus.appendChild(cNode.firstChild);
+            }
+            cNode.appendChild(pembungkus);
+          });
+        }
+      });
+    } catch (eSnap) {
+      snapCanvas = document.createElement('canvas');
+      snapCanvas.width = 720; snapCanvas.height = 1280;
+      const cFallback = snapCanvas.getContext('2d');
+      cFallback.fillStyle = '#F4F7FA';
+      cFallback.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+    } finally {
+      scrolledEls.forEach(item => {
+        iDoc.querySelector(`[data-studio-sid="${item.sid}"]`)?.removeAttribute('data-studio-sid');
+      });
+    }
+
+    return { snapCanvas, geometri, W, H };
+  }
+
+  function gambarRoundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function pecahBarisTeksCanvas(ctx, teks, maxWidth) {
+    const kataList = String(teks || '').split(/\s+/).filter(Boolean);
+    const baris = [];
+    let barisAktif = '';
+    for (const kata of kataList) {
+      const uji = barisAktif ? (barisAktif + ' ' + kata) : kata;
+      if (ctx.measureText(uji).width > maxWidth && barisAktif) {
+        baris.push(barisAktif);
+        barisAktif = kata;
+      } else {
+        barisAktif = uji;
+      }
+    }
+    if (barisAktif) baris.push(barisAktif);
+    return baris;
+  }
+
+  function gambarFrameVideoKeCanvas(ctx, outW, outH, state) {
+    const { snapCanvas, W, H, camScale, camTx, camTy, spotAlpha, spRect, fallbackAlpha, curX, curY, curAlpha, curScale, rippleProg, teksCaption, capAlpha, posCaption, progressPct, waktuMs } = state;
+
+    ctx.save();
+    ctx.clearRect(0, 0, outW, outH);
+    ctx.scale(outW / W, outH / H);
+
+    // 1. GAMBAR PANGGUNG KAMERA (UI ASLI + SPOTLIGHT + KURSOR)
+    ctx.save();
+    ctx.translate(camTx, camTy);
+    ctx.scale(camScale, camScale);
+
+    if (snapCanvas) {
+      ctx.drawImage(snapCanvas, 0, 0, W, H);
+    }
+
+    // Gelap sekeliling dengan lubang Spotlight tajam (Even-Odd Cutout)
+    if (spotAlpha > 0.01 && spRect) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-120, -120, W + 240, H + 240);
+      gambarRoundRectPath(ctx, spRect.x, spRect.y, spRect.w, spRect.h, 14);
+      ctx.fillStyle = `rgba(15, 23, 42, ${(0.55 * spotAlpha).toFixed(3)})`;
+      ctx.fill('evenodd');
+
+      // Efek denyut cahaya halus pada bingkai kuning Spotlight
+      const denyut = 18 + Math.sin(waktuMs / 220) * 5;
+      ctx.shadowColor = `rgba(250, 204, 21, ${(0.92 * spotAlpha).toFixed(3)})`;
+      ctx.shadowBlur = denyut;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${spotAlpha.toFixed(3)})`;
+      ctx.beginPath();
+      gambarRoundRectPath(ctx, spRect.x, spRect.y, spRect.w, spRect.h, 14);
+      ctx.stroke();
+      ctx.restore();
+    } else if (fallbackAlpha > 0.01) {
+      ctx.fillStyle = `rgba(15, 23, 42, ${(0.44 * fallbackAlpha).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Efek Gelombang Klik (Ripple Kuning)
+    if (rippleProg > 0 && rippleProg < 1) {
+      const radRip = 6 + rippleProg * 30;
+      const alphaRip = 1 - rippleProg;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(curX, curY, radRip, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(250, 204, 21, ${(0.28 * alphaRip).toFixed(3)})`;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${alphaRip.toFixed(3)})`;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Kursor Panah Merah-Putih Presisi
+    if (curAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0, curAlpha));
+      ctx.translate(curX, curY);
+      ctx.scale(curScale, curScale);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+      ctx.beginPath();
+      ctx.moveTo(2, 2);
+      ctx.lineTo(13.5, 31);
+      ctx.lineTo(18.2, 19.5);
+      ctx.lineTo(30, 15);
+      ctx.closePath();
+      ctx.fillStyle = '#EF4444';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 2. PROGRESS BAR ATAS
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, W, 4.5);
+    const gradBar = ctx.createLinearGradient(0, 0, W, 0);
+    gradBar.addColorStop(0, '#38bdf8');
+    gradBar.addColorStop(1, '#facc15');
+    ctx.fillStyle = gradBar;
+    ctx.fillRect(0, 0, (W * progressPct) / 100, 4.5);
+
+    // 3. KARTU TEKS PENJELASAN PROMOSI (NYAMAN DIBACA & OTOMATIS HINDARI SPOTLIGHT)
+    if (capAlpha > 0.01 && teksCaption) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0, capAlpha));
+      const ukuranFont = W > 800 ? 15 : 13;
+      const tinggiBaris = ukuranFont * 1.48;
+      ctx.font = `700 ${ukuranFont}px "Plus Jakarta Sans", sans-serif`;
+
+      const marginSamping = W > 800 ? Math.round(W * 0.16) : 14;
+      const lebarKartu = W - marginSamping * 2;
+      const barisTeks = pecahBarisTeksCanvas(ctx, teksCaption, lebarKartu - 30);
+      const padVert = 13;
+      const tinggiKartu = barisTeks.length * tinggiBaris + padVert * 2;
+
+      const geserY = (1 - capAlpha) * 8;
+      let yKartu = H - tinggiKartu - 14 + geserY;
+      if (posCaption === 'top') yKartu = 14 + geserY;
+      else if (posCaption === 'center') yKartu = (H - tinggiKartu) * 0.5 + geserY;
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      ctx.beginPath();
+      gambarRoundRectPath(ctx, marginSamping, yKartu, lebarKartu, tinggiKartu, 15);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      barisTeks.forEach((brs, idxB) => {
+        const yTeks = yKartu + padVert + (idxB + 0.5) * tinggiBaris;
+        ctx.fillText(brs, W * 0.5, yTeks);
+      });
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function pilihFormatVideoTerbaik() {
+    const daftarKandidat = [
+      { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
+      { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' }
+    ];
+    for (const k of daftarKandidat) {
+      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(k.mime)) {
+        return k;
+      }
+    }
+    return { mime: '', ext: 'webm' };
+  }
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInQuad(t)   { return t * t; }
+  function lerp(a, b, t)   { return a + (b - a) * t; }
+
+  let timerLoopCanvas = null;
+
+  async function renderOtomatisDanDownloadVideo() {
+    if (sedangBerjalan) return;
+    if (!iframeSiap || !frameEl.contentWindow || !frameEl.contentDocument) {
+      return alert('Tunggu sebentar hingga halaman demo selesai dimuat.');
+    }
+
+    const canvasOut = document.getElementById('autoRenderCanvas');
+    if (!canvasOut || typeof canvasOut.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+      return alert('Browser ini belum mendukung render kanvas otomatis. Gunakan Google Chrome, Edge, atau Safari terbaru.');
+    }
+
+    pastikanAudioContext();
+    const kodeMode = document.getElementById('selModeTour').value;
+    const rasioPilihan = document.getElementById('selRasioLayar').value;
+    const genderNarator = document.getElementById('selGenderNarator').value;
+    const langkahList = ambilSkenarioMode(kodeMode);
+
+    // Resolusi Video HD Standar (Kelipatan 16 untuk Encoder MP4/WebM Mulus)
+    const outW = rasioPilihan === 'desktop' ? 1280 : 720;
+    const outH = rasioPilihan === 'desktop' ? 720  : 1280;
+    canvasOut.width  = outW;
+    canvasOut.height = outH;
+    const ctxOut = canvasOut.getContext('2d');
+
+    sedangBerjalan = true;
+    batalTur = false;
+    document.getElementById('linkDownloadVideo').style.display = 'none';
+    setStatusTombolKontrol(true);
+
+    const iWin = frameEl.contentWindow;
+    const iDoc = frameEl.contentDocument;
+
+    // TAHAP 1 & 2: PRE-LOAD SUARA CLOUD TTS + POTRET FRAME UI PRESISI TINGGI
+    let daftarAudioSiap = [];
+    const daftarSnapshot = [];
+    try {
+      daftarAudioSiap = await preloadSeluruhAudioMode(langkahList, genderNarator);
+
+      document.getElementById('preloadTitle').textContent = 'Memotret Adegan Aplikasi Presisi Tinggi...';
+      const barFill = document.getElementById('preloadBarFill');
+      const subTxt  = document.getElementById('preloadSub');
+
+      for (let i = 0; i < langkahList.length; i++) {
+        if (batalTur) throw new Error('Dibatalkan');
+        subTxt.textContent = `Menyiapkan visual & koordinat Spotlight (${i + 1} / ${langkahList.length})...`;
+        barFill.style.width = `${Math.round(((i + 1) / langkahList.length) * 100)}%`;
+
+        const paketSnap = await potretSnapshotAdeganIframe(iWin, iDoc, langkahList[i]);
+        daftarSnapshot.push(paketSnap);
+      }
+      preloadOvEl.classList.remove('show');
+    } catch (errPrep) {
+      preloadOvEl.classList.remove('show');
+      if (!batalTur) alert('Gagal menyiapkan aset video: ' + errPrep.message);
+      akhiriStatusStudio();
       return;
     }
 
-    try {
-      pastikanAudioContext();
-      streamRekamLayar = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 30, preferCurrentTab: true },
-        audio: true
-      });
+    // TAHAP 3: AKTIFKAN PEREKAM KANVAS + AUDIO INTERNAL (0 POP-UP SHARE SCREEN!)
+    canvasOut.classList.add('active');
+    document.getElementById('badgeSedangRender').classList.add('active');
 
-      streamRekamLayar.getVideoTracks()[0].addEventListener('ended', () => {
-        if (sedangBerjalan) hentikanTurPaksa();
-      });
+    const audioStreamInternal = siapkanJalurAudioInternalRekam();
+    const videoStreamCanvas = canvasOut.captureStream(30);
+    const gabunganStream = new MediaStream([
+      ...videoStreamCanvas.getVideoTracks(),
+      ...audioStreamInternal.getAudioTracks()
+    ]);
 
-      if (window.CropTarget && streamRekamLayar.getVideoTracks()[0]?.cropTo) {
-        try {
-          const cropTarget = await CropTarget.fromElement(stageFrameEl);
-          await streamRekamLayar.getVideoTracks()[0].cropTo(cropTarget);
-        } catch (eCrop) {}
-      }
+    const formatPilih = pilihFormatVideoTerbaik();
+    potonganRekaman = [];
+    const opsiRecorder = formatPilih.mime
+      ? { mimeType: formatPilih.mime, videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 }
+      : { videoBitsPerSecond: 4500000 };
 
-      potonganRekaman = [];
-      const mimePilihan = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-        ? 'video/webm;codecs=vp9,opus'
-        : 'video/webm';
+    perekamLayar = new MediaRecorder(gabunganStream, opsiRecorder);
+    perekamLayar.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) potonganRekaman.push(ev.data);
+    };
 
-      perekamLayar = new MediaRecorder(streamRekamLayar, { mimeType: mimePilihan, videoBitsPerSecond: 4000000 });
-      perekamLayar.ondataavailable = e => { if (e.data && e.data.size > 0) potonganRekaman.push(e.data); };
+    const janjiFileSelesai = new Promise((resolve) => {
       perekamLayar.onstop = () => {
-        if (streamRekamLayar) { streamRekamLayar.getTracks().forEach(t => t.stop()); streamRekamLayar = null; }
-        if (potonganRekaman.length > 0) {
-          const blobVideo = new Blob(potonganRekaman, { type: mimePilihan });
-          const urlVid = URL.createObjectURL(blobVideo);
-          const kode = document.getElementById('selModeTour').value;
+        tutupJalurAudioInternalRekam();
+        videoStreamCanvas.getTracks().forEach(t => t.stop());
+
+        if (!batalTur && potonganRekaman.length > 0) {
+          const blobFinal = new Blob(potonganRekaman, { type: formatPilih.mime || 'video/webm' });
+          const urlVid = URL.createObjectURL(blobFinal);
+          const namaFile = `Panduan-NEEXA-${kodeMode}.${formatPilih.ext}`;
+
           const btnDl = document.getElementById('linkDownloadVideo');
           btnDl.href = urlVid;
-          btnDl.download = `Promo-NEEXA-${kode}.webm`;
+          btnDl.download = namaFile;
+          btnDl.innerHTML = `<i class="fas fa-download"></i> Download Video (.${formatPilih.ext.toUpperCase()})`;
           btnDl.style.display = 'inline-flex';
-        }
-      };
 
-      await mulaiAlurStudio({ fullscreenBersih: true, rekamTab: true });
-    } catch (err) {
-      akhiriStatusStudio();
-      alert('Perekaman dibatalkan. Pastikan memilih Tab Studio ini dan mencentang "Also share tab audio".');
+          // Otomatis mulai download begitu render tuntas!
+          btnDl.click();
+        }
+        resolve();
+      };
+    });
+
+    // State animasi 30 FPS real-time
+    const animState = {
+      snapCanvas: daftarSnapshot[0].snapCanvas,
+      W: daftarSnapshot[0].W,
+      H: daftarSnapshot[0].H,
+      camScale: 1, camTx: 0, camTy: 0,
+      spotAlpha: 0, spRect: null, fallbackAlpha: 0,
+      curX: daftarSnapshot[0].W * 0.5, curY: daftarSnapshot[0].H * 0.6,
+      curAlpha: 0, curScale: 1, rippleProg: 0,
+      teksCaption: '', capAlpha: 0, posCaption: 'bottom',
+      progressPct: 0, waktuMs: 0
+    };
+
+    const waktuAwalRender = performance.now();
+    timerLoopCanvas = setInterval(() => {
+      animState.waktuMs = performance.now() - waktuAwalRender;
+      gambarFrameVideoKeCanvas(ctxOut, outW, outH, animState);
+    }, 1000 / 30);
+
+    const jalankanTween = (durasiMs, fnUpdate) => new Promise((resolve) => {
+      const t0 = performance.now();
+      const stepTween = () => {
+        if (batalTur) return resolve();
+        const prog = Math.min(1, (performance.now() - t0) / durasiMs);
+        fnUpdate(prog);
+        if (prog < 1) setTimeout(stepTween, 16);
+        else resolve();
+      };
+      stepTween();
+    });
+
+    // Mulai rekam video!
+    gambarFrameVideoKeCanvas(ctxOut, outW, outH, animState);
+    perekamLayar.start(400);
+    await jedaMs(180);
+
+    // TAHAP 4: PUTAR SELURUH ADEGAN SECARA PRESISI DI ATAS KANVAS
+    for (let i = 0; i < langkahList.length; i++) {
+      if (batalTur) break;
+      const step = langkahList[i];
+      const snap = daftarSnapshot[i];
+      const audioStep = daftarAudioSiap[i];
+      const geo = snap.geometri;
+
+      animState.snapCanvas = snap.snapCanvas;
+      animState.W = snap.W;
+      animState.H = snap.H;
+      animState.progressPct = Math.round(((i + 1) / langkahList.length) * 100);
+      document.getElementById('barStepFill').style.width = `${animState.progressPct}%`;
+      animState.teksCaption = bersihkanTagUntukLayar(step.narasi);
+      animState.rippleProg = 0;
+
+      const curAwalX = animState.curX;
+      const curAwalY = animState.curY;
+
+      if (geo.valid) {
+        animState.posCaption = geo.posCaption;
+        const spAwal = animState.spRect || { x: geo.cx - 30, y: geo.cy - 20, w: 60, h: 40 };
+
+        // Transisi Masuk Fokus (0.52s easeOutCubic)
+        await jalankanTween(520, (p) => {
+          const e = easeOutCubic(p);
+          animState.camScale = lerp(1, geo.scale, e);
+          animState.camTx    = lerp(0, geo.tx, e);
+          animState.camTy    = lerp(0, geo.ty, e);
+          animState.spotAlpha = e;
+          animState.fallbackAlpha = 0;
+          animState.spRect = {
+            x: lerp(spAwal.x, geo.hLeft, e),
+            y: lerp(spAwal.y, geo.hTop, e),
+            w: lerp(spAwal.w, geo.hWidth, e),
+            h: lerp(spAwal.h, geo.hHeight, e)
+          };
+          animState.curX = lerp(curAwalX, geo.cx, e);
+          animState.curY = lerp(curAwalY, geo.cy, e);
+          animState.curAlpha = e;
+          animState.capAlpha = e;
+        });
+
+        // Animasi Klik Kursor + Gelombang Ripple
+        if (step.klikVisual && !batalTur) {
+          jalankanTween(620, (p) => {
+            animState.rippleProg = p;
+            animState.curScale = p < 0.32 ? lerp(1, 0.78, p / 0.32) : lerp(0.78, 1, Math.min(1, (p - 0.32) / 0.35));
+          });
+        }
+      } else {
+        // Safe Fallback jika elemen tidak terlihat
+        animState.posCaption = 'center';
+        await jalankanTween(480, (p) => {
+          const e = easeOutCubic(p);
+          animState.camScale = 1; animState.camTx = 0; animState.camTy = 0;
+          animState.spotAlpha = 0;
+          animState.curAlpha = 0;
+          animState.fallbackAlpha = e;
+          animState.capAlpha = e;
+        });
+      }
+
+      if (batalTur) break;
+
+      // Putar Suara Narator Indonesia sampai tuntas
+      await putarBufferTungguSelesai(audioStep.bufId);
+      if (batalTur) break;
+
+      // Putar Contoh Suara AI Jepang jika ada pada skenario ini
+      if (audioStep.bufJp && step.contohJepang) {
+        animState.teksCaption = `🔊 Contoh Suara AI: 「${step.contohJepang}」`;
+        await jedaMs(200);
+        await putarBufferTungguSelesai(audioStep.bufJp);
+        if (batalTur) break;
+      }
+
+      await jedaMs(400);
+      if (batalTur) break;
+
+      // Transisi Keluar Cepat (0.23s easeInQuad) sebelum adegan berikutnya
+      const sAkhir = animState.camScale, txAkhir = animState.camTx, tyAkhir = animState.camTy;
+      const spAlphaAkhir = animState.spotAlpha, fbAlphaAkhir = animState.fallbackAlpha;
+      await jalankanTween(230, (p) => {
+        const e = easeInQuad(p);
+        animState.camScale = lerp(sAkhir, 1, e);
+        animState.camTx    = lerp(txAkhir, 0, e);
+        animState.camTy    = lerp(tyAkhir, 0, e);
+        animState.spotAlpha = lerp(spAlphaAkhir, 0, e);
+        animState.fallbackAlpha = lerp(fbAlphaAkhir, 0, e);
+        animState.curAlpha = lerp(1, 0, e);
+        animState.capAlpha = lerp(1, 0, e);
+      });
     }
+
+    await jedaMs(250);
+    clearInterval(timerLoopCanvas);
+    timerLoopCanvas = null;
+
+    if (perekamLayar && perekamLayar.state !== 'inactive') {
+      perekamLayar.stop();
+    }
+    await janjiFileSelesai;
+
+    canvasOut.classList.remove('active');
+    document.getElementById('badgeSedangRender').classList.remove('active');
+    try { resetKeBerandaDemo(iWin, iDoc); iWin.bukaTab('dashboard'); } catch (e) {}
+
+    if (!batalTur) {
+      captionEl.className = 'promo-caption-card show';
+      captionEl.innerHTML = '🎉 <b>Video Selesai Dibuat &amp; Diunduh!</b> Jika unduhan belum masuk, klik tombol hijau <b>Download Video</b> di atas.';
+    }
+    akhiriStatusStudio();
+  }
+
+  function setStatusTombolKontrol(aktifSibuk) {
+    document.getElementById('btnPreviewTour').disabled = aktifSibuk;
+    document.getElementById('btnFullscreenClean').disabled = aktifSibuk;
+    document.getElementById('btnRecordTour').disabled = aktifSibuk;
+    document.getElementById('btnStopTour').disabled = !aktifSibuk;
   }
 
   function hentikanTurPaksa() {
     batalTur = true;
+    clearInterval(timerLoopCanvas);
+    timerLoopCanvas = null;
     preloadOvEl.classList.remove('show');
+    document.getElementById('autoRenderCanvas')?.classList.remove('active');
+    document.getElementById('badgeSedangRender')?.classList.remove('active');
     if (sumberAudioAktif) { try { sumberAudioAktif.stop(); } catch (e) {} sumberAudioAktif = null; }
     if (perekamLayar && perekamLayar.state !== 'inactive') { try { perekamLayar.stop(); } catch (e) {} }
+    tutupJalurAudioInternalRekam();
     resetKameraNormal(true);
     akhiriStatusStudio();
   }
@@ -1298,10 +1851,7 @@
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
-    document.getElementById('btnPreviewTour').disabled = false;
-    document.getElementById('btnFullscreenClean').disabled = false;
-    document.getElementById('btnRecordTour').disabled = false;
-    document.getElementById('btnStopTour').disabled = true;
+    setStatusTombolKontrol(false);
   }
 
   window.addEventListener('keydown', (ev) => {
