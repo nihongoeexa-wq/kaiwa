@@ -4539,6 +4539,10 @@
    showMsg('loginMsg', 'error', escapeHtml(data.message));
    kirimBlackBox("Proses Login/Daftar OAuth", data.message);
   }
+ } catch (err) {
+  showMsg('loginMsg', 'error', 'Gagal memproses login: ' + escapeHtml(err.message));
+  kirimBlackBox("Koneksi GAS (OAuth)", err.message);
+ }
  }
 
  function terapkanDataUserKeUI(d) {
@@ -5402,10 +5406,6 @@
     } else {
      sesi.studentAudioTurns = {};
     }
-
-    const koinSesiIni = dataGasRapor.data.koinDidapat !== undefined
-     ? Number(dataGasRapor.data.koinDidapat)
-     : Math.max(0, KAIWA_USER.koin - koinLama);
 
   tampilkanPopRingkasanSesi({
    sesi: sesi,
@@ -6872,9 +6872,6 @@
     } else if (namaTab === 'rekomendasi') {
       document.getElementById('tabBtnRekomendasi').classList.add('active');
       document.getElementById('tabKontenRekomendasi').classList.remove('hidden');
-DARI SINI    } else if (namaTab === 'chat') {
-      document.getElementById('tabBtnChat').classList.add('active');
-      document.getElementById('tabKontenChat').classList.remove('hidden');
     } else if (namaTab === 'chat') {
       document.getElementById('tabBtnChat').classList.add('active');
       document.getElementById('tabKontenChat').classList.remove('hidden');
