@@ -89,9 +89,10 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 44100 }
         });
 
-        let options = {};
-        if (MediaRecorder.isTypeSupported('audio/webm')) options = { mimeType: 'audio/webm' };
-        else if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
+        let options = { audioBitsPerSecond: 32000 };
+        if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options.mimeType = 'audio/webm;codecs=opus';
+        else if (MediaRecorder.isTypeSupported('audio/webm')) options.mimeType = 'audio/webm';
+        else if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
 
     audioChunksKN = [];
     mediaRecorderKN = new MediaRecorder(localStreamKN, options);
@@ -229,7 +230,12 @@
       const teksAI = dataChat.choices[0].message.content;
       kirimAktivitas(activeEngineTracker + " (KN Chat+TTS)");
 
-      sesi.historyPercakapan += `Siswa: ${teksSiswa}\nAI: ${teksAI}\n\n`;
+      if (!sesi.studentAudioTurns) sesi.studentAudioTurns = {};
+      sesi.hatsuonTurnCounter = (Number(sesi.hatsuonTurnCounter) || 0) + 1;
+      const idxTurnSkrg = sesi.hatsuonTurnCounter;
+      sesi.studentAudioTurns[idxTurnSkrg] = audioBlob;
+
+      sesi.historyPercakapan += `[TURN ${idxTurnSkrg}] Siswa: ${teksSiswa}\nAI: ${teksAI}\n\n`;
       chatHistoryKN.push({ role: "user", parts: [{ text: teksSiswa }] });
       chatHistoryKN.push({ role: "model", parts: [{ text: teksAI }] });
 
@@ -300,9 +306,11 @@
       pasangListenerMicSatuKali();
       chatHistoryKN = [];
 
-      // Buat angka kunci pengacak unik untuk sesi ini & reset penanda penutup MST
+      // Buat angka kunci pengacak unik untuk sesi ini & siapkan slot audio per giliran (Koreksi Hatsuon)
       sesiConfig.seedAcak = Math.floor(Math.random() * 900000) + 100000;
       sesiConfig.menungguSalamPenutupMST = false;
+      sesiConfig.hatsuonTurnCounter = 0;
+      sesiConfig.studentAudioTurns = {};
 
    const isMST = sesiConfig.produk.includes("-MST") || sesiConfig.produk.startsWith("MST");
    const isSimulasiPenuhMST = isMST && !sesiConfig.produk.includes("MST-LAT");
