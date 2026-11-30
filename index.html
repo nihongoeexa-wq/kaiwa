@@ -10887,7 +10887,7 @@ DARI SINI    } else if (namaTab === 'chat') {
    return;
   }
 
-  // Cek Maintenance saat halaman pertama kali dibuka (Soft Warning jika di halaman depan)
+  // Cek Maintenance saat halaman pertama kali dibuka (Soft Warning)
   cekStatusMaintenanceFrontend('soft');
 
   try {
@@ -10901,7 +10901,7 @@ DARI SINI    } else if (namaTab === 'chat') {
    showView('dashboard');
    bukaTab(tabTerakhir);
 
-   // Cek ke Server GAS apakah akun masih terdaftar di Sheet USERS (Otomatis Logout jika tabel USERS direset!)
+   // Cek ke Server GAS apakah akun masih terdaftar di Sheet USERS
    const cekServer = await panggilGAS('cekSesiAktif', { email: savedUser.email });
    if (!cekServer.success && cekServer.data && cekServer.data.forceLogout) {
     paksaResetSesiLokalKeLogin(savedUser.email);
