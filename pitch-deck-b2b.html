@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEEXA System — B2B Pitch Deck Generator (LPK & TSK)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <style>
+    :root {
+      --navy: #1E293B;
+      --indigo: #2B3B70;
+      --indigo-dark: #1A2548;
+      --teal: #0F3540;
+      --blue: #2563EB;
+      --gold: #F59E0B;
+      --green: #16A34A;
+      --red: #DC2626;
+      --bg-dark: #0B1120;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg-dark);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      color: #0f172a;
+    }
+
+    /* TOOLBAR KONTROL GENERATOR */
+    .deck-toolbar {
+      position: sticky; top: 0; z-index: 900;
+      background: rgba(30, 41, 59, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid #334155; padding: 12px 22px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      color: #f8fafc; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .tb-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tb-switch {
+      display: inline-flex; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid #334155; gap: 4px;
+    }
+    .tb-tab {
+      border: none; background: transparent; color: #94a3b8; font-family: inherit;
+      font-size: 12px; font-weight: 800; padding: 7px 13px; border-radius: 7px; cursor: pointer; transition: 0.2s;
+    }
+    .tb-tab.active { background: var(--blue); color: #ffffff; }
+    .tb-input {
+      background: #0f172a; border: 1.5px solid #475569; color: #ffffff;
+      padding: 8px 12px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 600; min-width: 210px;
+    }
+    .tb-btn {
+      border: none; padding: 9px 15px; border-radius: 9px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.2s;
+    }
+    .btn-pptx { background: #ea580c; color: #fff; }
+    .btn-pdf  { background: #dc2626; color: #fff; }
+    .btn-print{ background: #0d9488; color: #fff; }
+    .tb-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .tb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* WADAH DAFTAR SLIDE 16:9 (1280 x 720) */
+    .deck-workspace {
+      padding: 28px 16px 60px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 28px;
+    }
+    .slide-scale-wrap {
+      width: 1280px; height: 720px; position: relative;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.55); border-radius: 14px; overflow: hidden;
+      background: #ffffff; flex-shrink: 0;
+    }
+
+    @media (max-width: 1320px) {
+      .deck-workspace { overflow-x: auto; align-items: flex-start; }
+    }
+
+    /* DESAIN INTERNAL SLIDE 1280x720 */
+    .deck-slide {
+      width: 1280px; height: 720px; position: relative; overflow: hidden;
+      background: #F8FAFC; padding: 48px 58px 58px 58px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .deck-slide.cover-slide {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0F3540 100%);
+      color: #ffffff; padding: 62px 68px;
+    }
+    .deck-slide.cta-slide {
+      background: linear-gradient(135deg, #1A2548 0%, #2B3B70 60%, #0F3540 100%);
+      color: #ffffff; padding: 56px 64px;
+    }
+
+    .slide-top-accent {
+      position: absolute; top: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(90deg, #2B3B70, #2563EB, #F59E0B);
+    }
+
+    .slide-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 18px;
+    }
+    .slide-tag {
+      display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px; background: #DBEAFE; color: #1D4ED8; margin-bottom: 8px;
+    }
+    .slide-title {
+      margin: 0; font-size: 31px; font-weight: 900; color: #0F172A; line-height: 1.22; letter-spacing: -0.4px;
+    }
+    .slide-sub {
+      margin: 6px 0 0 0; font-size: 15.5px; font-weight: 600; color: #475569; line-height: 1.45;
+    }
+    .brand-mini {
+      display: flex; align-items: center; gap: 10px; background: #ffffff; border: 1.5px solid #E2E8F0;
+      padding: 7px 14px; border-radius: 12px; flex-shrink: 0;
+    }
+    .brand-mini img { width: 28px; height: 28px; object-fit: contain; }
+    .brand-mini span { font-size: 13px; font-weight: 900; color: var(--indigo); white-space: nowrap; }
+
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .p-card {
+      background: #ffffff; border: 2px solid #E2E8F0; border-radius: 18px;
+      padding: 22px 24px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .p-card.highlight-blue { border-color: #93C5FD; background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%); }
+    .p-card.highlight-gold { border-color: #FCD34D; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%); }
+    .p-card.highlight-green { border-color: #86EFAC; background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%); }
+    .p-card.highlight-red { border-color: #FECACA; background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%); }
+
+    .p-card h3 { margin: 0; font-size: 18.5px; font-weight: 800; color: #0F172A; line-height: 1.3; display: flex; align-items: center; gap: 10px; }
+    .p-card p, .p-card li { font-size: 14px; color: #334155; line-height: 1.56; margin: 0; font-weight: 500; }
+    .p-card ul { margin: 4px 0 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    .icon-pill {
+      width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+
+    /* TABEL HARGA B2B */
+    .price-table {
+      width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 16px;
+      overflow: hidden; border: 2px solid #CBD5E1; font-size: 14px;
+    }
+    .price-table th {
+      background: var(--indigo); color: #ffffff; text-align: left; padding: 13px 16px;
+      font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .price-table td { padding: 11px 16px; border-bottom: 1px solid #E2E8F0; font-weight: 600; color: #1E293B; }
+    .price-table tr:nth-child(even) td { background: #F8FAFC; }
+    .strike-price { text-decoration: line-through; color: #94A3B8; font-weight: 700; }
+    .promo-price { color: #DC2626; font-weight: 900; font-size: 15.5px; }
+    .kat-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 12px; }
+
+    .nego-banner {
+      margin-top: 14px; background: linear-gradient(90deg, #FEFCE8 0%, #EFF6FF 100%);
+      border: 2px solid #F59E0B; border-radius: 14px; padding: 13px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 14px; font-weight: 800; color: #78350F;
+    }
+
+    .slide-footer {
+      position: absolute; bottom: 18px; left: 58px; right: 58px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: #94A3B8; border-top: 1px solid #E2E8F0; padding-top: 10px;
+    }
+    .cover-slide .slide-footer, .cta-slide .slide-footer {
+      border-top-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.75); left: 68px; right: 68px;
+    }
+
+    /* OVERLAY LOADING EXPORT */
+    #exportOverlay {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(11, 17, 32, 0.88);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; backdrop-filter: blur(6px);
+    }
+    #exportOverlay.show { display: flex; }
+
+    /* CETAK VEKTOR MURNI 16:9 */
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      body { background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck-toolbar, #exportOverlay { display: none !important; }
+      .deck-workspace { padding: 0; gap: 0; display: block; }
+      .slide-scale-wrap {
+        box-shadow: none; border-radius: 0; page-break-after: always; break-after: page;
+        margin: 0; width: 1280px; height: 720px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BAR KONTROL ATAS -->
+  <header class="deck-toolbar">
+    <div class="tb-group">
+      <strong style="font-size:14px; color:#fde047;"><i class="fas fa-briefcase"></i> NEEXA Pitch Deck:</strong>
+
+      <div class="tb-switch">
+        <button type="button" class="tb-tab active" id="tabDeckLPK" onclick="pilihTargetDeck('LPK')">🏫 Untuk LPK / SO</button>
+        <button type="button" class="tb-tab" id="tabDeckTSK" onclick="pilihTargetDeck('TSK')">🏢 Untuk TSK / Perekrut</button>
+      </div>
+
+      <div class="tb-switch">
+        <button type="button" class="tb-tab active" id="tabLangID" onclick="pilihBahasaDeck('ID')">🇮🇩 Indonesia</button>
+        <button type="button" class="tb-tab" id="tabLangJP" onclick="pilihBahasaDeck('JP')">🇯🇵 日本語 (敬語)</button>
+      </div>
+
+      <input type="text" id="inputNamaMitra" class="tb-input" placeholder="Ketik Nama LPK / TSK Tujuan (Opsional)..." oninput="renderSeluruhSlide()">
+    </div>
+
+    <div class="tb-group">
+      <button type="button" class="tb-btn btn-pptx" id="btnExportPptx" onclick="downloadDeckPPTX()">
+        <i class="fas fa-file-powerpoint"></i> Download PPTX (Bisa Diedit)
+      </button>
+      <button type="button" class="tb-btn btn-pdf" id="btnExportPdf" onclick="downloadDeckPDF()">
+        <i class="fas fa-file-pdf"></i> Download PDF (Otomatis)
+      </button>
+      <button type="button" class="tb-btn btn-print" onclick="window.print()" title="Simpan sebagai PDF Vektor Super Tajam lewat dialog Print browser">
+        <i class="fas fa-print"></i> Cetak PDF Vektor
+      </button>
+    </div>
+  </header>
+
+  <!-- TEMPAT SLIDE DIRENDER -->
+  <main class="deck-workspace" id="deckContainer"></main>
+
+  <!-- LOADING OVERLAY -->
+  <div id="exportOverlay">
+    <i class="fas fa-circle-notch fa-spin" style="font-size:38px; color:#fde047; margin-bottom:14px;"></i>
+    <div id="exportTitle" style="font-size:16px; font-weight:800;">Menyusun Dokumen Presentasi...</div>
+    <div id="exportSub" style="font-size:12.5px; color:#cbd5e1; margin-top:6px;">Mohon tunggu sebentar</div>
+  </div>
+
+<script>
+  const LOGO_URL = "https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/main/LOGO%20NEEXA.png";
+  let TARGET_DECK = "LPK"; // 'LPK' atau 'TSK'
+  let LANG_DECK   = "ID";  // 'ID' atau 'JP'
+
+  const PAKET_HARGA_RESMI = [
+    { kode: "PKT_70",    katID: "SATUAN",  katJP: "単発",   nama: "🍙 Paket Onigiri",                tiket: "70",     coret: "Rp 35.000",    promo: "Rp 10.000" },
+    { kode: "PKT_160",   katID: "SATUAN",  katJP: "単発",   nama: "🍱 Paket Bento",                  tiket: "160",    coret: "Rp 80.000",    promo: "Rp 20.000" },
+    { kode: "PKT_450",   katID: "SATUAN",  katJP: "単発",   nama: "🥩 Paket Wagyu",                  tiket: "450",    coret: "Rp 225.000",   promo: "Rp 50.000" },
+    { kode: "PKT_2250",  katID: "BULANAN", katJP: "月謝制", nama: "🗣️ Intensif Kaiwa (1 Bulan)",     tiket: "2.250",  coret: "Rp 1.125.000", promo: "Rp 225.000" },
+    { kode: "PKT_7000",  katID: "BULANAN", katJP: "月謝制", nama: "💼 Lolos Mensetsu (3 Bulan)",     tiket: "7.000",  coret: "Rp 3.500.000", promo: "Rp 650.000" },
+    { kode: "PKT_15000", katID: "BULANAN", katJP: "月謝制", nama: "✈️ Siap Terbang (6 Bulan)",       tiket: "15.000", coret: "Rp 7.500.000", promo: "Rp 1.250.000" }
+  ];
+
+  // =========================================================================
+  // DATABASE SLIDE BILINGUAL (LPK & TSK — INDONESIA & BAHASA JEPANG BISNIS)
+  // =========================================================================
+  function ambilDataDeck(target, lang, namaMitraRaw) {
+    const namaMitra = String(namaMitraRaw || '').trim();
+    const labelKepada = namaMitra
+      ? (lang === 'JP' ? `${namaMitra} 御中` : `Proposal Kemitraan Khusus: ${namaMitra}`)
+      : (lang === 'JP'
+          ? (target === 'LPK' ? '送り出し機関（LPK）・日本語教育機関様 向けご提案書' : '登録支援機関（TSK）・受入企業様 向けご提案書')
+          : (target === 'LPK' ? 'Proposal Kemitraan Lembaga Pelatihan Kerja (LPK / SO)' : 'Proposal Kemitraan Lembaga Perekrut & Penyalur Jepang (TSK)'));
+
+    // -----------------------------------------------------------------------
+    // A. PITCH DECK LPK (INDONESIA)
+    // -----------------------------------------------------------------------
+    if (target === 'LPK' && lang === 'ID') {
+      return [
+        {
+          tipe: 'cover',
+          badge: 'SOLUSI ED-TECH & KELULUSAN MENSETSU LPK',
+          judul: 'Ubah Siswa "Hafal Teori" Menjadi Kandidat Lancar Bicara & Siap Lulus Wawancara Jepang',
+          sub: 'Platform AI Percakapan & Simulasi Mensetsu 24 Jam — PR Suara Anti-Manipulasi, Meringankan Beban Sensei, dan Meningkatkan Nilai Jual LPK di Mata TSK.',
+          kepada: labelKepada,
+          poinCover: ['🎙️ PR Suara Anti-Curang', '👩‍🏫 Hemat Tenaga & Emosi Sensei', '📈 Bukti Transkrip & Suara untuk TSK']
+        },
+        {
+          tipe: 'cards',
+          tag: 'LATAR BELAKANG MASALAH DI LPK',
+          judul: '4 Kendala Klasik yang Menghambat Kelulusan Job Siswa di LPK',
+          sub: 'Lulus ujian tertulis JFT-Basic A2 / JLPT N4 saja tidak menjamin siswa mampu menjawab wawancara HRD Jepang.',
+          kolom: 2,
+          items: [
+            { warna: 'red', ikon: '📝', judul: '1. PR Tertulis Sangat Mudah Dimanipulasi AI', isi: 'Tugas mengarang atau PR tertulis kini mudah dicurangi siswa hanya dengan menyalin soal ke AI lain lalu menyalin jawabannya tanpa paham isinya.' },
+            { warna: 'red', ikon: '⏳', judul: '2. Antrean Praktik Kaiwa Menguras Energi Sensei', isi: 'Satu Sensei menghadapi puluhan siswa di kelas. Waktu habis untuk menunggu siswa yang kaku dan terus berkata "apa yaa... eh maksudnya begini".' },
+            { warna: 'red', ikon: '🤖', judul: '3. Siswa Hanya Menghafal Teks Mati Jikoshoukai', isi: 'Saat diberi pertanyaan lanjutan (follow-up) yang sedikit berbeda oleh pewawancara Jepang, siswa langsung nge-blank dan gagal Mensetsu.' },
+            { warna: 'red', ikon: '📉', judul: '4. Sulit Membuktikan Kualitas Lisan Siswa ke TSK', isi: 'LPK sering kesulitan menyodorkan bukti objektif dan berkala mengenai perkembangan kemampuan bicara siswa kepada pihak TSK mitra.' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN UTAMA #1 — PR SUARA ANTI-MANIPULASI',
+          judul: 'Tugas Rumah Berbasis Suara: Tidak Bisa Asal Salin Jawaban AI!',
+          sub: 'Memastikan setiap PR benar-benar diucapkan oleh mulut siswa dan masuk ke memori otak.',
+          kolom: 3,
+          items: [
+            { warna: 'blue', ikon: '📱', judul: '1 HP = Terkunci Sensor Layar Aktif', isi: 'Jika siswa hanya memakai 1 HP, sistem mengunci layar penuh. Pindah aplikasi untuk membuka AI lain >3 detik langsung dikenakan penalti penuh & 0 poin!' },
+            { warna: 'gold', ikon: '🧠', judul: 'Pakai 2 HP Sekalipun, Ilmu Tetap Masuk!', isi: 'Pada mode Non-Live, walau siswa nekat mengecek AI lewat HP ke-2, ia tetap WAJIB mengucapkannya sendiri. Sekadar membaca tanpa paham akan menjatuhkan skor kelancaran/pelafalan, dan karena terucap lisan, ilmunya tetap meresap sedikit demi sedikit!' },
+            { warna: 'green', ikon: '⚡', judul: 'Mode Telepon Live = 0 Celah Menyontek!', isi: 'Di mode Percakapan Live real-time, meskipun siswa memegang 2 HP, ia TIDAK PUNYA WAKTU mengetik ke AI lain karena harus merespons detik itu juga!' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN UTAMA #2 — AI AKTIF & TRANSPARANSI PENGAJAR',
+          judul: 'AI Dinamis (Bukan Jawaban Mati) & Riwayat Teks Lengkap bagi Sensei',
+          sub: 'Memaksa siswa menyusun kalimat spontan sekaligus memudahkan Sensei mendiagnosis pemahaman tiap siswa.',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🔄', judul: 'AI Aktif: Diulang Berkali-kali Tetap Berbeda!', isi: 'Baik di mode Bertahap maupun Live, respons AI tidak pernah statis. Meski 1 produk/bab yang sama diulang berkali-kali, alur pertanyaan AI selalu berubah—memaksa siswa merespons hal di luar dugaannya dan menyusun kalimat sendiri.' },
+            { warna: 'green', ikon: '📄', judul: 'Transkrip Teks Utuh untuk Cek Manual Sensei', isi: 'Selain Rapor otomatis (skor Kosa Kata, Bunpou, Kelancaran, koreksi & rekomendasi), seluruh percakapan terekam dalam bentuk teks! Sensei bebas mengecek manual apakah susunan pola kalimat siswa sudah tepat untuk dibahas di kelas.' },
+            { warna: 'gold', ikon: '🔒', judul: 'Pagar Kurikulum Ketat Sesuai Buku LPK', isi: 'Tersedia per bab penuh (Minna Bab 1–50, Irodori, Marugoto). AI dikunci agar TIDAK memakai kosakata/tata bahasa dari bab yang belum diajarkan di kelas.' },
+            { warna: 'blue', ikon: '🎙️', judul: 'Koreksi Hatsuon (Perbandingan Suara)', isi: 'Menyandingkan rekaman potongan ucapan siswa yang salah vs pelafalan asli Jepang (1.0x & 0.75x) agar kesalahan pelafalan cepat lurus.' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN UTAMA #3 — EFISIENSI & KESEHATAN MENTAL PENGAJAR',
+          judul: 'Meringankan Beban Tenaga & Mengurangi Tingkat Emosi Sensei',
+          sub: 'Ubah waktu kelas menjadi jauh lebih efektif, terukur, dan kondusif bagi pengajar.',
+          kolom: 2,
+          items: [
+            { warna: 'green', ikon: '🎯', judul: '1. Tanpa Antrean Panjang: Konfirmasi & Disiplin Cepat', isi: 'Sensei tidak perlu menguras tenaga menguji antrean panjang siswa satu per satu dari nol:\n• Langsung tunjuk siswa yang nilai percakapan AI-nya bagus untuk dites lisan singkat sebagai konfirmasi keaslian nilainya.\n• Langsung berikan batsu (hukuman/tugas disiplin) yang tegas bagi siswa yang nilainya jelek atau malas berlatih!' },
+            { warna: 'gold', ikon: '😌', judul: '2. Mengurangi Tingkat Emosi & Kelelahan Sensei', isi: 'Menghadapi puluhan siswa yang jarang bicara bahasa Jepang—sehingga selalu menjawab terbata-bata "apaa yaa... eh maksudnya begini"—sangat menguras kesabaran pengajar.\n• Biarkan AI Sensei yang sabar meladeni fase kaku tersebut 24 jam penuh, sehingga saat menghadap Sensei asli, reflek bicara siswa sudah jauh lebih terbentuk!' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN UTAMA #4 — SENJATA PEMASARAN B2B LPK KE TSK',
+          judul: 'Menjadi Alat Jual Kuat LPK agar Dipercaya & Dipilih oleh TSK!',
+          sub: 'Buktikan kualitas kandidat LPK Anda dengan data nyata, bukan sekadar klaim lisan.',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🤝', judul: 'Bukti Konkret Saat Menawarkan Kerja Sama ke TSK', isi: 'Saat menjalin kemitraan baru dengan TSK / penyalur kerja Jepang, LPK dapat langsung menyodorkan sampel rekaman suara wawancara dan riwayat transkrip percakapan siswa sebagai bukti kualitas didikan LPK Anda.' },
+            { warna: 'green', ikon: '📊', judul: 'Laporan Kemampuan Berkala Sesuai Permintaan TSK', isi: 'Apabila TSK mitra meminta laporan perkembangan kemampuan bahasa Jepang kandidat secara berkala (pra-wawancara maupun masa tunggu COE), LPK tinggal menyerahkan histori nilai, grafik progres, dan transkrip dari NEEXA secara instan!' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'EKOSISTEM LENGKAP DARI NOL SAMPAI TERBANG',
+          judul: '3 Pilar Pelatihan di Dalam Satu Akun Siswa LPK',
+          sub: 'Mendampingi siswa sejak belajar kalimat dasar di kelas hingga hari keberangkatan ke Jepang.',
+          kolom: 3,
+          items: [
+            { warna: 'blue', ikon: '📘', judul: '1. Belajar (BLJ)', isi: '• Shokyu (BSC): Fokus per bab 1–50\n• Chukyu (MID): 15 blok gabungan bab\n• Jokyu (PRO): Tema kerja Hourensou, izin sakit, briefing pagi.' },
+            { warna: 'red', ikon: '💼', judul: '2. Wawancara (MST)', isi: '• 5 Modul latihan per bagian wawancara\n• Simulasi Penuh 5 Fase HRD Jepang di 17 Bidang SSW + arsip rekaman suara lulus.' },
+            { warna: 'green', ikon: '✈️', judul: '3. Survival Jepang (KHD)', isi: 'Simulasi hidup hari pertama di Jepang: Imigrasi, Bea Cukai, Balai Kota (Zairyu Card), Bank, Supermarket, & aturan sampah asrama.' }
+          ]
+        },
+        {
+          tipe: 'pricing_lpk',
+          tag: 'DAFTAR HARGA RESMI WEBSITE & KEMITRAAN LPK',
+          judul: 'Transparan, Terjangkau, & Fleksibel untuk Bundling Kurikulum LPK',
+          sub: 'Tersedia sistem Kode Voucher Unik Massal yang dapat dibagikan langsung oleh Admin LPK kepada siswa.',
+          negoTeks: '🤝 KHUSUS MITRA LPK / INSTITUSI: Ingin pengadaan kuota kolektif atau paket khusus kelas? Harga kerja sama dapat dinegosiasikan lebih lanjut!'
+        },
+        {
+          tipe: 'cta',
+          badge: 'MARI BERMITRA BERSAMA NEEXA SYSTEM',
+          judul: 'Siap Meningkatkan Rasio Kelulusan Mensetsu & DayaTawar LPK Anda?',
+          sub: 'Hubungi tim kami untuk demo langsung ruang kelas AI dan diskusi penawaran harga kemitraan khusus LPK Anda.'
+        }
+      ];
+    }
+
+    // -----------------------------------------------------------------------
+    // B. PITCH DECK LPK (BAHASA JEPANG BISNIS / KEIGO)
+    // -----------------------------------------------------------------------
+    if (target === 'LPK' && lang === 'JP') {
+      return [
+        {
+          tipe: 'cover',
+          badge: '送り出し機関（LPK）・日本語教育機関様向け AI会話訓練システム',
+          judul: '「試験は合格したのに話せない」を解決し、面接合格率を飛躍的に高める',
+          sub: 'AI不正防止機能付き「音声宿題」・教師の負担軽減・TSK（登録支援機関）への客観的な会話証跡データ提供を実現。',
+          kepada: labelKepada,
+          poinCover: ['🎙️ AIカンニング防止の音声宿題', '👩‍🏫 教師の労力・ストレスを大幅軽減', '📈 TSKへの会話履歴・録音データ提示']
+        },
+        {
+          tipe: 'cards',
+          tag: '教育現場（LPK）が抱える4つの課題',
+          judul: 'JFT-Basic A2やN4に合格しても、面接で落ち続ける理由とは？',
+          sub: '筆記中心の学習だけでは、日本人面接官とのリアルタイムな受け答えに対応できません。',
+          kolom: 2,
+          items: [
+            { warna: 'red', ikon: '📝', judul: '1. 筆記の宿題は生成AIで簡単に丸写しされる', isi: '作文や筆記の宿題は、学生が別のAIに答えを作らせて書き写すだけで完了してしまい、実際の会話力が全く身につきません。' },
+            { warna: 'red', ikon: '⏳', judul: '2. 会話練習の順番待ちと教師の過度な負担', isi: '大人数のクラスで1人ずつ会話練習を行うと時間が足りず、「えっと…何だっけ」と詰まる学生への対応で教師が疲弊します。' },
+            { warna: 'red', ikon: '🤖', judul: '3. 自己紹介の丸暗記による面接でのフリーズ', isi: '用意した原稿以外の深掘り質問をされた途端に頭が真っ白になり、特定技能の採用面接で不合格が重なります。' },
+            { warna: 'red', ikon: '📉', judul: '4. TSKへ学生の会話力を客観的に証明しにくい', isi: '提携先の登録支援機関（TSK）に対し、候補者の実際の会話力や成長推移をデータで示す手段が不足しています。' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: '強み #1 — 不正を許さない「音声ベース宿題」',
+          judul: '書く宿題から「声に出す宿題」へ：AI丸写しを防ぎ、脳に定着させる',
+          sub: '自分の口で発話させる仕組みにより、確実に実践的なスピーキング力を鍛えます。',
+          kolom: 3,
+          items: [
+            { warna: 'blue', ikon: '📱', judul: 'スマホ1台なら画面離脱センサーで完全ロック', isi: '練習中に別アプリや翻訳AIを開こうとして3秒以上画面を離れると、システムが自動検知しペナルティ終了となります。' },
+            { warna: 'gold', ikon: '🧠', judul: 'スマホ2台で調べても「発話」で頭に刻まれる', isi: '通常モードで仮に別端末を見たとしても、自分の口で発音しなければならず棒読みは減点されます。声に出すことで少しずつ確実に脳に定着します。' },
+            { warna: 'green', ikon: '⚡', judul: 'ライブ通話モードでは調べる時間ゼロ！', isi: 'リアルタイム双方向通話（Live）では即座の返答が求められるため、別端末でAIを調べる時間的余裕は一切ありません。' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: '強み #2 — 毎回変化する動的AI ＆ 全会話テキスト記録',
+          judul: '暗記が通用しないアクティブAIと、教師が手動確認できる文字起こし履歴',
+          sub: '学生に自力で文を組み立てさせ、教師が弱点を一目で把握できる環境を提供します。',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🔄', judul: '同じ課を何度繰り返しても質問が変わる動的AI', isi: '固定シナリオではなくAIが毎回異なる展開で質問するため、丸暗記は通用せず、その場で考えて文を組み立てる力が養われます。' },
+            { warna: 'green', ikon: '📄', judul: '全会話がテキスト保存され、教師の個別指導に直結', isi: 'AIによる自動採点・添削に加え、全やり取りがテキスト履歴として保存されます。教師が文型や語彙の誤りを直接確認し、的確に指導できます。' },
+            { warna: 'gold', ikon: '🔒', judul: '教科書の進度と完全連動（未習語彙ブロック）', isi: 'みんなの日本語（1〜50課）・いろどり・まるごとに対応。既習範囲外の難しい文法をAIが使わないよう厳密に制限します。' },
+            { warna: 'blue', ikon: '🎙️', judul: '発音（Hatsuon）比較矯正機能', isi: '学生の誤発音音声と正しい日本語ネイティブ音声（通常・0.75倍速）を並べて再生し、発音の癖を正確に矯正します。' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: '強み #3 — 日本語教師の業務効率化とメンタル負担軽減',
+          judul: '授業の待ち時間を解消し、教師の消耗・ストレスを劇的に減らす',
+          sub: '基礎反復はAIに任せ、人間の教師は「最終確認」と「モチベーション管理」に集中できます。',
+          kolom: 2,
+          items: [
+            { warna: 'green', ikon: '🎯', judul: '1. スコアに基づく効率的な抜き打ち確認と指導', isi: '全員をゼロから順番に練習させる必要はありません。\n• 高スコアの学生を指名し、実力が伴っているか短時間で対面確認。\n• スコアが低い・練習不足の学生には明確な根拠をもって課題（罰則・補習）を課すことができます。' },
+            { warna: 'gold', ikon: '😌', judul: '2. 教師の感情的ストレス・疲労を大幅に軽減', isi: '発話に慣れていない学生特有の「えーっと、何と言えばいいか…」という長い沈黙に毎日付き合う教師の精神的負担を解消します。\n• AIが24時間粘り強く基礎練習の相手を務めるため、対面授業がスムーズに進みます。' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: '強み #4 — TSK（登録支援機関）への強力な営業・報告ツール',
+          judul: '録音データと会話履歴を武器に、日本のTSK・受入企業からの信頼を獲得',
+          sub: '貴校の教育品質を「見える化」し、新規提携開拓と定期報告を強力にバックアップします。',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🤝', judul: 'TSKとの新規提携交渉における圧倒的なアピール材料', isi: '候補者の模擬面接録音データや実際の会話ログを提示することで、「本当に話せる人材を育てている送り出し機関」として他校と明確に差別化できます。' },
+            { warna: 'green', ikon: '📊', judul: '内定後・入国待ち期間の定期日本語レポート提出に最適', isi: 'TSKから定期的な日本語能力の経過報告を求められた際も、NEEXAのスコア推移グラフと会話履歴をそのまま客観的エビデンスとして提出可能です。' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: '入国後まで見据えた3つの実践カリキュラム',
+          judul: '基礎文法・特定技能17分野の面接・来日初日のサバイバルまで網羅',
+          sub: '1つのプラットフォームで学習開始から渡航直前まで一貫指導が可能です。',
+          kolom: 3,
+          items: [
+            { warna: 'blue', ikon: '📘', judul: '1. 基礎・職場会話（BLJ）', isi: '課別練習（初級）、複数課統合（中級）、報連相・欠勤連絡・朝礼などの職場実践（上級）。' },
+            { warna: 'red', ikon: '💼', judul: '2. 特定技能面接（MST）', isi: 'パート別練習＋17分野対応の5段階フル模擬面接。合格者（75点以上）の音声を自動アーカイブ。' },
+            { warna: 'green', ikon: '✈️', judul: '3. 日本生活サバイバル（KHD）', isi: '入国審査・市役所での在留カード手続・銀行口座開設・ゴミ分別ルールなど7段階の実践訓練。' }
+          ]
+        },
+        {
+          tipe: 'pricing_lpk',
+          tag: '公式チケット料金表 ＆ 教育機関様向け特別提携プラン',
+          judul: '導入しやすい明確な料金体系（一括バウチャーコード発行対応）',
+          sub: '公式Webサイトの標準価格・プロモーション価格は以下の通りです。',
+          negoTeks: '🤝 教育機関・LPK様向け法人契約：クラス単位での導入や大口チケット購入につきましては、特別提携価格のご相談・お見積りを承ります！'
+        },
+        {
+          tipe: 'cta',
+          badge: 'NEEXA SYSTEM パートナーシップのご案内',
+          judul: '貴校の面接合格率向上とTSK提携拡大を、NEEXAが全力で支援いたします',
+          sub: 'デモンストレーションのご依頼・法人向け特別価格のご相談はお気軽にお問い合わせください。'
+        }
+      ];
+    }
+
+    // -----------------------------------------------------------------------
+    // C. PITCH DECK TSK (INDONESIA)
+    // -----------------------------------------------------------------------
+    if (target === 'TSK' && lang === 'ID') {
+      return [
+        {
+          tipe: 'cover',
+          badge: 'SOLUSI SCREENING & REKRUTMEN KANDIDAT JEPANG (TSK)',
+          judul: 'Dapatkan Kandidat Tokutei Ginou yang Benar-Benar Lancar Bicara — Bukan Sekadar Hafal Teks',
+          sub: 'Tayang Lowongan Kerja GRATIS • Kandidat Tersaring Simulasi HRD ≥75 • Dilengkapi Bukti Rekaman Suara, Transkrip Percakapan, & Laporan Berkala.',
+          kepada: labelKepada,
+          poinCover: ['🆓 Tayang Job Order GRATIS', '🎙️ Bukti Rekaman Suara & Transkrip', '🔒 Kunci 1 Lamaran Aktif (Anti-Ghosting)']
+        },
+        {
+          tipe: 'cards',
+          tag: 'TANTANGAN UTAMA REKRUTMEN TSK SAAT INI',
+          judul: 'Mengapa Banyak Kandidat Bersertifikat A2/N4 Tetap Gagal Wawancara User?',
+          sub: 'Seleksi berbasis CV dan sertifikat tertulis sering kali menyita waktu tim TSK tanpa hasil yang pasti.',
+          kolom: 2,
+          items: [
+            { warna: 'red', ikon: '📄', judul: '1. Lulus Ujian Tulis, Tapi Kaku & Blank Saat Bicara', isi: 'Banyak pelamar mengantongi sertifikat JFT-Basic A2 / JLPT N4, namun gagal merespons percakapan lisan sederhana saat wawancara Zoom bersama Kaisha.' },
+            { warna: 'red', ikon: '🦜', judul: '2. Jebakan Hafalan Mati Jikoshoukai & Bantuan AI', isi: 'Kandidat tampak lancar di 1 menit pertama karena menghafal naskah, tetapi langsung macet total ketika ditanya pertanyaan kejutan atau kasus kerja nyata.' },
+            { warna: 'red', ikon: '🏃', judul: '3. Kandidat Melamar Acak ke Banyak Tempat (Hit & Run)', isi: 'Kandidat mendaftar ke banyak job sekaligus sehingga rawan batal sepihak ketika jadwal wawancara perusahaan Jepang sudah susah payah diatur.' },
+            { warna: 'red', ikon: '📉', judul: '4. Kemampuan Bahasa Menurun Saat Tunggu COE', isi: 'Setelah lolos wawancara, kemampuan bicara kandidat sering luntur selama berbulan-bulan menunggu COE karena tidak ada alat pantau latihan yang terukur.' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN #1 — PENGUJIAN AI AKTIF ANTI-HAFALAN & ANTI-CURANG',
+          judul: 'Pertanyaan AI Selalu Berubah & Tidak Bisa Dimanipulasi Saat Bicara',
+          sub: 'Memastikan skor kemampuan kandidat di ekosistem NEEXA mencerminkan reflek bicara mereka yang sesungguhnya.',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🔄', judul: 'AI Dinamis: Diulang Berkali-kali Pertanyaan Selalu Beda', isi: 'Mesin penguji NEEXA bukan rekaman statis. Meski kandidat mengulang bidang wawancara yang sama, urutan dan sudut kejaran pertanyaan AI selalu berubah—memaksa kandidat menyusun kalimat spontan dari kepalanya sendiri.' },
+            { warna: 'green', ikon: '⚡', judul: 'Sensor Layar Aktif & Telepon Live Tanpa Celah Contek', isi: 'Pada mode 1 HP sistem mengunci perpindahan layar (>3 detik pindah aplikasi = gagal). Pada mode Telepon Live real-time, kandidat tidak punya waktu sedikit pun untuk mengetik/mengecek AI lain saat menjawab!' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN #2 — FILTER PRA-WAWANCARA 5 FASE STANDAR JEPANG',
+          judul: 'Hanya Kandidat Lulus Simulasi HRD (Skor ≥75) yang Bisa Melamar Job Anda',
+          sub: 'Mencakup 17 bidang industri Tokutei Ginou dengan standar pengujian Direktur perusahaan Jepang.',
+          kolom: 3,
+          items: [
+            { warna: 'blue', ikon: '🏢', judul: '5 Fase Wawancara Utuh', isi: 'Menguji etika salam Zoom, Jikoshoukai proporsional, Shibou Douki, kelebihan/kekurangan, hingga sesi tanya balik (Gyakushitsumon).' },
+            { warna: 'gold', ikon: '⚠️', judul: 'Uji Kasus Kejutan & Budaya', isi: 'Menguji sikap keselamatan kerja, laporan Hourensou saat mesin bermasalah, kesiapan mental rindu keluarga, makanan, & aturan kerja.' },
+            { warna: 'green', ikon: '🟢', judul: 'Verifikasi JOB READY', isi: 'Kandidat wajib melengkapi biodata resmi (KTP/Paspor, usia otomatis, status LPK/Mandiri) serta mengunggah bukti file sertifikat Bahasa & SSW.' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN #3 — BUKTI REKAMAN SUARA, TRANSKRIP & PANTAUAN BERKALA',
+          judul: 'Dengarkan Suara & Baca Transkrip Kandidat Sebelum Diajukan ke Kaisha!',
+          sub: 'Pangkas waktu screening awal tim TSK hingga berkali-kali lipat dengan data transparan.',
+          kolom: 2,
+          items: [
+            { warna: 'blue', ikon: '🎧', judul: 'Arsip Rekaman Suara Asli & Transkrip Teks Lengkap', isi: 'Setiap kandidat yang lulus simulasi wawancara memiliki arsip rekaman suara privat dan transkrip teks percakapan utuh. Tim TSK dapat langsung menilai intonasi, kesopanan (Teineigo), dan ketepatan pola kalimat kandidat secara akurat.' },
+            { warna: 'green', ikon: '📈', judul: 'Evaluasi Kemampuan Bahasa Secara Berkala (Pra-Terbang)', isi: 'Sangat efektif digunakan TSK untuk meminta penilaian kemampuan bahasa Jepang kandidat secara berkala—baik untuk seleksi awal maupun menjaga kelancaran bicara kandidat selama masa tunggu COE hingga terbang ke Jepang!' }
+          ]
+        },
+        {
+          tipe: 'cards',
+          tag: 'KEUNGGULAN #4 — PROTEKSI KOMITMEN & KESIAPAN HIDUP DI JEPANG',
+          judul: 'Sistem Pengunci 1 Lamaran Aktif & Pembekalan Survival Kehidupan',
+          sub: 'Menjaga keseriusan pelamar sekaligus menekan risiko masalah adaptasi pasca-penempatan (Teichaku).',
+          kolom: 2,
+          items: [
+            { warna: 'gold', ikon: '🔒', judul: 'Kunci 1 Lamaran Aktif s/d H+1 Wawancara', isi: 'Begitu kandidat melamar lowongan TSK Anda di Bursa Job NEEXA, akunnya otomatis dikunci sehingga tidak bisa melamar job lain sampai H+1 tanggal wawancara selesai. Mencegah kandidat cabut mendadak!' },
+            { warna: 'blue', ikon: '🏪', judul: '7 Level Simulasi Survival Kehidupan Jepang', isi: 'Kandidat dilatih menghadapi situasi nyata di Jepang: Imigrasi Bandara, registrasi alamat Zairyu Card di Shiyakusho, buka rekening bank, budaya Sakkadai supermarket, hingga disiplin pilah sampah & jam malam asrama.' }
+          ]
+        },
+        {
+          tipe: 'model_tsk',
+          tag: 'SKEMA KERJA SAMA MITRA TSK — TANPA BIAYA DI AWAL!',
+          judul: 'Tayang Lowongan Kerja 100% GRATIS • Bayar Hanya Saat Ambil Data Khusus',
+          sub: 'Model kemitraan bebas risiko untuk mempercepat pemenuhan kuota job perusahaan Jepang Anda.',
+          gratisJudul: '🆓 GRATIS (Rp 0) — Penayangan Lowongan di Bursa Job NEEXA',
+          gratisPoin: [
+            'Bebas menayangkan lowongan Tokutei Ginou 1, TG 2, maupun Ikusei Shuro secara GRATIS tanpa batas kuota tayang.',
+            'Tampil eksklusif dengan format 12 poin rincian standar Jepang (penempatan, estimasi gaji kotor/bersih, kuota tes & ambil, jadwal Zoom/Offline).',
+            'Pelamar yang memenuhi syarat (Skor Simulasi Wawancara ≥75) langsung terhubung ke kontak rekrutmen TSK Anda.'
+          ],
+          bayarJudul: '💎 BERBAYAR — Pengambilan Data Spesifik & Rekomendasi Kandidat Khusus',
+          bayarPoin: [
+            'Biaya layanan HANYA berlaku apabila pihak TSK meminta pengambilan data kandidat tertentu secara spesifik dari database/Leaderboard NEEXA.',
+            'Atau ketika TSK meminta kurasi & rekomendasi kandidat khusus sesuai kriteria mendesak perusahaan penerima (Kaisha).',
+            'Termasuk paket profil lengkap, bukti sertifikat terverifikasi, riwayat skor & transkrip percakapan, serta sampel rekaman suara wawancara kandidat.'
+          ]
+        },
+        {
+          tipe: 'cta',
+          badge: 'KEMITRAAN REKRUTMEN TSK × NEEXA SYSTEM',
+          judul: 'Mulai Tayangkan Job Order Anda Secara Gratis Hari Ini!',
+          sub: 'Kirimkan rincian lowongan TSK Anda atau diskusikan kebutuhan rekomendasi kandidat siap wawancara bersama tim kami.'
+        }
+      ];
+    }
+
+    // -----------------------------------------------------------------------
+    // D. PITCH DECK TSK (BAHASA JEPANG BISNIS / KEIGO)
+    // -----------------------------------------------------------------------
+    return [
+      {
+        tipe: 'cover',
+        badge: '登録支援機関（TSK）・受入企業様向け 即戦力人材スクリーニング基盤',
+        judul: '「丸暗記ではない、本当に話せる」特定技能候補者との確実なマッチング',
+        sub: '求人掲載は完全無料（¥0）・AI模擬面接75点以上の合格者のみ応募可能・面接録音データ＆会話ログによる事前確認を実現。',
+        kepada: labelKepada,
+        poinCover: ['🆓 求人掲載は完全無料（¥0）', '🎧 面接録音＆全会話ログで事前確認', '🔒 重複応募ロックでドタキャン防止']
+      },
+      {
+        tipe: 'cards',
+        tag: '特定技能採用における4つの課題',
+        judul: '「N4・JFT-A2合格者なのに面接で全く話せない」ミスマッチを防ぐには？',
+        sub: '書類選考や資格証明書だけでは見抜けない「実践会話力」の確認に多大な工数がかかっています。',
+        kolom: 2,
+        items: [
+          { warna: 'red', ikon: '📄', judul: '1. 資格は持っていても、本番の面接で受け答えができない', isi: '筆記試験には合格しているものの、受入企業とのZoom面接になると簡単な質問にも答えられず不合格になるケースが多発しています。' },
+          { warna: 'red', ikon: '🦜', judul: '2. 自己紹介の丸暗記と現場トラブル対応力の欠如', isi: '暗記した志望動機は話せても、少し角度を変えた質問や「現場でミスをした際どうするか」といった質問で完全に沈黙してしまいます。' },
+          { warna: 'red', ikon: '🏃', judul: '3. 複数求人への同時応募による面接辞退・ドタキャン', isi: '候補者が無制限に複数の求人へ同時応募することで、面接日程調整後の急な辞退が発生し、TSK様の信用・工数ロスに繋がります。' },
+          { warna: 'red', ikon: '📉', judul: '4. 内定後〜COE交付待ち期間中の日本語力低下', isi: '内定から入国までの数ヶ月間、継続的な会話練習や定期測定が行われず、来日時に日本語力が落ちてしまう課題があります。' }
+        ]
+      },
+      {
+        tipe: 'cards',
+        tag: '強み #1 — 丸暗記もカンニングも通用しない動的AI面接システム',
+        judul: '毎回質問が変化するアクティブAI ＆ リアルタイム応答で「本当の会話力」を測定',
+        sub: 'スクリプトの棒読みや外部AIによる不正回答を構造的にブロックします。',
+        kolom: 2,
+        items: [
+          { warna: 'blue', ikon: '🔄', judul: '何度受験しても質問展開が変わるダイナミックAI', isi: '同じ職種の模擬面接を繰り返しても質問順序や深掘り内容が毎回変化するため、原稿の丸暗記では高得点を取ることができません。その場で文を組み立てる真の対応力を測ります。' },
+          { warna: 'green', ikon: '⚡', judul: '画面離脱検知 ＆ ライブ通話で外部AI参照の余地なし', isi: '画面を3秒以上離れると強制終了する不正防止センサーを搭載。さらにリアルタイム通話（Live）モードでは即答が求められるため、他端末でAIを調べる時間はありません。' }
+        ]
+      },
+      {
+        tipe: 'cards',
+        tag: '強み #2 — 特定技能17分野対応・5段階AI面接による厳格な事前フィルタリング',
+        judul: '模擬面接スコア「75点以上」を達成した候補者のみが貴社の求人に応募可能',
+        sub: '受入企業の面接前に、基礎マナーから現場の報連相まで事前スクリーニングを完了します。',
+        kolom: 3,
+        items: [
+          { warna: 'blue', ikon: '🏢', judul: '本番同様の5段階面接', isi: 'オンライン入室挨拶・自己紹介・志望動機・長所短所・逆質問・退室マナーまで一貫して厳格に評価します。' },
+          { warna: 'gold', ikon: '⚠️', judul: '現場ケース＆文化適応確認', isi: '機械異常や不良品発見時の「報連相」、体力・夜勤への覚悟、食事や宗教上の職場ルール順守まで確認します。' },
+          { warna: 'green', ikon: '🟢', judul: 'JOB READY 資格証跡確認', isi: '氏名・生年月日・送り出し機関情報に加え、日本語試験および特定技能評価試験（SSW）の合格証データ提出を徹底。' }
+        ]
+      },
+      {
+        tipe: 'cards',
+        tag: '強み #3 — 面接音声アーカイブ・全会話テキスト履歴・定期能力測定',
+        judul: '受入企業へ推薦する前に、候補者の「実際の声」と「会話ログ」を確認可能！',
+        sub: '一次面談・事前スクリーニングにかかるTSK担当者様の時間を大幅に削減します。',
+        kolom: 2,
+        items: [
+          { warna: 'blue', ikon: '🎧', judul: '模擬面接の録音データ ＆ 全やり取りの文字起こし履歴', isi: '合格ラインを超えた候補者の模擬面接音声をプライベート保存。さらに全会話がテキスト記録されているため、語彙力・敬語・文法の正確性を事前に細部まで把握できます。' },
+          { warna: 'green', ikon: '📈', judul: '内定者・入国待機者の「定期日本語能力モニタリング」にも最適', isi: '選考時だけでなく、内定後から入国までの待機期間中における定期的な会話力チェックレポートとしてもご活用いただけます。' }
+        ]
+      },
+      {
+        tipe: 'cards',
+        tag: '強み #4 — 重複応募ロック機能と来日後サバイバル教育による定着支援',
+        judul: '面接翌日まで他求人への応募をロックし、入国後の生活トラブルも予防',
+        sub: '採用の確実性を高め、来日後の早期離職・生活トラブルリスクを軽減します。',
+        kolom: 2,
+        items: [
+          { warna: 'gold', ikon: '🔒', judul: '1求人専念ロック機能（面接翌日H+1まで重複応募不可）', isi: '候補者が貴社の求人に応募した瞬間から、面接日の翌日（H+1）まで他社の求人へ応募できないようシステムが自動ロック。無責任な同時応募や直前辞退を防止します。' },
+          { warna: 'blue', ikon: '🏪', judul: '来日初日から役立つ「日本生活サバイバル」7段階訓練', isi: '空港の入国審査・市役所での転入届・銀行口座開設・スーパーのサッカー台マナー・寮のゴミ分別や夜間騒音ルールまで事前にロールプレイ済みです。' }
+        ]
+      },
+      {
+        tipe: 'model_tsk',
+        tag: '登録支援機関（TSK）様向け パートナー料金体系 — 初期リスクゼロ',
+        judul: '求人掲載は完全無料（¥0） • 特定候補者のデータ取得・個別推薦のみ有料',
+        sub: 'コストをかけずに優秀な特定技能候補者へリーチし、必要な時だけピンポイントで人材データを活用いただけます。',
+        gratisJudul: '🆓 無料（¥0） — NEEXA 求人ボードへの求人情報掲載',
+        gratisPoin: [
+          '特定技能1号・2号、育成就労の求人掲載は件数制限なしで「完全無料」にてご利用いただけます。',
+          '勤務地・想定給与（総支給／手取り）・面接形式・募集人数など12項目の詳細フォーマットで魅力的に掲載。',
+          '基準（模擬面接75点以上）をクリアした意欲的な候補者からの直接応募を受け付けることができます。'
+        ],
+        bayarJudul: '💎 有料オプション — 特定候補者の詳細データ開示 ＆ 個別人材推薦（スカウト）',
+        bayarPoin: [
+          'リーダーボード上位者など「特定の候補者データ」を個別に指名して取得される場合のみ費用が発生いたします。',
+          'または受入企業様の緊急ニーズに合わせ、条件に合致する優秀な候補者の選定・個別推薦をご依頼いただく場合のみ有料となります。',
+          '（合格証明書コピー・模擬面接の録音データ・全会話テキスト履歴・スコア推移レポート一式をご提供いたします）'
+        ]
+      },
+      {
+        tipe: 'cta',
+        badge: 'NEEXA SYSTEM × 登録支援機関（TSK）パートナーシップ',
+        judul: 'まずは無料求人掲載から、質の高い候補者採用をお試しください',
+        sub: '求人票のご送付・特定候補者の推薦依頼・業務提携に関するご相談は下記窓口までお気軽にご連絡ください。'
+      }
+    ];
+  }
+
+  // =========================================================================
+  // RENDER VISUAL HTML 16:9 DI LAYAR & UNTUK CETAK PDF
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function pilihTargetDeck(t) {
+    TARGET_DECK = t;
+    document.getElementById('tabDeckLPK').classList.toggle('active', t === 'LPK');
+    document.getElementById('tabDeckTSK').classList.toggle('active', t === 'TSK');
+    renderSeluruhSlide();
+  }
+
+  function pilihBahasaDeck(l) {
+    LANG_DECK = l;
+    document.getElementById('tabLangID').classList.toggle('active', l === 'ID');
+    document.getElementById('tabLangJP').classList.toggle('active', l === 'JP');
+    renderSeluruhSlide();
+  }
+
+  function renderSeluruhSlide() {
+    const namaMitra = document.getElementById('inputNamaMitra').value;
+    const slides = ambilDataDeck(TARGET_DECK, LANG_DECK, namaMitra);
+    const container = document.getElementById('deckContainer');
+    const total = slides.length;
+
+    container.innerHTML = slides.map((s, idx) => {
+      const noHalaman = `${idx + 1} / ${total}`;
+      const footerHtml = `
+        <div class="slide-footer">
+          <span>NEEXA System — Smart AI Japanese Conversation &amp; Career Platform (neexasystem.com)</span>
+          <span>Slide ${noHalaman}</span>
+        </div>`;
+
+      // 1. SLIDE COVER
+      if (s.tipe === 'cover') {
+        const pills = (s.poinCover || []).map(p =>
+          `<span style="background:rgba(255,255,255,0.14); border:1.5px solid rgba(250,204,21,0.55); padding:9px 18px; border-radius:30px; font-size:14px; font-weight:800; color:#FEF08A;">${escapeHtml(p)}</span>`
+        ).join('');
+
+        return `
+        <div class="slide-scale-wrap">
+          <section class="deck-slide cover-slide">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <img src="${LOGO_URL}" alt="NEEXA" style="width:54px; height:54px; background:#fff; padding:6px; border-radius:14px; object-fit:contain;" crossorigin="anonymous">
+                <div>
+                  <div style="font-size:20px; font-weight:900; letter-spacing:0.5px;">NEEXA SYSTEM</div>
+                  <div style="font-size:12px; color:#93C5FD; font-weight:700;">Nihongo Electronic Exam Auditorium</div>
+                </div>
+              </div>
+              <span style="background:#F59E0B; color:#1E293B; font-size:12px; font-weight:900; padding:7px 16px; border-radius:20px; letter-spacing:0.5px;">${escapeHtml(s.badge)}</span>
+            </div>
+
+            <div style="max-width:1040px; margin:auto 0;">
+              <div style="display:inline-block; background:rgba(59,130,246,0.28); border:1px solid #60A5FA; color:#DBEAFE; font-size:14px; font-weight:800; padding:6px 16px; border-radius:10px; margin-bottom:18px;">
+                ${escapeHtml(s.kepada)}
+              </div>
+              <h1 style="margin:0 0 18px 0; font-size:42px; font-weight:900; line-height:1.22; letter-spacing:-0.6px; color:#FFFFFF;">${escapeHtml(s.judul)}</h1>
+              <p style="margin:0 0 28px 0; font-size:18px; line-height:1.58; color:#E2E8F0; font-weight:500; max-width:940px;">${escapeHtml(s.sub)}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">${pills}</div>
+            </div>
+            ${footerHtml}
+          </section>
+        </div>`;
+      }
+
+      // 2. SLIDE CTA PENUTUP
+      if (s.tipe === 'cta') {
+        const lblWa = LANG_DECK === 'JP' ? 'WhatsApp（公式窓口）' : 'WhatsApp Kemitraan B2B';
+        const lblEm = LANG_DECK === 'JP' ? '公式メールアドレス' : 'Email Resmi';
+        const lblWb = LANG_DECK === 'JP' ? '公式プラットフォーム' : 'Website Resmi';
+        return `
+        <div class="slide-scale-wrap">
+          <section class="deck-slide cta-slide">
+            <div style="text-align:center; margin:auto; max-width:920px;">
+              <span style="display:inline-block; background:#F59E0B; color:#0F172A; font-size:12.5px; font-weight:900; padding:6px 18px; border-radius:20px; margin-bottom:18px;">${escapeHtml(s.badge)}</span>
+              <h2 style="margin:0 0 14px 0; font-size:38px; font-weight:900; line-height:1.25;">${escapeHtml(s.judul)}</h2>
+              <p style="margin:0 0 36px 0; font-size:17px; color:#CBD5E1; line-height:1.55;">${escapeHtml(s.sub)}</p>
+
+              <div class="grid-3" style="text-align:left;">
+                <div style="background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.22); border-radius:18px; padding:22px;">
+                  <div style="font-size:26px; color:#4ADE80; margin-bottom:8px;"><i class="fab fa-whatsapp"></i></div>
+                  <div style="font-size:12px; color:#94A3B8; font-weight:800;">${lblWa}</div>
+                  <div style="font-size:18px; font-weight:900; color:#fff; margin-top:4px;">+62 822-3073-3358</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.22); border-radius:18px; padding:22px;">
+                  <div style="font-size:26px; color:#FDE047; margin-bottom:8px;"><i class="fas fa-envelope"></i></div>
+                  <div style="font-size:12px; color:#94A3B8; font-weight:800;">${lblEm}</div>
+                  <div style="font-size:17px; font-weight:900; color:#fff; margin-top:4px;">nihongoeexa@gmail.com</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.22); border-radius:18px; padding:22px;">
+                  <div style="font-size:26px; color:#60A5FA; margin-bottom:8px;"><i class="fas fa-globe"></i></div>
+                  <div style="font-size:12px; color:#94A3B8; font-weight:800;">${lblWb}</div>
+                  <div style="font-size:17px; font-weight:900; color:#fff; margin-top:4px;">https://neexasystem.com</div>
+                  <div style="font-size:11.5px; color:#CBD5E1; margin-top:4px;">IG: @neexasystem25 • TikTok: @nihongo.eexa</div>
+                </div>
+              </div>
+            </div>
+            ${footerHtml}
+          </section>
+        </div>`;
+      }
+
+      // HEADER UMUM SLIDE ISI
+      const headerHtml = `
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div>
+            <span class="slide-tag">${escapeHtml(s.tag)}</span>
+            <h2 class="slide-title">${escapeHtml(s.judul)}</h2>
+            <p class="slide-sub">${escapeHtml(s.sub)}</p>
+          </div>
+          <div class="brand-mini">
+            <img src="${LOGO_URL}" alt="Logo" crossorigin="anonymous">
+            <span>NEEXA SYSTEM</span>
+          </div>
+        </div>`;
+
+      // 3. SLIDE TABEL HARGA LPK
+      if (s.tipe === 'pricing_lpk') {
+        const th = LANG_DECK === 'JP'
+          ? ['コード', '区分', 'パッケージ名', 'チケット数', '通常価格', 'プロモ特別価格']
+          : ['Kode Paket', 'Kategori', 'Nama Paket', 'Jumlah Tiket', 'Harga Normal', 'Harga Promo Website'];
+
+        const rowsHtml = PAKET_HARGA_RESMI.map(p => {
+          const isBulanan = p.katID === 'BULANAN';
+          const bgKat = isBulanan ? 'background:#EDE9FE; color:#6D28D9;' : 'background:#DBEAFE; color:#1D4ED8;';
+          const lblKat = LANG_DECK === 'JP' ? p.katJP : p.katID;
+          const lblTiket = LANG_DECK === 'JP' ? `${p.tiket} 枚` : `${p.tiket} Tiket`;
+          return `
+            <tr>
+              <td style="font-family:monospace; font-weight:800; color:#475569;">${p.kode}</td>
+              <td><span class="kat-pill" style="${bgKat}">${lblKat}</span></td>
+              <td style="font-weight:800; color:#0F172A;">${escapeHtml(p.nama)}</td>
+              <td style="font-weight:800; color:#0284C7;">🎫 ${lblTiket}</td>
+              <td class="strike-price">${p.coret}</td>
+              <td class="promo-price">${p.promo}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+        <div class="slide-scale-wrap">
+          <section class="deck-slide">
+            ${headerHtml}
+            <div class="slide-body">
+              <table class="price-table">
+                <thead>
+                  <tr>${th.map(h => `<th>${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+              <div class="nego-banner">
+                <span>${escapeHtml(s.negoTeks)}</span>
+                <span style="background:#2B3B70; color:#fff; padding:7px 14px; border-radius:10px; font-size:12px; white-space:nowrap;">WA: +62 822-3073-3358</span>
+              </div>
+            </div>
+            ${footerHtml}
+          </section>
+        </div>`;
+      }
+
+      // 4. SLIDE MODEL BISNIS TSK (GRATIS vs BERBAYAR)
+      if (s.tipe === 'model_tsk') {
+        return `
+        <div class="slide-scale-wrap">
+          <section class="deck-slide">
+            ${headerHtml}
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="p-card highlight-green" style="padding:28px;">
+                  <div style="display:inline-block; align-self:flex-start; background:#16A34A; color:#fff; font-size:12px; font-weight:900; padding:5px 14px; border-radius:20px; margin-bottom:6px;">FREE • Rp 0 / ¥0</div>
+                  <h3 style="font-size:21px; color:#14532D;">${escapeHtml(s.gratisJudul)}</h3>
+                  <ul>
+                    ${s.gratisPoin.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="p-card highlight-gold" style="padding:28px;">
+                  <div style="display:inline-block; align-self:flex-start; background:#D97706; color:#fff; font-size:12px; font-weight:900; padding:5px 14px; border-radius:20px; margin-bottom:6px;">PREMIUM ON-DEMAND</div>
+                  <h3 style="font-size:21px; color:#78350F;">${escapeHtml(s.bayarJudul)}</h3>
+                  <ul>
+                    ${s.bayarPoin.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+            ${footerHtml}
+          </section>
+        </div>`;
+      }
+
+      // 5. SLIDE KARTU FITUR / MANFAAT (2 ATAU 3 KOLOM)
+      const clsGrid = s.kolom === 3 ? 'grid-3' : 'grid-2';
+      const warnaMap = {
+        blue:  { card: 'highlight-blue',  bgIkon: '#DBEAFE', colIkon: '#1D4ED8' },
+        gold:  { card: 'highlight-gold',  bgIkon: '#FEF3C7', colIkon: '#B45309' },
+        green: { card: 'highlight-green', bgIkon: '#DCFCE7', colIkon: '#15803D' },
+        red:   { card: 'highlight-red',   bgIkon: '#FEE2E2', colIkon: '#B91C1C' }
+      };
+
+      const cardsHtml = (s.items || []).map(it => {
+        const w = warnaMap[it.warna] || warnaMap.blue;
+        const paragraf = String(it.isi || '').split('\n').map(line => `<p style="margin-bottom:4px;">${escapeHtml(line)}</p>`).join('');
+        return `
+          <div class="p-card ${w.card}">
+            <h3>
+              <span class="icon-pill" style="background:${w.bgIkon}; color:${w.colIkon};">${it.ikon}</span>
+              <span>${escapeHtml(it.judul)}</span>
+            </h3>
+            <div>${paragraf}</div>
+          </div>`;
+      }).join('');
+
+      return `
+      <div class="slide-scale-wrap">
+        <section class="deck-slide">
+          ${headerHtml}
+          <div class="slide-body">
+            <div class="${clsGrid}">${cardsHtml}</div>
+          </div>
+          ${footerHtml}
+        </section>
+      </div>`;
+    }).join('');
+  }
+
+  // =========================================================================
+  // EKSPOR 1: DOWNLOAD PDF OTOMATIS (LANSKAP 16:9 PRESISI)
+  // =========================================================================
+  async function downloadDeckPDF() {
+    const ov = document.getElementById('exportOverlay');
+    const sub = document.getElementById('exportSub');
+    document.getElementById('exportTitle').textContent = 'Merender Slide ke Dokumen PDF HD...';
+    ov.classList.add('show');
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [1280, 720], hotfixes: ['px_scaling'] });
+      const slideEls = Array.from(document.querySelectorAll('.deck-slide'));
+
+      for (let i = 0; i < slideEls.length; i++) {
+        sub.textContent = `Memproses Slide ${i + 1} dari ${slideEls.length}...`;
+        const canvas = await html2canvas(slideEls[i], {
+          scale: 2,
+          width: 1280,
+          height: 720,
+          useCORS: true,
+          backgroundColor: '#F8FAFC',
+          logging: false
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        if (i > 0) pdf.addPage([1280, 720], 'landscape');
+        pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
+      }
+
+      pdf.save(`PitchDeck-NEEXA-${TARGET_DECK}-${LANG_DECK}.pdf`);
+    } catch (err) {
+      alert('Gagal membuat PDF otomatis: ' + err.message + '\nSilakan gunakan tombol hijau "Cetak PDF Vektor".');
+    } finally {
+      ov.classList.remove('show');
+    }
+  }
+
+  // =========================================================================
+  // EKSPOR 2: DOWNLOAD PPTX ASLI (100% TEKS & TABEL BISA DIEDIT DI POWERPOINT!)
+  // =========================================================================
+  async function downloadDeckPPTX() {
+    if (typeof PptxGenJS === 'undefined') {
+      return alert('Pustaka PowerPoint sedang dimuat. Periksa internet Anda lalu klik lagi.');
+    }
+
+    const ov = document.getElementById('exportOverlay');
+    document.getElementById('exportTitle').textContent = 'Menyusun Slide PowerPoint (.pptx) Editable...';
+    document.getElementById('exportSub').textContent = 'Seluruh teks, kotak, dan tabel dapat diedit ulang di PowerPoint / Canva';
+    ov.classList.add('show');
+
+    try {
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_16x9'; // 10 x 5.625 inches
+      pptx.author = 'NEEXA System';
+      pptx.company = 'NEEXA System';
+      pptx.title = `NEEXA Pitch Deck - ${TARGET_DECK} (${LANG_DECK})`;
+
+      const fontFace = LANG_DECK === 'JP' ? 'Meiryo' : 'Calibri';
+      const namaMitra = document.getElementById('inputNamaMitra').value;
+      const slidesData = ambilDataDeck(TARGET_DECK, LANG_DECK, namaMitra);
+      const total = slidesData.length;
+
+      slidesData.forEach((s, idx) => {
+        const slide = pptx.addSlide();
+        const footerText = `NEEXA System — neexasystem.com   |   Slide ${idx + 1} / ${total}`;
+
+        // 1. COVER SLIDE PPTX
+        if (s.tipe === 'cover') {
+          slide.background = { color: '162447' };
+          slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.1, fill: { color: 'F59E0B' } });
+
+          slide.addText('NEEXA SYSTEM', { x: 0.6, y: 0.45, w: 4.5, h: 0.4, fontSize: 18, bold: true, color: 'FFFFFF', fontFace });
+          slide.addShape(pptx.ShapeType.roundRect, { x: 5.3, y: 0.45, w: 4.1, h: 0.38, fill: { color: 'F59E0B' }, rectRadius: 0.15 });
+          slide.addText(s.badge, { x: 5.3, y: 0.45, w: 4.1, h: 0.38, fontSize: 9.5, bold: true, color: '0F172A', align: 'center', valign: 'middle', fontFace });
+
+          slide.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 1.25, w: 6.8, h: 0.38, fill: { color: '1E3A8A' }, line: { color: '60A5FA', width: 1 }, rectRadius: 0.08 });
+          slide.addText(s.kepada, { x: 0.72, y: 1.25, w: 6.6, h: 0.38, fontSize: 11, bold: true, color: 'DBEAFE', valign: 'middle', fontFace });
+
+          slide.addText(s.judul, { x: 0.6, y: 1.8, w: 8.8, h: 1.45, fontSize: 26, bold: true, color: 'FFFFFF', valign: 'top', fontFace });
+          slide.addText(s.sub, { x: 0.6, y: 3.35, w: 8.6, h: 0.85, fontSize: 13, color: 'E2E8F0', valign: 'top', fontFace });
+
+          (s.poinCover || []).forEach((pc, pIdx) => {
+            const px = 0.6 + (pIdx * 3.0);
+            slide.addShape(pptx.ShapeType.roundRect, { x: px, y: 4.4, w: 2.85, h: 0.42, fill: { color: '1E293B' }, line: { color: 'F59E0B', width: 1 }, rectRadius: 0.18 });
+            slide.addText(pc, { x: px, y: 4.4, w: 2.85, h: 0.42, fontSize: 10, bold: true, color: 'FEF08A', align: 'center', valign: 'middle', fontFace });
+          });
+
+          slide.addText(footerText, { x: 0.6, y: 5.22, w: 8.8, h: 0.25, fontSize: 9, color: '94A3B8', align: 'right', fontFace });
+          return;
+        }
+
+        // 2. CTA SLIDE PPTX
+        if (s.tipe === 'cta') {
+          slide.background = { color: '1A2548' };
+          slide.addShape(pptx.ShapeType.roundRect, { x: 3.0, y: 0.65, w: 4.0, h: 0.36, fill: { color: 'F59E0B' }, rectRadius: 0.15 });
+          slide.addText(s.badge, { x: 3.0, y: 0.65, w: 4.0, h: 0.36, fontSize: 10, bold: true, color: '0F172A', align: 'center', valign: 'middle', fontFace });
+
+          slide.addText(s.judul, { x: 0.8, y: 1.2, w: 8.4, h: 1.0, fontSize: 25, bold: true, color: 'FFFFFF', align: 'center', fontFace });
+          slide.addText(s.sub, { x: 1.0, y: 2.25, w: 8.0, h: 0.65, fontSize: 13, color: 'CBD5E1', align: 'center', fontFace });
+
+          const kontakList = [
+            { j: 'WhatsApp B2B', v: '+62 822-3073-3358' },
+            { j: 'Email Resmi', v: 'nihongoeexa@gmail.com' },
+            { j: 'Website & Sosmed', v: 'https://neexasystem.com\n@neexasystem25' }
+          ];
+          kontakList.forEach((k, kIdx) => {
+            const kx = 0.65 + (kIdx * 2.95);
+            slide.addShape(pptx.ShapeType.roundRect, { x: kx, y: 3.2, w: 2.8, h: 1.45, fill: { color: '2B3B70' }, line: { color: '60A5FA', width: 1 }, rectRadius: 0.12 });
+            slide.addText(k.j, { x: kx + 0.15, y: 3.35, w: 2.5, h: 0.3, fontSize: 10.5, bold: true, color: '93C5FD', align: 'center', fontFace });
+            slide.addText(k.v, { x: kx + 0.15, y: 3.72, w: 2.5, h: 0.75, fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', fontFace });
+          });
+
+          slide.addText(footerText, { x: 0.6, y: 5.22, w: 8.8, h: 0.25, fontSize: 9, color: '94A3B8', align: 'right', fontFace });
+          return;
+        }
+
+        // HEADER SLIDE STANDAR
+        slide.background = { color: 'F8FAFC' };
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.08, fill: { color: '2B3B70' } });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 0.28, w: 4.4, h: 0.28, fill: { color: 'DBEAFE' }, rectRadius: 0.12 });
+        slide.addText(s.tag, { x: 0.6, y: 0.28, w: 4.2, h: 0.28, fontSize: 8.5, bold: true, color: '1D4ED8', valign: 'middle', fontFace });
+        slide.addText('NEEXA SYSTEM', { x: 7.8, y: 0.28, w: 1.7, h: 0.3, fontSize: 11, bold: true, color: '2B3B70', align: 'right', fontFace });
+
+        slide.addText(s.judul, { x: 0.5, y: 0.62, w: 9.0, h: 0.62, fontSize: 19, bold: true, color: '0F172A', valign: 'top', fontFace });
+        slide.addText(s.sub, { x: 0.5, y: 1.24, w: 9.0, h: 0.36, fontSize: 10.5, color: '475569', valign: 'top', fontFace });
+
+        // 3. TABEL HARGA LPK PPTX
+        if (s.tipe === 'pricing_lpk') {
+          const hdr = LANG_DECK === 'JP'
+            ? ['コード', '区分', 'パッケージ名', 'チケット数', '通常価格', 'プロモ価格']
+            : ['Kode', 'Kategori', 'Nama Paket', 'Tiket', 'Harga Normal', 'Harga Promo'];
+
+          const tableRows = [
+            hdr.map(h => ({ text: h, options: { fill: '2B3B70', color: 'FFFFFF', bold: true, fontSize: 10, fontFace } }))
+          ];
+
+          PAKET_HARGA_RESMI.forEach((p, rIdx) => {
+            const bgRow = rIdx % 2 === 0 ? 'FFFFFF' : 'F1F5F9';
+            tableRows.push([
+              { text: p.kode, options: { fill: bgRow, color: '475569', bold: true, fontSize: 9.5 } },
+              { text: LANG_DECK === 'JP' ? p.katJP : p.katID, options: { fill: bgRow, color: '1D4ED8', bold: true, fontSize: 9.5 } },
+              { text: p.nama, options: { fill: bgRow, color: '0F172A', bold: true, fontSize: 10 } },
+              { text: p.tiket, options: { fill: bgRow, color: '0284C7', bold: true, fontSize: 10 } },
+              { text: p.coret, options: { fill: bgRow, color: '94A3B8', strike: true, fontSize: 9.5 } },
+              { text: p.promo, options: { fill: bgRow, color: 'DC2626', bold: true, fontSize: 10.5 } }
+            ]);
+          });
+
+          slide.addTable(tableRows, {
+            x: 0.5, y: 1.72, w: 9.0,
+            colW: [1.1, 1.0, 2.7, 1.1, 1.5, 1.6],
+            border: { pt: 1, color: 'CBD5E1' },
+            rowH: 0.36, valign: 'middle'
+          });
+
+          slide.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 4.48, w: 9.0, h: 0.55, fill: { color: 'FEFCE8' }, line: { color: 'F59E0B', width: 1.5 }, rectRadius: 0.1 });
+          slide.addText(s.negoTeks, { x: 0.65, y: 4.48, w: 8.7, h: 0.55, fontSize: 10.5, bold: true, color: '78350F', valign: 'middle', fontFace });
+
+          slide.addText(footerText, { x: 0.5, y: 5.25, w: 9.0, h: 0.22, fontSize: 8.5, color: '94A3B8', align: 'right', fontFace });
+          return;
+        }
+
+        // 4. MODEL TSK PPTX
+        if (s.tipe === 'model_tsk') {
+          slide.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 1.78, w: 4.35, h: 3.25, fill: { color: 'F0FDF4' }, line: { color: '86EFAC', width: 1.5 }, rectRadius: 0.12 });
+          slide.addText(s.gratisJudul, { x: 0.68, y: 1.92, w: 4.0, h: 0.55, fontSize: 13.5, bold: true, color: '14532D', fontFace });
+          slide.addText(s.gratisPoin.map(pt => '• ' + pt).join('\n\n'), { x: 0.68, y: 2.52, w: 4.0, h: 2.35, fontSize: 10.2, color: '1E293B', valign: 'top', fontFace });
+
+          slide.addShape(pptx.ShapeType.roundRect, { x: 5.15, y: 1.78, w: 4.35, h: 3.25, fill: { color: 'FFFBEB' }, line: { color: 'FCD34D', width: 1.5 }, rectRadius: 0.12 });
+          slide.addText(s.bayarJudul, { x: 5.33, y: 1.92, w: 4.0, h: 0.55, fontSize: 13.5, bold: true, color: '78350F', fontFace });
+          slide.addText(s.bayarPoin.map(pt => '• ' + pt).join('\n\n'), { x: 5.33, y: 2.52, w: 4.0, h: 2.35, fontSize: 10.2, color: '1E293B', valign: 'top', fontFace });
+
+          slide.addText(footerText, { x: 0.5, y: 5.25, w: 9.0, h: 0.22, fontSize: 8.5, color: '94A3B8', align: 'right', fontFace });
+          return;
+        }
+
+        // 5. KARTU FITUR PPTX (2 ATAU 3 KOLOM, ATAU 2x2 GRID)
+        const items = s.items || [];
+        const warnaPpt = {
+          blue:  { fill: 'EFF6FF', border: '93C5FD' },
+          gold:  { fill: 'FFFBEB', border: 'FCD34D' },
+          green: { fill: 'F0FDF4', border: '86EFAC' },
+          red:   { fill: 'FEF2F2', border: 'FECACA' }
+        };
+
+        if (s.kolom === 3) {
+          items.forEach((it, cIdx) => {
+            const cx = 0.5 + (cIdx * 3.05);
+            const wp = warnaPpt[it.warna] || warnaPpt.blue;
+            slide.addShape(pptx.ShapeType.roundRect, { x: cx, y: 1.78, w: 2.9, h: 3.25, fill: { color: wp.fill }, line: { color: wp.border, width: 1.5 }, rectRadius: 0.12 });
+            slide.addText(`${it.ikon} ${it.judul}`, { x: cx + 0.14, y: 1.92, w: 2.62, h: 0.65, fontSize: 12, bold: true, color: '0F172A', valign: 'top', fontFace });
+            slide.addText(it.isi, { x: cx + 0.14, y: 2.62, w: 2.62, h: 2.28, fontSize: 10, color: '334155', valign: 'top', fontFace });
+          });
+        } else if (items.length <= 2) {
+          items.forEach((it, cIdx) => {
+            const cx = 0.5 + (cIdx * 4.6);
+            const wp = warnaPpt[it.warna] || warnaPpt.blue;
+            slide.addShape(pptx.ShapeType.roundRect, { x: cx, y: 1.78, w: 4.4, h: 3.25, fill: { color: wp.fill }, line: { color: wp.border, width: 1.5 }, rectRadius: 0.12 });
+            slide.addText(`${it.ikon} ${it.judul}`, { x: cx + 0.18, y: 1.92, w: 4.04, h: 0.6, fontSize: 13, bold: true, color: '0F172A', valign: 'top', fontFace });
+            slide.addText(it.isi, { x: cx + 0.18, y: 2.58, w: 4.04, h: 2.32, fontSize: 10.5, color: '334155', valign: 'top', fontFace });
+          });
+        } else {
+          items.slice(0, 4).forEach((it, cIdx) => {
+            const col = cIdx % 2;
+            const row = Math.floor(cIdx / 2);
+            const cx = 0.5 + (col * 4.6);
+            const cy = 1.75 + (row * 1.66);
+            const wp = warnaPpt[it.warna] || warnaPpt.blue;
+            slide.addShape(pptx.ShapeType.roundRect, { x: cx, y: cy, w: 4.4, h: 1.54, fill: { color: wp.fill }, line: { color: wp.border, width: 1.5 }, rectRadius: 0.1 });
+            slide.addText(`${it.ikon} ${it.judul}`, { x: cx + 0.15, y: cy + 0.1, w: 4.1, h: 0.42, fontSize: 11.5, bold: true, color: '0F172A', valign: 'top', fontFace });
+            slide.addText(it.isi, { x: cx + 0.15, y: cy + 0.52, w: 4.1, h: 0.92, fontSize: 9.5, color: '334155', valign: 'top', fontFace });
+          });
+        }
+
+        slide.addText(footerText, { x: 0.5, y: 5.25, w: 9.0, h: 0.22, fontSize: 8.5, color: '94A3B8', align: 'right', fontFace });
+      });
+
+      await pptx.writeFile({ fileName: `PitchDeck-NEEXA-${TARGET_DECK}-${LANG_DECK}.pptx` });
+    } catch (err) {
+      alert('Gagal membuat PPTX: ' + err.message);
+    } finally {
+      ov.classList.remove('show');
+    }
+  }
+
+  // Render pertama kali saat halaman dibuka
+  renderSeluruhSlide();
+</script>
+</body>
+</html>
