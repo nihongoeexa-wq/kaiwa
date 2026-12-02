@@ -1669,13 +1669,13 @@
     <!-- MENU 1: DASHBOARD                          -->
     <!-- ========================================== -->
     <div id="tab-dashboard" class="nav-page-section" style="display: none;">
-     <!-- Bar Ringkas Khusus Jika Baru Uji Mode Chat (Tiket Gratis Belum Cair) -->
-     <div id="barUjiSuaraTertunda" class="hidden" style="background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-      <div style="font-size: 12.5px; color: #78350f; font-weight: 700;">
-       <i class="fas fa-microphone-alt" style="color: #d97706; margin-right: 6px;"></i> Selesaikan <strong>Uji Kemampuan (Suara)</strong> untuk mencairkan Tiket Gratis Anda!
+     <!-- Bar Pengingat Jika Onboarding Di-skip (BELUM) atau Baru Mode Chat (Tiket Gratis Belum Cair) -->
+     <div id="barUjiSuaraTertunda" class="hidden" style="background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14);">
+      <div id="teksBannerOnboardTertunda" style="font-size: 12.5px; color: #78350f; font-weight: 700; line-height: 1.5; flex: 1; min-width: 220px;">
+       <i class="fas fa-gift" style="color: #d97706; margin-right: 6px;"></i> Lengkapi <strong>Profil Singkat &amp; Uji Suara</strong> untuk mendapat rekomendasi materi dan mencairkan <strong>Tiket Gratis</strong>!
       </div>
-      <button onclick="bukaUlangUjiSuara()" class="btn" style="width: auto; padding: 8px 16px; font-size: 12px; background: #d97706;">
-       Uji Suara Sekarang &rarr;
+      <button type="button" id="btnBannerOnboardTertunda" onclick="bukaLagiOnboardingDariBanner()" class="btn" style="width: auto; padding: 9px 16px; font-size: 12.5px; background: #d97706; white-space: nowrap;">
+       Isi &amp; Klaim Tiket Gratis &rarr;
       </button>
      </div>
 
@@ -3725,7 +3725,10 @@
 
   <!-- ================= MODAL 1: WIZARD PROFIL CABANG A/B/C & GERBANG UJI KEMAMPUAN ================= -->
   <div id="onboardingModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.82); z-index: 10000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); padding: 14px; box-sizing: border-box;">
-   <div style="background: #ffffff; border-radius: 22px; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; padding: 24px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); box-sizing: border-box;">
+   <div style="position: relative; background: #ffffff; border-radius: 22px; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; padding: 24px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); box-sizing: border-box;">
+    <button type="button" id="btnTutupSkipOnboard" onclick="lewatiOnboardingSementara()" title="Isi Nanti / Lihat-Lihat Dulu" style="position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5; transition: 0.2s;">
+     <i class="fas fa-times"></i>
+    </button>
 
     <!-- STEP 1: NAMA, GENDER & 3 KARTU TUJUAN -->
     <div id="wizStep1">
@@ -3767,6 +3770,11 @@
       </div>
      </div>
      <div id="onboardMsg" class="msg"></div>
+     <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; text-align: center;">
+      <button type="button" onclick="lewatiOnboardingSementara()" style="background: transparent; border: none; color: #64748b; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 6px 12px; font-family: inherit;">
+       Isi nanti, lihat-lihat bagian dalam dulu &rarr;
+      </button>
+     </div>
     </div>
 
     <!-- STEP 2: PERTANYAAN CABANG (EFEK MELEBAR-TENGAH & SEMBUNYIKAN PILIHAN LAIN) -->
@@ -4473,32 +4481,40 @@
   return oauthTokenClient;
  }
 
+ // Siapkan klien OAuth sejak halaman dimuat agar di Safari iPhone siap dalam 0ms saat tombol disentuh
+ window.addEventListener('load', function() {
+  siapkanOAuthSatuKlik();
+  let cobaInit = 0;
+  const tmrInit = setInterval(function() {
+   cobaInit++;
+   if (siapkanOAuthSatuKlik() || cobaInit >= 15) clearInterval(tmrInit);
+  }, 400);
+ });
+
  function mulaiOAuthSatuKlik(modePilihan) {
- modeOAuthAktif = modePilihan || 'auto';
+  modeOAuthAktif = modePilihan || 'auto';
 
- // Deteksi Otomatis Mode Preview Lokal (Saat file dibuka klik 2x tanpa deploy)
- if (apakahModePreviewLokal()) {
-  simulasikanLoginPreviewGoogle();
-  return;
- }
+  if (apakahModePreviewLokal()) {
+   simulasikanLoginPreviewGoogle();
+   return;
+  }
 
- const client = siapkanOAuthSatuKlik();
- if (!client) {
-  showMsg('loginMsg', 'loading', '<i class="fas fa-spinner fa-spin"></i> Menyiapkan layanan Google, silakan klik sekali lagi...');
-  setTimeout(() => {
-   const retryClient = siapkanOAuthSatuKlik();
-   if (retryClient) {
-    document.getElementById('loginMsg').className = 'msg';
-    retryClient.requestAccessToken({ prompt: 'select_account' });
-   } else {
-    showMsg('loginMsg', 'error', 'Layanan Google belum termuat. Periksa koneksi internet Anda.');
-   }
-  }, 700);
-  return;
- }
+  // Cek Maintenance secara sinkron (0ms tanpa await!) agar Safari iPhone TIDAK memblokir pop-up Google
+  if (statusMaintenanceTerakhir && statusMaintenanceTerakhir.isMaintenance === true && !window._sudahInfoMtLoginDepan) {
+   window._sudahInfoMtLoginDepan = true;
+   tampilkanModalMaintenance(statusMaintenanceTerakhir, 'register');
+   return;
+  }
 
- document.getElementById('loginMsg').className = 'msg';
- client.requestAccessToken({ prompt: 'select_account' });
+  const client = siapkanOAuthSatuKlik();
+  if (!client) {
+   // Jangan panggil requestAccessToken di dalam setTimeout karena iOS Safari menganggapnya pop-up liar
+   showMsg('loginMsg', 'loading', 'Layanan Google baru selesai dimuat. Silakan ketuk tombol <b>Mulai dengan Google</b> sekali lagi.');
+   return;
+  }
+
+  document.getElementById('loginMsg').className = 'msg';
+  client.requestAccessToken({ prompt: 'select_account' });
  }
 
  async function verifikasiAkunKeGAS(kredensialObj) {
@@ -8337,7 +8353,20 @@
     badge.title = 'Belum Uji Kemampuan';
    }
   }
-  if (barChat) barChat.classList.toggle('hidden', st !== 'CHAT');
+  const belumIsiAwal = (!KAIWA_USER.gender || st === 'BELUM');
+  const baruModeChat = (!belumIsiAwal && st === 'CHAT');
+  if (barChat) {
+   barChat.classList.toggle('hidden', !(belumIsiAwal || baruModeChat));
+   const teksBar = document.getElementById('teksBannerOnboardTertunda');
+   const btnBar = document.getElementById('btnBannerOnboardTertunda');
+   if (belumIsiAwal) {
+    if (teksBar) teksBar.innerHTML = `<i class="fas fa-gift" style="color: #d97706; margin-right: 6px;"></i> <strong>Profil &amp; Uji Suara Belum Diisi:</strong> Lengkapi data singkat &amp; Uji Suara untuk mendapat rekomendasi belajar serta mencairkan <strong>Tiket Gratis</strong>!`;
+    if (btnBar) btnBar.innerHTML = `Isi &amp; Klaim Tiket Gratis &rarr;`;
+   } else if (baruModeChat) {
+    if (teksBar) teksBar.innerHTML = `<i class="fas fa-microphone-alt" style="color: #d97706; margin-right: 6px;"></i> Selesaikan <strong>Uji Kemampuan (Suara)</strong> sekarang untuk mencairkan <strong>Tiket Gratis</strong> Anda!`;
+    if (btnBar) btnBar.innerHTML = `Uji Suara Sekarang &rarr;`;
+   }
+  }
 
   isiContohLatihanPecahanMST();
   const jalur = susunDaftarProdukProgresUser();
@@ -8567,8 +8596,36 @@
   }
  }
 
- // --- LOGIKA INTERAKTIF WIZARD CABANG A / B / C (DENGAN KARTU MELEBAR-TENGAH) ---
- bukaModalOnboarding = async function(langsungKeUjiSuara = false) {
+ // --- LOGIKA INTERAKTIF WIZARD CABANG A / B / C & FITUR SKIP "ISI NANTI" ---
+ function lewatiOnboardingSementara() {
+  const step4Terbuka = !document.getElementById('wizStep4')?.classList.contains('hidden');
+  if (step4Terbuka) {
+   tutupDiagnosisMasukProgres();
+   return;
+  }
+  hentikanMicUjiJikaAktif();
+  try { audioPlayerUji.onended = null; audioPlayerUji.pause(); } catch (e) {}
+  try { sessionStorage.setItem('neexa_skip_onboard_' + (KAIWA_USER.email || 'guest'), '1'); } catch (e) {}
+  document.getElementById('onboardingModal')?.classList.add('hidden');
+  perbaruiSimbolVerifikasiDanBanner();
+ }
+
+ function bukaLagiOnboardingDariBanner() {
+  const st = ambilStatusKalibrasiUser();
+  const belumIsiData = (!KAIWA_USER.gender || st === 'BELUM');
+  bukaModalOnboarding(!belumIsiData, true);
+ }
+
+ bukaModalOnboarding = async function(langsungKeUjiSuara = false, paksaBuka = false) {
+  if (!paksaBuka) {
+   try {
+    if (sessionStorage.getItem('neexa_skip_onboard_' + (KAIWA_USER.email || 'guest')) === '1') {
+     perbaruiSimbolVerifikasiDanBanner();
+     return;
+    }
+   } catch (e) {}
+  }
+
   const sedangMt = await cekStatusMaintenanceFrontend('register');
   if (sedangMt) return;
 
@@ -8586,7 +8643,7 @@
  };
 
  function bukaUlangUjiSuara() {
-  bukaModalOnboarding(true);
+  bukaModalOnboarding(true, true);
  }
 
  function kembaliKeWizStep1() {
@@ -10705,24 +10762,7 @@
   return false;
  }
 
- // Pasang pencegat awal pada tombol "Mulai dengan Google" di Landing Page jika sedang Maintenance
- const _mulaiOAuthAsli = mulaiOAuthSatuKlik;
- mulaiOAuthSatuKlik = async function(modePilihan) {
-  if (!apakahModePreviewLokal()) {
-   try {
-    const resMt = await panggilGAS('getMaintenanceStatus', {});
-    if (resMt.success && resMt.data && resMt.data.isMaintenance === true) {
-     // Tampilkan peringatan bahwa pendaftaran akun baru ditunda (akun lama tetap boleh lanjut jika klik Tutup lalu login)
-     if (!window._sudahInfoMtLoginDepan) {
-      window._sudahInfoMtLoginDepan = true;
-      tampilkanModalMaintenance(resMt.data, 'register');
-      return;
-     }
-    }
-   } catch (e) {}
-  }
-  return _mulaiOAuthAsli(modePilihan);
- };
+ // Catatan: Pengecekan Maintenance kini berjalan sinkron 0ms di dalam mulaiOAuthSatuKlik agar 100% aman di Safari iPhone!
 
  // =========================================================================
  // MESIN KARTU PROMO DINAMIS "特別な割引" (REAL-TIME POLLING 15 DETIK)
