@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEEXA Video Generator — Fakta Lancar Kaiwa (9:16 Pure Canvas 60FPS)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-studio: #090d16;
+      --panel-bg: #162032;
+      --panel-border: #2b3b55;
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --red: #ef4444;
+      --green: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-studio);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* PANEL KONTROL DI LUAR FRAME VIDEO */
+    .control-bar {
+      width: 98%;
+      max-width: 1360px;
+      margin: 10px auto 6px auto;
+      padding: 12px 16px;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .brand-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+      margin-right: 4px;
+    }
+
+    select, .file-label, button, .dl-link {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 8px 13px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    select {
+      background: #0b1120;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+
+    .btn-play { background: #2563eb; color: #fff; }
+    .btn-restart { background: #334155; color: #f8fafc; }
+    .btn-sfx { background: #0f766e; color: #fff; }
+    .btn-sfx.muted { background: #475569; color: #cbd5e1; }
+    .file-label { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    .btn-export { background: var(--red); color: #fff; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+    .dl-link { background: var(--green); color: #fff; display: none; }
+
+    button:hover:not(:disabled), .file-label:hover, .dl-link:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* STATUS BAR MINI */
+    .status-strip {
+      width: 98%;
+      max-width: 1360px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .timeline-scrubber {
+      flex: 1;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+    }
+
+    /* PANGGUNG KANVAS 9:16 RESPONSIF */
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px 18px 12px;
+      width: 100%;
+    }
+
+    .canvas-shell {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      height: min(79vh, 840px);
+      width: auto;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid #334155;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+      background: #ffffff;
+    }
+
+    #videoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* OVERLAY LOADING TTS / RENDER */
+    #loadingOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px;
+      z-index: 15;
+    }
+    #loadingOverlay.show { display: flex; }
+    .load-track {
+      width: 220px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .load-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      transition: width 0.2s ease;
+    }
+
+    #recIndicator {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 99px;
+      display: none;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #recIndicator.show { display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL KONTROL PRODUKSI (DI LUAR KANVAS VIDEO) -->
+  <div class="control-bar">
+    <div class="ctrl-group">
+      <span class="brand-tag">🎬 NEEXA 9:16 Studio</span>
+
+      <select id="selAudioMode" onchange="onAudioModeChange()">
+        <option value="tts" selected>🎙️ Auto Voiceover Gen-Z (Cloud TTS) + SFX</option>
+        <option value="sfx">🔔 Efek Suara Saja (SFX Ketikan &amp; Transisi)</option>
+        <option value="custom">🎵 Pakai File Audio MP3/WAV Sendiri</option>
+      </select>
+
+      <select id="selVoiceGender">
+        <option value="female" selected>👩‍🎤 Narator Cewek Gen-Z (Aoede HD)</option>
+        <option value="male">🧑‍🎤 Narator Cowok Gen-Z (Puck HD)</option>
+      </select>
+
+      <label class="file-label" id="lblUploadAudio" style="display:none;">
+        📂 Pilih MP3/WAV
+        <input type="file" id="inpCustomAudio" accept="audio/*" style="display:none;" onchange="handleUploadCustomAudio(event)">
+      </label>
+
+      <select id="selSpeed" onchange="ubahKecepatan()">
+        <option value="1" selected>⏱️ Kecepatan 1x</option>
+        <option value="1.25">⚡ Kecepatan 1.25x</option>
+        <option value="1.5">🚀 Kecepatan 1.5x</option>
+      </select>
+
+      <button type="button" id="btnToggleSfx" class="btn-sfx" onclick="toggleMuteSfx()">🔊 SFX Aktif</button>
+    </div>
+
+    <div class="ctrl-group">
+      <button type="button" id="btnPlayPause" class="btn-play" onclick="klikPlayPause()">▶ Putar Preview</button>
+      <button type="button" id="btnRestart" class="btn-restart" onclick="restartAnimasi()">↺ Ulang Awal</button>
+      <button type="button" id="btnExportVideo" class="btn-export" onclick="mulaiExportVideoOtomatis()">🔴 Export &amp; Download Video</button>
+      <a id="btnDownloadHasil" class="dl-link" download="Fakta-Kaiwa-NEEXA.mp4">⬇ Download Video</a>
+    </div>
+  </div>
+
+  <!-- BAR TIMELINE & DURASI -->
+  <div class="status-strip">
+    <span id="txtStatusInfo">Siap diputar • Resolusi Penuh 1080×1920 (60 FPS)</span>
+    <div class="timeline-scrubber" id="timelineTrack" onclick="lompatTimeline(event)">
+      <div class="timeline-fill" id="timelineFill"></div>
+    </div>
+    <span id="txtTimeCounter">00:00 / 00:48</span>
+  </div>
+
+  <!-- KANVAS UTAMA 9:16 (1080 x 1920) -->
+  <div class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+      <div id="recIndicator">● MERENDER VIDEO HD...</div>
+
+      <div id="loadingOverlay">
+        <div style="font-size:32px; margin-bottom:10px;">🎙️</div>
+        <div id="loadTitle" style="font-size:15px; font-weight:800;">Menyiapkan Suara Narator Gen-Z...</div>
+        <div id="loadSub" style="font-size:12px; color:#94a3b8; margin-top:5px;">Menghubungi Cloud TTS HD (0/8)</div>
+        <div class="load-track"><div class="load-bar" id="loadBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // 1. KONFIGURASI UTAMA, NASKAH GEN-Z & STRUKTUR 8 SEGMEN TIMELINE
+  // =========================================================================
+  const WORKER_TTS_URL = "https://api.neexasystem.com/api/tts-tour";
+  const STUDIO_KEY = "NEEXA_STUDIO_2026";
+  const CW = 1080;
+  const CH = 1920;
+
+  const canvas = document.getElementById("videoCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  const PERTANYAAN_USER = "Halo chat gpt! supaya bisa lancar kaiwa, apakah cukup hanya menghafalkan kosa kata dan pola kalimat bahasa jepang saja?";
+
+  // 8 Segmen Cerita (Sinkron dengan Alur ChatGPT 00:00-01:27 -> Transisi neexasystem.com)
+  const BASE_SEGMENTS = [
+    {
+      id: "s1_typing",
+      defaultDur: 5.2,
+      scrollStart: 0,
+      scrollEnd: 0,
+      voText: "Jujur deh, biar lancar kaiwa bahasa Jepang, sebenernya cukup hafal kosakata sama pola kalimat aja nggak sih? Coba kita tanya langsung ke ChatGPT!"
+    },
+    {
+      id: "s2_hook",
+      defaultDur: 6.2,
+      scrollStart: 0,
+      scrollEnd: 110,
+      voText: "Dan jawabannya tegas banget guys, belum cukup! Hafal kosakata dan bunpou itu emang fondasi penting, tapi belum jamin mulutmu bisa langsung lancar ngomong!"
+    },
+    {
+      id: "s3_poin12",
+      defaultDur: 6.8,
+      scrollStart: 110,
+      scrollEnd: 920,
+      voText: "Pertama, kosakata dan pola kalimat jangan cuma dihafal artinya doang, tapi wajib paham cara pengucapan dan konteks pakainya di kalimat sehari-hari."
+    },
+    {
+      id: "s3_poin3",
+      defaultDur: 6.8,
+      scrollStart: 920,
+      scrollEnd: 1620,
+      voText: "Ketiga, listening! Bayangin udah hafal seribu kosakata, tapi pas orang Jepang ngomong cepet telingamu kaget dan nggak nangkep artinya. Auto nge-blank kan?"
+    },
+    {
+      id: "s3_poin45",
+      defaultDur: 7.4,
+      scrollStart: 1620,
+      scrollEnd: 2620,
+      voText: "Makanya jangan nunggu sempurna buat mulai ngomong! Latih reflek spontan biar langsung nyambung jawab tanpa sibuk nerjemahin kata per kata di kepala."
+    },
+    {
+      id: "s4_komponen5",
+      defaultDur: 6.6,
+      scrollStart: 2620,
+      scrollEnd: 3310,
+      voText: "Intinya ada lima komponen utama lancar kaiwa. Nah, poin empat dan lima, yaitu kebiasaan ngomong dan kecepatan reflek, cuma bisa kebentuk lewat praktek langsung!"
+    },
+    {
+      id: "s5_transisi",
+      defaultDur: 5.8,
+      scrollStart: 3310,
+      scrollEnd: 3310,
+      voText: "Sudah hafal kosakata dan pola kalimat? Ayo coba belajar praktek di neexasystem.com! Daftar satu klik pakai Google, bisa coba latihan gratis lho!"
+    },
+    {
+      id: "s6_showcase",
+      defaultDur: 8.2,
+      scrollStart: 3310,
+      scrollEnd: 3310,
+      voText: "Materinya dikunci pas sesuai bab bukumu, ada telepon live bareng AI Sensei, plus koreksi pelafalan otomatis. Buruan klaim tiket latihan gratismu sekarang di neexasystem.com!"
+    }
+  ];
+
+  // Fonetik khusus payload TTS Bahasa Indonesia agar pengucapan 100% natural
+  function ubahKeFonetikTTS(teks) {
+    return String(teks || "")
+      .replace(/neexasystem\.com/gi, "Nexa Sistem dot kom")
+      .replace(/NEEXA|Neexa|neexa/g, "Nexa")
+      .replace(/ChatGPT/gi, "Chat G P T")
+      .replace(/nge-blank|ngeblank/gi, "ngebleng")
+      .replace(/bunpou/gi, "bunpo")
+      .replace(/listening/gi, "lisening")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // =========================================================================
+  // 2. MESIN WEB AUDIO API (SFX SINTETIS + CLOUD TTS + INTERNAL STREAM MIXER)
+  // =========================================================================
+  let audioCtx = null;
+  let recDestNode = null;
+  let silentClockOsc = null;
+  let sfxMuted = false;
+  let playbackSpeed = 1.0;
+
+  const ttsBufferCache = new Map();
+  let segmentVoiceBuffers = new Array(BASE_SEGMENTS.length).fill(null);
+  let customAudioBuffer = null;
+  let activeVoiceSource = null;
+  let lastPlayedSegIdx = -1;
+  let lastTypeTickIndex = -1;
+  let triggeredSfxFlags = new Set();
+
+  function initAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function hubungkanKeOutput(node) {
+    node.connect(audioCtx.destination);
+    if (recDestNode) node.connect(recDestNode);
+  }
+
+  // Generator SFX Halus Tanpa File Eksternal (Anti-Gagal & Terekam di Video!)
+  function mainkanSfx(tipe) {
+    if (sfxMuted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    if (tipe === "ketik") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(580 + Math.random() * 180, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.028);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(gain);
+      hubungkanKeOutput(gain);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    } else if (tipe === "kirim") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      hubungkanKeOutput(gain);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (tipe === "stabilo") {
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        gain.gain.setValueAtTime(0.07, now + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.24);
+        osc.connect(gain);
+        hubungkanKeOutput(gain);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.26);
+      });
+    } else if (tipe === "pop") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.065);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      hubungkanKeOutput(gain);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    } else if (tipe === "whoosh") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.26);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.45);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+      osc.connect(gain);
+      hubungkanKeOutput(gain);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    } else if (tipe === "klikCta") {
+      [660, 990].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.11, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.18);
+        osc.connect(gain);
+        hubungkanKeOutput(gain);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.2);
+      });
+    }
+  }
+
+  function picuSfxSekali(idFlag, tipe) {
+    if (triggeredSfxFlags.has(idFlag)) return;
+    triggeredSfxFlags.add(idFlag);
+    mainkanSfx(tipe);
+  }
+
+  function hentikanSuaraNaratorAktif() {
+    if (activeVoiceSource) {
+      try { activeVoiceSource.stop(); activeVoiceSource.disconnect(); } catch (e) {}
+      activeVoiceSource = null;
+    }
+  }
+
+  async function siapkanVoiceoverCloudTTS() {
+    const gender = document.getElementById("selVoiceGender").value;
+    const ov = document.getElementById("loadingOverlay");
+    const bar = document.getElementById("loadBar");
+    const sub = document.getElementById("loadSub");
+    document.getElementById("loadTitle").textContent = "Menyiapkan Suara Narator Gen-Z HD...";
+    ov.classList.add("show");
+
+    initAudioCtx();
+    const hasilBuffers = [];
+
+    try {
+      for (let i = 0; i < BASE_SEGMENTS.length; i++) {
+        const seg = BASE_SEGMENTS[i];
+        const teksFonetik = ubahKeFonetikTTS(seg.voText);
+        const cacheKey = `${gender}|${teksFonetik}`;
+        sub.textContent = `Mengunduh segmen suara (${i + 1} / ${BASE_SEGMENTS.length})...`;
+        bar.style.width = `${Math.round(((i + 0.4) / BASE_SEGMENTS.length) * 100)}%`;
+
+        if (ttsBufferCache.has(cacheKey)) {
+          hasilBuffers.push(ttsBufferCache.get(cacheKey));
+        } else {
+          const res = await fetch(WORKER_TTS_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Neexa-Studio": STUDIO_KEY
+            },
+            body: JSON.stringify({
+              text: teksFonetik,
+              lang: "id-ID",
+              gender: gender,
+              rate: 1.08
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data.audioContent) throw new Error("Audio kosong");
+
+          const bin = atob(data.audioContent);
+          const bytes = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+          const decoded = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
+          ttsBufferCache.set(cacheKey, decoded);
+          hasilBuffers.push(decoded);
+        }
+        bar.style.width = `${Math.round(((i + 1) / BASE_SEGMENTS.length) * 100)}%`;
+      }
+      segmentVoiceBuffers = hasilBuffers;
+      ov.classList.remove("show");
+      hitungUlangTimelineSegmen();
+      return true;
+    } catch (err) {
+      ov.classList.remove("show");
+      console.warn("Fallback ke mode SFX:", err);
+      document.getElementById("selAudioMode").value = "sfx";
+      onAudioModeChange();
+      document.getElementById("txtStatusInfo").textContent = "⚠️ Cloud TTS tidak terjangkau dari jaringan lokal, otomatis memakai Mode SFX.";
+      return false;
+    }
+  }
+
+  async function handleUploadCustomAudio(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    initAudioCtx();
+    try {
+      const arrBuf = await file.arrayBuffer();
+      customAudioBuffer = await audioCtx.decodeAudioData(arrBuf);
+      hitungUlangTimelineSegmen();
+      restartAnimasi();
+      document.getElementById("txtStatusInfo").textContent = `🎵 Audio kustom siap: ${file.name} (${customAudioBuffer.duration.toFixed(1)} dtk)`;
+    } catch (e) {
+      alert("Gagal membaca file audio. Pastikan format MP3 atau WAV valid.");
+    }
+  }
+
+  function onAudioModeChange() {
+    const mode = document.getElementById("selAudioMode").value;
+    document.getElementById("selVoiceGender").style.display = mode === "tts" ? "inline-flex" : "none";
+    document.getElementById("lblUploadAudio").style.display = mode === "custom" ? "inline-flex" : "none";
+    hentikanSuaraNaratorAktif();
+    hitungUlangTimelineSegmen();
+    gambarFrameUtama(currentTimeSec);
+  }
+
+  function toggleMuteSfx() {
+    sfxMuted = !sfxMuted;
+    const btn = document.getElementById("btnToggleSfx");
+    btn.classList.toggle("muted", sfxMuted);
+    btn.textContent = sfxMuted ? "🔇 SFX Mati" : "🔊 SFX Aktif";
+  }
+
+  function ubahKecepatan() {
+    playbackSpeed = parseFloat(document.getElementById("selSpeed").value) || 1.0;
+    if (activeVoiceSource) {
+      try { activeVoiceSource.playbackRate.value = playbackSpeed; } catch (e) {}
+    }
+  }
+
+  // =========================================================================
+  // 3. MANAJEMEN TIMELINE DINAMIS & PLAYBACK LOOP 60 FPS
+  // =========================================================================
+  let timelineSegments = [];
+  let totalDurationSec = 48;
+  let currentTimeSec = 0;
+  let isPlaying = false;
+  let isExporting = false;
+  let rafId = null;
+  let lastFrameStamp = 0;
+
+  function hitungUlangTimelineSegmen() {
+    const mode = document.getElementById("selAudioMode").value;
+    const baseTotal = BASE_SEGMENTS.reduce((acc, s) => acc + s.defaultDur, 0);
+    let cursor = 0;
+
+    timelineSegments = BASE_SEGMENTS.map((s, idx) => {
+      let dur = s.defaultDur;
+      if (mode === "tts" && segmentVoiceBuffers[idx]) {
+        dur = Math.max(4.4, segmentVoiceBuffers[idx].duration + 0.42);
+      } else if (mode === "custom" && customAudioBuffer) {
+        dur = (s.defaultDur / baseTotal) * customAudioBuffer.duration;
+      }
+      const start = cursor;
+      const end = cursor + dur;
+      cursor = end;
+      return { ...s, idx, start, end, dur };
+    });
+
+    totalDurationSec = cursor;
+    perbaruiLabelWaktu();
+  }
+
+  function formatDetik(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function perbaruiLabelWaktu() {
+    document.getElementById("txtTimeCounter").textContent = `${formatDetik(currentTimeSec)} / ${formatDetik(totalDurationSec)}`;
+    const pct = totalDurationSec > 0 ? Math.min(100, (currentTimeSec / totalDurationSec) * 100) : 0;
+    document.getElementById("timelineFill").style.width = `${pct}%`;
+  }
+
+  function cariSegmenAktif(t) {
+    for (let i = 0; i < timelineSegments.length; i++) {
+      if (t < timelineSegments[i].end || i === timelineSegments.length - 1) {
+        const seg = timelineSegments[i];
+        const localT = Math.max(0, t - seg.start);
+        const prog = Math.min(1, Math.max(0, localT / seg.dur));
+        return { seg, idx: i, localT, prog };
+      }
+    }
+    return { seg: timelineSegments[0], idx: 0, localT: 0, prog: 0 };
+  }
+
+  function putarSuaraSegmenJikaPerlu(segIdx, offsetDalamSegmen = 0) {
+    const mode = document.getElementById("selAudioMode").value;
+    if (mode === "tts") {
+      if (segIdx === lastPlayedSegIdx) return;
+      lastPlayedSegIdx = segIdx;
+      hentikanSuaraNaratorAktif();
+      const buf = segmentVoiceBuffers[segIdx];
+      if (buf && audioCtx) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = playbackSpeed;
+        hubungkanKeOutput(src);
+        const safeOffset = Math.min(Math.max(0, offsetDalamSegmen), Math.max(0, buf.duration - 0.05));
+        src.start(0, safeOffset);
+        activeVoiceSource = src;
+      }
+    } else if (mode === "custom" && customAudioBuffer && lastPlayedSegIdx === -1) {
+      lastPlayedSegIdx = 0;
+      hentikanSuaraNaratorAktif();
+      const src = audioCtx.createBufferSource();
+      src.buffer = customAudioBuffer;
+      src.playbackRate.value = playbackSpeed;
+      hubungkanKeOutput(src);
+      const safeOffset = Math.min(Math.max(0, currentTimeSec), Math.max(0, customAudioBuffer.duration - 0.05));
+      src.start(0, safeOffset);
+      activeVoiceSource = src;
+    }
+  }
+
+  async function klikPlayPause() {
+    if (isExporting) return;
+    initAudioCtx();
+
+    if (isPlaying) {
+      jedaAnimasi();
+      return;
+    }
+
+    const mode = document.getElementById("selAudioMode").value;
+    if (mode === "tts" && !segmentVoiceBuffers[0]) {
+      await siapkanVoiceoverCloudTTS();
+    } else if (mode === "custom" && !customAudioBuffer) {
+      alert("Pilih file audio MP3/WAV terlebih dahulu, atau ganti ke mode Auto Voiceover Gen-Z!");
+      return;
+    }
+
+    if (currentTimeSec >= totalDurationSec - 0.05) {
+      currentTimeSec = 0;
+      triggeredSfxFlags.clear();
+      lastTypeTickIndex = -1;
+    }
+
+    lastPlayedSegIdx = -1;
+    isPlaying = true;
+    document.getElementById("btnPlayPause").textContent = "⏸ Jeda";
+    lastFrameStamp = performance.now();
+    rafId = requestAnimationFrame(loopUtama60Fps);
+  }
+
+  function jedaAnimasi() {
+    isPlaying = false;
+    cancelAnimationFrame(rafId);
+    hentikanSuaraNaratorAktif();
+    lastPlayedSegIdx = -1;
+    document.getElementById("btnPlayPause").textContent = "▶ Lanjut Putar";
+  }
+
+  function restartAnimasi() {
+    if (isExporting) return;
+    jedaAnimasi();
+    currentTimeSec = 0;
+    triggeredSfxFlags.clear();
+    lastTypeTickIndex = -1;
+    lastPlayedSegIdx = -1;
+    document.getElementById("btnPlayPause").textContent = "▶ Putar Preview";
+    perbaruiLabelWaktu();
+    gambarFrameUtama(0);
+  }
+
+  function lompatTimeline(ev) {
+    if (isExporting) return;
+    const rect = document.getElementById("timelineTrack").getBoundingClientRect();
+    const rasio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+    currentTimeSec = rasio * totalDurationSec;
+    triggeredSfxFlags.clear();
+    lastPlayedSegIdx = -1;
+    hentikanSuaraNaratorAktif();
+    perbaruiLabelWaktu();
+    gambarFrameUtama(currentTimeSec);
+  }
+
+  function loopUtama60Fps(now) {
+    if (!isPlaying) return;
+    const dt = Math.min(0.08, (now - lastFrameStamp) / 1000) * playbackSpeed;
+    lastFrameStamp = now;
+    currentTimeSec += dt;
+
+    if (currentTimeSec >= totalDurationSec) {
+      currentTimeSec = totalDurationSec;
+      gambarFrameUtama(currentTimeSec);
+      perbaruiLabelWaktu();
+      if (isExporting) {
+        selesaikanExportVideo();
+      } else {
+        jedaAnimasi();
+        document.getElementById("btnPlayPause").textContent = "▶ Putar Ulang";
+      }
+      return;
+    }
+
+    const infoSeg = cariSegmenAktif(currentTimeSec);
+    putarSuaraSegmenJikaPerlu(infoSeg.idx, infoSeg.localT);
+
+    gambarFrameUtama(currentTimeSec);
+    perbaruiLabelWaktu();
+    rafId = requestAnimationFrame(loopUtama60Fps);
+  }
+
+  // =========================================================================
+  // 4. MESIN GAMBAR PURE CANVAS 1080x1920 (UI CHATGPT ASLI + VEKTOR + NEEXA CTA)
+  // =========================================================================
+  function easeOutCubic(x) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); }
+  function easeInOutCubic(x) {
+    const t = Math.min(1, Math.max(0, x));
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+  function easeOutBack(x) {
+    const t = Math.min(1, Math.max(0, x));
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.lineTo(x + w - rad, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rad);
+    c.lineTo(x + w, y + h - rad);
+    c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    c.lineTo(x + rad, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rad);
+    c.lineTo(x, y + rad);
+    c.quadraticCurveTo(x, y, x + rad, y);
+    c.closePath();
+  }
+
+  function wrapLines(c, text, maxW) {
+    const words = String(text || "").split(" ");
+    const lines = [];
+    let line = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + " " + words[i] : words[i];
+      if (c.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  // Gambar Header ChatGPT Mobile Light Mode (Bersih Tanpa Status Bar HP)
+  function gambarHeaderChatGPT(c, sudahTerkirim) {
+    c.fillStyle = "#FFFFFF";
+    c.fillRect(0, 0, CW, 148);
+    c.fillStyle = "#EFEFEF";
+    c.fillRect(0, 147, CW, 2);
+
+    // Ikon Sidebar Kiri
+    roundRect(c, 58, 52, 46, 40, 9);
+    c.strokeStyle = "#52525B";
+    c.lineWidth = 3.5;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(73, 52);
+    c.lineTo(73, 92);
+    c.stroke();
+
+    if (sudahTerkirim) {
+      // Ikon Edit Pensil + Judul Chat "Kunci..."
+      c.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#18181B";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillText("Kunci lancar kaiwa...", 132, 73);
+
+      // Pill Upgrade di Kanan Tengah
+      roundRect(c, 558, 46, 220, 54, 27);
+      c.fillStyle = "#EEF6FF";
+      c.fill();
+      c.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#2563EB";
+      c.textAlign = "center";
+      c.fillText("✦ Upgrade", 668, 74);
+
+      // Titik Tiga & Share Kanan
+      c.fillStyle = "#3F3F46";
+      [836, 850, 864].forEach(px => {
+        c.beginPath(); c.arc(px, 73, 3.6, 0, Math.PI * 2); c.fill();
+      });
+      roundRect(c, 924, 54, 40, 38, 8);
+      c.strokeStyle = "#3F3F46";
+      c.lineWidth = 3.2;
+      c.stroke();
+      c.beginPath();
+      c.moveTo(944, 72); c.lineTo(944, 44);
+      c.moveTo(934, 54); c.lineTo(944, 44); c.lineTo(954, 54);
+      c.stroke();
+    } else {
+      // Mode Awal Sebelum Kirim: Pill Upgrade di Kanan Atas
+      roundRect(c, 670, 46, 224, 54, 27);
+      c.fillStyle = "#EEF6FF";
+      c.fill();
+      c.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#2563EB";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("✦ Upgrade", 782, 74);
+
+      c.strokeStyle = "#52525B";
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.arc(955, 65, 11, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.arc(955, 92, 18, Math.PI * 1.15, Math.PI * 1.85);
+      c.stroke();
+    }
+  }
+
+  // Gambar Footer Input Mengambang Khas ChatGPT
+  function gambarFooterChatGPT(c, teksKetikan, sedangThinking) {
+    // Gradasi putih lembut di bawah
+    const grad = c.createLinearGradient(0, 1620, 0, 1710);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(1, "rgba(255,255,255,0.98)");
+    c.fillStyle = grad;
+    c.fillRect(0, 1620, CW, 300);
+    c.fillStyle = "#FFFFFF";
+    c.fillRect(0, 1705, CW, 215);
+
+    const adaKetikan = teksKetikan && teksKetikan.length > 0;
+    c.font = '500 30px "Plus Jakarta Sans", sans-serif';
+    const barisInput = adaKetikan ? wrapLines(c, teksKetikan, 760) : ["Ask ChatGPT"];
+    const tinggiKotak = Math.max(138, 86 + barisInput.length * 42);
+    const yKotak = 1838 - tinggiKotak;
+
+    c.save();
+    c.shadowColor = "rgba(0, 0, 0, 0.08)";
+    c.shadowBlur = 26;
+    c.shadowOffsetY = 6;
+    roundRect(c, 56, yKotak, CW - 112, tinggiKotak, 44);
+    c.fillStyle = "#FFFFFF";
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = "#E4E4E7";
+    c.stroke();
+    c.restore();
+
+    // Teks di dalam Input Box
+    c.textAlign = "left";
+    c.textBaseline = "top";
+    c.font = '500 30px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = adaKetikan ? "#18181B" : "#A1A1AA";
+    barisInput.forEach((b, idx) => {
+      c.fillText(b, 94, yKotak + 28 + idx * 42);
+    });
+
+    // Kursor kedip saat mengetik
+    if (adaKetikan) {
+      const lastLine = barisInput[barisInput.length - 1];
+      const curX = 98 + c.measureText(lastLine).width;
+      const curY = yKotak + 28 + (barisInput.length - 1) * 42;
+      c.fillStyle = "#2563EB";
+      c.fillRect(curX, curY + 2, 3.5, 32);
+    }
+
+    const yIkonBawah = yKotak + tinggiKotak - 44;
+    // Ikon '+' Kiri
+    c.strokeStyle = "#52525B";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(96, yIkonBawah - 14); c.lineTo(96, yIkonBawah + 14);
+    c.moveTo(82, yIkonBawah); c.lineTo(110, yIkonBawah);
+    c.stroke();
+
+    // Ikon Mic
+    roundRect(c, 858, yIkonBawah - 18, 20, 28, 10);
+    c.strokeStyle = "#52525B";
+    c.lineWidth = 3.2;
+    c.stroke();
+    c.beginPath();
+    c.arc(868, yIkonBawah - 2, 16, 0, Math.PI);
+    c.stroke();
+
+    // Tombol Bulat Biru Kanan (Panah Kirim / Stop / Gelombang Suara)
+    c.beginPath();
+    c.arc(968, yIkonBawah, 32, 0, Math.PI * 2);
+    c.fillStyle = "#2563EB";
+    c.fill();
+
+    c.strokeStyle = "#FFFFFF";
+    c.fillStyle = "#FFFFFF";
+    c.lineWidth = 4;
+    c.lineCap = "round";
+    if (adaKetikan) {
+      // Panah Atas Kirim
+      c.beginPath();
+      c.moveTo(968, yIkonBawah + 13); c.lineTo(968, yIkonBawah - 13);
+      c.moveTo(956, yIkonBawah - 2); c.lineTo(968, yIkonBawah - 14); c.lineTo(980, yIkonBawah - 2);
+      c.stroke();
+    } else if (sedangThinking) {
+      roundRect(c, 957, yIkonBawah - 11, 22, 22, 4);
+      c.fill();
+    } else {
+      // Ikon Gelombang Suara Khas ChatGPT
+      [-12, -4, 4, 12].forEach((dx, idx) => {
+        const hBar = [10, 22, 16, 8][idx];
+        c.beginPath();
+        c.moveTo(968 + dx, yIkonBawah - hBar / 2);
+        c.lineTo(968 + dx, yIkonBawah + hBar / 2);
+        c.stroke();
+      });
+    }
+
+    // Caption Disclaimer Kecil di Bawah
+    c.font = '500 20px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#71717A";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("ChatGPT can make mistakes. Check important info.", CW / 2, 1878);
+  }
+
+  // Ilustrasi Vektor Tajam untuk 5 Poin Kunci di Dalam Aliran ChatGPT
+  function gambarIlustrasiPoin(c, nomor, x, y, w, h, waktuGlobal) {
+    c.save();
+    roundRect(c, x, y, w, h, 28);
+    c.clip();
+
+    if (nomor === 1) {
+      // 1. KOSAKATA: Flashcard Hijau Segar Tajam
+      const gr = c.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, "#ECFCCB");
+      gr.addColorStop(1, "#DCFCE7");
+      c.fillStyle = gr;
+      c.fillRect(x, y, w, h);
+
+      // Kartu belakang miring halus
+      c.save();
+      c.translate(x + w * 0.52, y + h * 0.52);
+      c.rotate(-0.06);
+      roundRect(c, -280, -95, 560, 190, 22);
+      c.fillStyle = "#BEF264";
+      c.fill();
+      c.restore();
+
+      // Kartu Utama Flashcard
+      c.save();
+      c.shadowColor = "rgba(22, 101, 52, 0.14)";
+      c.shadowBlur = 24;
+      roundRect(c, x + 150, y + 48, w - 300, h - 96, 22);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = "#86EFAC";
+      c.stroke();
+      c.restore();
+
+      roundRect(c, x + 180, y + 72, 175, 40, 20);
+      c.fillStyle = "#16A34A";
+      c.fill();
+      c.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#FFFFFF";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("FLASHCARD N5", x + 267, y + 92);
+
+      c.font = '900 54px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#14532D";
+      c.fillText("食べる（たべる）", x + w / 2, y + 162);
+      c.font = '700 28px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#15803D";
+      c.fillText("Arti: Makan  •  Konteks Kalimat Aktif", x + w / 2, y + 222);
+
+    } else if (nomor === 2) {
+      // 2. POLA KALIMAT: Buku Tata Bahasa Jepang Kuning/Emas Modern
+      const gr = c.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, "#FEF9C3");
+      gr.addColorStop(1, "#FFEDD5");
+      c.fillStyle = gr;
+      c.fillRect(x, y, w, h);
+
+      // Sampul Buku Vektor
+      c.save();
+      c.shadowColor = "rgba(180, 83, 9, 0.18)";
+      c.shadowBlur = 24;
+      roundRect(c, x + 90, y + 36, 240, h - 72, 16);
+      c.fillStyle = "#FACC15";
+      c.fill();
+      c.fillStyle = "#CA8A04";
+      c.fillRect(x + 90, y + 36, 28, h - 72);
+      c.restore();
+
+      c.font = '900 38px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#422006";
+      c.textAlign = "center";
+      c.fillText("日本語", x + 222, y + 115);
+      c.font = '800 26px "Noto Sans JP", sans-serif';
+      c.fillText("初級 文型", x + 222, y + 162);
+      roundRect(c, x + 150, y + 195, 145, 38, 10);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#B45309";
+      c.fillText("BUNPOU", x + 222, y + 215);
+
+      // Rumus blok di sebelah kanan buku
+      const tags = ["Kata Kerja + たいです", "Bentuk Biasa + と思います", "KK Bentuk-Ta + ことがあります"];
+      tags.forEach((tg, idx) => {
+        const ty = y + 54 + idx * 72;
+        roundRect(c, x + 375, ty, 495, 56, 14);
+        c.fillStyle = "#FFFFFF";
+        c.fill();
+        c.font = '700 25px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+        c.fillStyle = "#78350F";
+        c.textAlign = "left";
+        c.fillText("✓  " + tg, x + 402, ty + 29);
+      });
+
+    } else if (nomor === 3) {
+      // 3. LISTENING: Headphone + Gelombang Suara Aktif + Balon こんにちは
+      const gr = c.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, "#E0F2FE");
+      gr.addColorStop(1, "#EEF2FF");
+      c.fillStyle = gr;
+      c.fillRect(x, y, w, h);
+
+      // Lingkaran Karakter Headphone
+      const cx = x + 215, cy = y + h / 2 + 10;
+      c.beginPath();
+      c.arc(cx, cy - 8, 78, Math.PI, 0);
+      c.lineWidth = 16;
+      c.strokeStyle = "#1E3A8A";
+      c.stroke();
+
+      c.beginPath();
+      c.arc(cx, cy + 8, 62, 0, Math.PI * 2);
+      c.fillStyle = "#FDE68A";
+      c.fill();
+
+      roundRect(c, cx - 90, cy - 16, 26, 56, 12);
+      c.fillStyle = "#2563EB"; c.fill();
+      roundRect(c, cx + 64, cy - 16, 26, 56, 12);
+      c.fillStyle = "#2563EB"; c.fill();
+
+      // Balon Suara こんにちは + Equalizer Hidup
+      roundRect(c, x + 355, y + 48, 515, 110, 24);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.font = '900 40px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#1E3A8A";
+      c.textAlign = "left";
+      c.fillText("🔊 「こんにちは！」", x + 388, y + 105);
+
+      // Bar gelombang suara bergerak
+      for (let b = 0; b < 18; b++) {
+        const tinggi = 22 + Math.abs(Math.sin(waktuGlobal * 6 + b * 0.55)) * 54;
+        const bx = x + 370 + b * 27;
+        const by = y + 225 - tinggi / 2;
+        roundRect(c, bx, by, 15, tinggi, 7);
+        c.fillStyle = b % 2 === 0 ? "#2563EB" : "#38BDF8";
+        c.fill();
+      }
+
+    } else if (nomor === 4) {
+      // 4. SPEAKING: Dua Balon Percakapan Aktif 2 Arah
+      const gr = c.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, "#FCE7F3");
+      gr.addColorStop(1, "#EDE9FE");
+      c.fillStyle = gr;
+      c.fillRect(x, y, w, h);
+
+      roundRect(c, x + 65, y + 44, 540, 92, 24);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.font = '800 28px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#6D28D9";
+      c.textAlign = "left";
+      c.fillText("👩‍🏫 週末は何をしたいですか？", x + 95, y + 92);
+
+      roundRect(c, x + 285, y + 160, 585, 96, 24);
+      c.fillStyle = "#7C3AED";
+      c.fill();
+      c.font = '800 28px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#FFFFFF";
+      c.fillText("🎙️ 映画を見に行きたいです！", x + 318, y + 210);
+    }
+
+    c.restore();
+    roundRect(c, x, y, w, h, 28);
+    c.lineWidth = 2;
+    c.strokeStyle = "#E4E4E7";
+    c.stroke();
+  }
+
+  // =========================================================================
+  // RENDER ALIRAN CHATGPT (BAGIAN A: SCENE 1 s/d SCENE 4 @ 01:27)
+  // =========================================================================
+  function gambarAliranChatGPT(c, tGlobal, infoSeg, scrollY) {
+    c.fillStyle = "#FFFFFF";
+    c.fillRect(0, 0, CW, CH);
+
+    const segIdx = infoSeg.idx;
+    const p = infoSeg.prog;
+
+    // SCENE 1 (idx === 0): Layar Awal & Efek Mengetik Cepat + Kirim
+    if (segIdx === 0) {
+      const sudahKirim = p >= 0.72;
+      gambarHeaderChatGPT(c, sudahKirim);
+
+      if (!sudahKirim) {
+        // Sapaan Tengah "Where should we begin?"
+        c.font = '700 54px "Plus Jakarta Sans", sans-serif';
+        c.fillStyle = "#18181B";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText("Where should we begin?", CW / 2, 740);
+
+        const ketikProg = Math.min(1, p / 0.65);
+        const jmlHuruf = Math.floor(ketikProg * PERTANYAAN_USER.length);
+        if (jmlHuruf > lastTypeTickIndex && jmlHuruf % 3 === 0) {
+          lastTypeTickIndex = jmlHuruf;
+          mainkanSfx("ketik");
+        }
+        gambarFooterChatGPT(c, PERTANYAAN_USER.slice(0, jmlHuruf), false);
+      } else {
+        picuSfxSekali("send_q", "kirim");
+        const flyProg = easeOutCubic((p - 0.72) / 0.28);
+        const yBubble = lerp(1420, 210, flyProg);
+
+        // Bubble Pertanyaan User Kanan
+        roundRect(c, 220, yBubble, 788, 224, 38);
+        c.fillStyle = "#F4F4F5";
+        c.fill();
+        c.font = '500 32px "Plus Jakarta Sans", sans-serif';
+        c.fillStyle = "#18181B";
+        c.textAlign = "left";
+        c.textBaseline = "top";
+        const brsQ = wrapLines(c, PERTANYAAN_USER, 716);
+        brsQ.forEach((b, idx) => c.fillText(b, 258, yBubble + 34 + idx * 46));
+
+        if (p > 0.84) {
+          const alphaThink = 0.45 + 0.55 * Math.abs(Math.sin(tGlobal * 7));
+          c.font = '600 31px "Plus Jakarta Sans", sans-serif';
+          c.fillStyle = `rgba(113, 113, 122, ${alphaThink.toFixed(2)})`;
+          c.fillText("Thinking...", 76, yBubble + 286);
+        }
+        gambarFooterChatGPT(c, "", true);
+      }
+      return;
+    }
+
+    // SCENE 2 s/d SCENE 4: Aliran Konten ChatGPT dengan Auto-Scroll Mulus
+    gambarHeaderChatGPT(c, true);
+
+    c.save();
+    c.beginPath();
+    c.rect(0, 149, CW, 1555);
+    c.clip();
+    c.translate(0, -scrollY);
+
+    const X_LEFT = 74;
+    const W_CONT = CW - 148;
+
+    // 1. Bubble Pertanyaan User di Paling Atas
+    roundRect(c, 220, 195, 788, 224, 38);
+    c.fillStyle = "#F4F4F5";
+    c.fill();
+    c.font = '500 32px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#18181B";
+    c.textAlign = "left";
+    c.textBaseline = "top";
+    wrapLines(c, PERTANYAAN_USER, 716).forEach((b, idx) => c.fillText(b, 258, 229 + idx * 46));
+
+    // 2. Jawaban Inti ChatGPT (Scene 2 — Hook "Belum cukup.")
+    const revealS2 = segIdx === 1 ? easeOutCubic(p * 1.45) : 1;
+    c.save();
+    c.globalAlpha = revealS2;
+    c.font = '700 38px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("Halo! 👋🇯🇵", X_LEFT, 475);
+
+    c.font = '500 35px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#27272A";
+    c.fillText("Pertanyaan yang bagus sekali! Jawaban singkatnya:", X_LEFT, 548);
+
+    // Stabilo Kuning Animatif pada "Belum cukup."
+    const hlProg = segIdx === 1 ? easeOutCubic((p - 0.18) / 0.35) : 1;
+    if (segIdx === 1 && p > 0.2) picuSfxSekali("hl_belum", "stabilo");
+    if (hlProg > 0) {
+      roundRect(c, X_LEFT - 8, 602, 272 * hlProg, 56, 12);
+      c.fillStyle = "#FEF08A";
+      c.fill();
+    }
+    c.font = '900 38px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("Belum cukup.", X_LEFT, 608);
+    c.font = '500 35px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#27272A";
+    c.fillText("Menghafalkan kosakata (語彙・ごい)", X_LEFT + 278, 610);
+
+    const parHook = [
+      "dan pola kalimat (文型・ぶんけい) memang",
+      "merupakan fondasi penting untuk melakukan",
+      "kaiwa (会話), tetapi keduanya belum menjamin",
+      "kamu bisa berbicara bahasa Jepang dengan lancar.",
+      "",
+      "Ada beberapa kemampuan lain yang perlu kamu latih:"
+    ];
+    parHook.forEach((ln, idx) => {
+      c.font = idx === 5 ? '700 34px "Plus Jakarta Sans", sans-serif' : '500 34px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+      c.fillStyle = idx === 5 ? "#18181B" : "#3F3F46";
+      c.fillText(ln, X_LEFT, 668 + idx * 50);
+    });
+    c.restore();
+
+    // Garis Pemisah Tipis
+    c.fillStyle = "#E4E4E7";
+    c.fillRect(X_LEFT, 1005, W_CONT, 2);
+
+    // 3. POIN 1: KOSAKATA (Y = 1045)
+    c.font = '800 40px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("1. Kosakata (語彙・ごい)", X_LEFT, 1045);
+    gambarIlustrasiPoin(c, 1, X_LEFT, 1112, W_CONT, 286, tGlobal);
+
+    c.font = '500 32px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#27272A";
+    c.fillText("Jangan hanya hafal arti katanya! Pelajari juga pengucapan", X_LEFT, 1426);
+    c.fillText("& konteks penggunaannya dalam kalimat sehari-hari:", X_LEFT, 1472);
+    ["•  ご飯を食べる。 (Makan nasi)", "•  何か食べたい。 (Ingin makan sesuatu)", "•  もう食べた？ (Sudah makan?)"].forEach((ex, i) => {
+      c.font = '700 31px "Noto Sans JP", "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#15803D";
+      c.fillText(ex, X_LEFT + 18, 1532 + i * 46);
+    });
+
+    // 4. POIN 2: POLA KALIMAT (Y = 1715)
+    c.font = '800 40px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("2. Pola kalimat (文型・ぶんけい)", X_LEFT, 1715);
+    gambarIlustrasiPoin(c, 2, X_LEFT, 1782, W_CONT, 286, tGlobal);
+
+    const bunpouEx = [
+      "•  〜たいです (ingin melakukan sesuatu)",
+      "•  〜と思います (saya pikir...)",
+      "•  〜たことがあります (pernah melakukan...)",
+      "•  〜なければなりません (harus melakukan...)"
+    ];
+    bunpouEx.forEach((ex, i) => {
+      c.font = '600 31px "Noto Sans JP", "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#27272A";
+      c.fillText(ex, X_LEFT + 18, 2096 + i * 46);
+    });
+
+    // 5. POIN 3: LISTENING (Y = 2325)
+    c.font = '800 40px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("3. Listening (聴解・ちょうかい)", X_LEFT, 2325);
+    gambarIlustrasiPoin(c, 3, X_LEFT, 2392, W_CONT, 286, tGlobal);
+
+    roundRect(c, X_LEFT, 2704, W_CONT, 148, 22);
+    c.fillStyle = "#EFF6FF";
+    c.fill();
+    c.lineWidth = 2.5;
+    c.strokeStyle = "#93C5FD";
+    c.stroke();
+    c.font = '700 30px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#1E3A8A";
+    c.fillText("💡 Hafal 1.000 kosakata & 100 pola kalimat tetap sulit", X_LEFT + 28, 2734);
+    c.fillText("kaiwa jika telinga belum terbiasa menangkap ucapan Jepang!", X_LEFT + 28, 2782);
+
+    // 6. POIN 4: SPEAKING (Y = 2900)
+    c.font = '800 40px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("4. Speaking (スピーキング)", X_LEFT, 2900);
+    gambarIlustrasiPoin(c, 4, X_LEFT, 2968, W_CONT, 286, tGlobal);
+
+    roundRect(c, X_LEFT, 3278, 525, 50, 12);
+    c.fillStyle = "#FEF08A";
+    c.fill();
+    c.font = '800 32px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("Mulailah berbicara sejak sekarang!", X_LEFT + 14, 3286);
+
+    ["•  今日は何をしましたか。", "•  週末は何をしたいですか。", "•  好きな食べ物は何ですか。"].forEach((q, i) => {
+      c.font = '700 31px "Noto Sans JP", sans-serif';
+      c.fillStyle = "#4C1D95";
+      c.fillText(q, X_LEFT + 18, 3348 + i * 46);
+    });
+
+    // 7. POIN 5: RESPONS SPONTAN (Y = 3530)
+    c.font = '800 40px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("5. Respons spontan (瞬発力・しゅんぱつりょく)", X_LEFT, 3530);
+
+    roundRect(c, X_LEFT, 3602, W_CONT, 376, 26);
+    c.fillStyle = "#F8FAFC";
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = "#CBD5E1";
+    c.stroke();
+
+    const dialogAB = [
+      { spk: "A:", jp: "昨日、何をしましたか。", id: "(Kemarin melakukan apa?)", bg: "#FFFFFF", col: "#1E293B" },
+      { spk: "B:", jp: "友達と映画を見ました。", id: "(Menonton film bersama teman.)", bg: "#DBEAFE", col: "#1E3A8A" },
+      { spk: "A:", jp: "そうですか。何の映画を見ましたか。", id: "(Film apa yang ditonton?)", bg: "#FFFFFF", col: "#1E293B" },
+      { spk: "B:", jp: "アクション映画です。", id: "(Film action.)", bg: "#DBEAFE", col: "#1E3A8A" }
+    ];
+    dialogAB.forEach((d, idx) => {
+      const dy = 3624 + idx * 86;
+      roundRect(c, X_LEFT + 24, dy, W_CONT - 48, 74, 16);
+      c.fillStyle = d.bg;
+      c.fill();
+      c.font = '800 26px "Noto Sans JP", "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = d.col;
+      c.fillText(`${d.spk} ${d.jp}`, X_LEFT + 44, dy + 12);
+      c.font = '600 21px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#64748B";
+      c.fillText(d.id, X_LEFT + 82, dy + 44);
+    });
+
+    c.font = '600 31px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#27272A";
+    c.fillText("Latih merespons spontan tanpa menerjemahkan kata per kata!", X_LEFT, 4002);
+
+    // 8. SCENE 4 — DAFTAR "5 KOMPONEN UTAMA" (TITIK POTONG 01:27, Y = 4090)
+    c.fillStyle = "#E4E4E7";
+    c.fillRect(X_LEFT, 4068, W_CONT, 2);
+
+    c.font = '800 42px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#18181B";
+    c.fillText("Jadi, apa saja yang perlu dipelajari", X_LEFT, 4100);
+    c.fillText("agar lancar kaiwa?", X_LEFT, 4152);
+    c.font = '500 33px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#52525B";
+    c.fillText("Menurut saya, ada 5 komponen utama:", X_LEFT, 4214);
+
+    const limaKomponen = [
+      { no: "01", judul: "Vocabulary — 語彙", sub: "Memperbanyak kosakata.", sorot: false },
+      { no: "02", judul: "Grammar — 文法", sub: "Memahami pola kalimat.", sorot: false },
+      { no: "03", judul: "Listening — 聴解", sub: "Memahami percakapan orang Jepang.", sorot: false },
+      { no: "04", judul: "Speaking — 会話", sub: "Membiasakan diri berbicara aktif.", sorot: true },
+      { no: "05", judul: "Response Speed — 瞬発力", sub: "Melatih respons secara spontan.", sorot: true }
+    ];
+
+    limaKomponen.forEach((it, idx) => {
+      let revealItem = 1;
+      if (segIdx === 5) {
+        revealItem = easeOutCubic((p - idx * 0.11) / 0.25);
+        if (revealItem > 0.1) picuSfxSekali(`komp_${idx}`, idx >= 3 ? "stabilo" : "pop");
+      } else if (segIdx < 5) {
+        revealItem = 0.2;
+      }
+
+      const ky = 4282 + idx * 126 + (1 - revealItem) * 24;
+      c.save();
+      c.globalAlpha = Math.max(0, revealItem);
+
+      if (it.sorot && segIdx >= 5) {
+        const pulse = 0.6 + 0.4 * Math.sin(tGlobal * 6);
+        roundRect(c, X_LEFT - 12, ky - 12, W_CONT + 24, 110, 22);
+        c.fillStyle = "#FEFCE8";
+        c.fill();
+        c.lineWidth = 3.5;
+        c.strokeStyle = `rgba(234, 179, 8, ${(0.55 + 0.4 * pulse).toFixed(2)})`;
+        c.stroke();
+      }
+
+      // Badge Nomor Khas ChatGPT
+      roundRect(c, X_LEFT + 6, ky + 4, 72, 64, 18);
+      c.fillStyle = it.sorot ? "#2563EB" : "#F4F4F5";
+      c.fill();
+      c.font = '800 28px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = it.sorot ? "#FFFFFF" : "#3F3F46";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(it.no, X_LEFT + 42, ky + 36);
+
+      c.textAlign = "left";
+      c.textBaseline = "top";
+      c.font = '800 34px "Plus Jakarta Sans", "Noto Sans JP", sans-serif';
+      c.fillStyle = it.sorot ? "#1E3A8A" : "#18181B";
+      c.fillText(it.judul, X_LEFT + 104, ky + 2);
+
+      c.font = '500 28px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#52525B";
+      c.fillText(it.sub, X_LEFT + 104, ky + 46);
+      c.restore();
+    });
+
+    c.restore();
+    gambarFooterChatGPT(c, "", false);
+  }
+
+  // =========================================================================
+  // RENDER BAGIAN B: TRANSISI HOOK & SHOWCASE INTERAKTIF NEEXASYSTEM.COM
+  // =========================================================================
+  function gambarTransisiDanShowcaseNeexa(c, tGlobal, infoSeg) {
+    const isScene5 = infoSeg.idx === 6;
+    const p = infoSeg.prog;
+
+    if (isScene5 && p > 0.02) picuSfxSekali("transisi_whoosh", "whoosh");
+
+    // 1. Gambar Latar Belakang ChatGPT yang Mengecil & Redup Elegan
+    const zoomOutProg = isScene5 ? easeOutCubic(Math.min(1, p / 0.35)) : 1;
+    const bgScale = lerp(1, 0.86, zoomOutProg);
+
+    c.fillStyle = "#090E1A";
+    c.fillRect(0, 0, CW, CH);
+
+    c.save();
+    c.translate(CW / 2, CH / 2);
+    c.scale(bgScale, bgScale);
+    c.translate(-CW / 2, -CH / 2);
+    gambarAliranChatGPT(c, tGlobal, { idx: 5, prog: 1 }, 3310);
+    c.restore();
+
+    // Lapisan Gelap Navy Modern
+    c.fillStyle = `rgba(9, 14, 26, ${(0.84 * zoomOutProg).toFixed(3)})`;
+    c.fillRect(0, 0, CW, CH);
+
+    // Efek Cahaya Radial Biru-Emas di Tengah
+    const radGlow = c.createRadialGradient(CW / 2, CH * 0.48, 60, CW / 2, CH * 0.48, 680);
+    radGlow.addColorStop(0, "rgba(37, 99, 235, 0.36)");
+    radGlow.addColorStop(1, "rgba(9, 14, 26, 0)");
+    c.fillStyle = radGlow;
+    c.fillRect(0, 0, CW, CH);
+
+    // -----------------------------------------------------------------------
+    // SCENE 5: KARTU HOOK TRANSISI TEGAS + EMBEL-EMBEL COBA GRATIS
+    // -----------------------------------------------------------------------
+    if (isScene5) {
+      const popScale = easeOutBack(Math.min(1, Math.max(0, (p - 0.12) / 0.38)));
+      c.save();
+      c.translate(CW / 2, CH / 2);
+      c.scale(popScale, popScale);
+
+      roundRect(c, -455, -390, 910, 780, 44);
+      const cardGrad = c.createLinearGradient(-455, -390, 455, 390);
+      cardGrad.addColorStop(0, "#172554");
+      cardGrad.addColorStop(1, "#0F172A");
+      c.fillStyle = cardGrad;
+      c.fill();
+      c.lineWidth = 4;
+      c.strokeStyle = "#FACC15";
+      c.stroke();
+
+      // Badge Atas
+      roundRect(c, -265, -328, 530, 58, 29);
+      c.fillStyle = "rgba(250, 204, 21, 0.18)";
+      c.fill();
+      c.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#FDE047";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("💡 SAATNYA LATIH SPEAKING & REFLEK!", 0, -299);
+
+      // Teks Hook Utama Sesuai Prompt
+      c.font = '900 50px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#FFFFFF";
+      c.fillText("Sudah hafal kosakata", 0, -185);
+      c.fillText("dan pola kalimat?", 0, -120);
+
+      c.font = '800 38px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#93C5FD";
+      c.fillText("Ayo coba belajar praktek di", 0, -22);
+
+      // Pill Domain Besar Mencolok
+      roundRect(c, -355, 34, 710, 112, 30);
+      c.fillStyle = "#2563EB";
+      c.fill();
+      c.font = '900 54px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#FFFFFF";
+      c.fillText("🌐 neexasystem.com", 0, 90);
+
+      // Embel-embel Gratis yang Menarik!
+      roundRect(c, -370, 190, 740, 122, 26);
+      c.fillStyle = "#FEFCE8";
+      c.fill();
+      c.font = '900 31px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#B45309";
+      c.fillText("🎁 BISA COBA LATIHAN GRATIS!", 0, 232);
+      c.font = '700 24px "Plus Jakarta Sans", sans-serif';
+      c.fillStyle = "#78350F";
+      c.fillText("Daftar 1-Klik Akun Google • Klaim Tiket Gratis Sekarang!", 0, 276);
+
+      c.restore();
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // SCENE 6: SHOWCASE INTERAKTIF NEEXASYSTEM.COM + CLOSING CTA KLIK
+    // -----------------------------------------------------------------------
+    const inProg = easeOutCubic(Math.min(1, p / 0.25));
+    c.save();
+    c.globalAlpha = inProg;
+    c.translate(0, (1 - inProg) * 45);
+
+    // URL Browser Pill di Atas
+    roundRect(c, 130, 148, CW - 260, 76, 38);
+    c.fillStyle = "#1E293B";
+    c.fill();
+    c.lineWidth = 2.5;
+    c.strokeStyle = "#38BDF8";
+    c.stroke();
+    c.font = '800 30px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#F8FAFC";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("🔒 https://neexasystem.com", CW / 2, 186);
+
+    // Kartu Showcase Utama Aplikasi NEEXA System
+    roundRect(c, 68, 258, CW - 136, 1145, 42);
+    c.fillStyle = "#FFFFFF";
+    c.fill();
+    c.lineWidth = 4;
+    c.strokeStyle = "#3B82F6";
+    c.stroke();
+
+    // Header Kartu NEEXA
+    roundRect(c, 68, 258, CW - 136, 150, 42);
+    const hdrGrad = c.createLinearGradient(68, 258, CW - 68, 408);
+    hdrGrad.addColorStop(0, "#1E3A8A");
+    hdrGrad.addColorStop(1, "#2563EB");
+    c.fillStyle = hdrGrad;
+    c.fill();
+
+    c.textAlign = "left";
+    c.font = '900 34px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#FFFFFF";
+    c.fillText("🎙️ AI Kaiwa Partner (Live & Bertahap)", 114, 314);
+    c.font = '700 23px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#BFDBFE";
+    c.fillText("✓ Pagar Materi Sesuai Bab Buku (Minna 1–50 / Irodori) • Mensetsu HRD", 114, 360);
+
+    // Audio Visualizer Aktif (Fumi Sensei)
+    roundRect(c, 108, 442, CW - 216, 152, 26);
+    c.fillStyle = "#EFF6FF";
+    c.fill();
+    c.beginPath();
+    c.arc(182, 518, 46, 0, Math.PI * 2);
+    c.fillStyle = "#2563EB";
+    c.fill();
+    c.font = '900 34px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#FFFFFF";
+    c.textAlign = "center";
+    c.fillText("AI", 182, 520);
+
+    c.textAlign = "left";
+    c.font = '800 28px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#1E3A8A";
+    c.fillText("Fumi Sensei • Sedang Ngobrol Real-Time", 248, 492);
+
+    for (let i = 0; i < 22; i++) {
+      const barH = 14 + Math.abs(Math.sin(tGlobal * 8 + i * 0.45)) * 38;
+      roundRect(c, 250 + i * 28, 548 - barH / 2, 16, barH, 8);
+      c.fillStyle = i % 2 === 0 ? "#2563EB" : "#0D9488";
+      c.fill();
+    }
+
+    // Simulasi Percakapan 2 Arah Cepat
+    roundRect(c, 108, 626, 700, 128, 26);
+    c.fillStyle = "#F8FAFC";
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = "#CBD5E1";
+    c.stroke();
+    c.font = '800 29px "Noto Sans JP", sans-serif';
+    c.fillStyle = "#0F172A";
+    c.fillText("👩‍🏫 「週末は何をしたいですか？」", 138, 672);
+    c.font = '600 22px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#64748B";
+    c.fillText("Respon cepat tanpa canggung, 24 jam kapan saja!", 138, 718);
+
+    const userPop = easeOutCubic(Math.min(1, Math.max(0, (p - 0.14) / 0.25)));
+    if (p > 0.16) picuSfxSekali("neexa_reply_pop", "pop");
+    c.save();
+    c.globalAlpha = userPop;
+    roundRect(c, 224, 782, 748, 134, 26);
+    c.fillStyle = "#2563EB";
+    c.fill();
+    c.font = '800 28px "Noto Sans JP", sans-serif';
+    c.fillStyle = "#FFFFFF";
+    c.fillText("🗣️ 「友達と東京へ買い物に行きたいです！」", 256, 830);
+    c.font = '700 22px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#FEF08A";
+    c.fillText("⚡ Respons Spontan: 1.2 dtk • Partikel & Akhiran Tepat!", 256, 878);
+    c.restore();
+
+    // Kartu Skor Rapor & Koreksi Hatsuon
+    const evalPop = easeOutCubic(Math.min(1, Math.max(0, (p - 0.28) / 0.25)));
+    c.save();
+    c.globalAlpha = evalPop;
+    roundRect(c, 108, 948, CW - 216, 198, 26);
+    c.fillStyle = "#F0FDF4";
+    c.fill();
+    c.lineWidth = 2.5;
+    c.strokeStyle = "#86EFAC";
+    c.stroke();
+
+    c.font = '900 30px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#166534";
+    c.fillText("✅ Rapor Evaluasi AI: 92 / 100 (Subarashii!)", 142, 998);
+    c.font = '700 24px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#15803D";
+    c.fillText("🎙️ Koreksi Hatsuon Aktif: Bandingkan Rekamanmu vs Suara Asli", 142, 1050);
+    c.fillText("💼 Terhubung langsung ke Simulasi Mensetsu & Bursa Job TSK!", 142, 1094);
+    c.restore();
+
+    // Banner Promo Gratis di Dalam Kartu
+    roundRect(c, 108, 1178, CW - 216, 182, 26);
+    c.fillStyle = "#FEFCE8";
+    c.fill();
+    c.lineWidth = 3;
+    c.strokeStyle = "#FACC15";
+    c.stroke();
+    c.textAlign = "center";
+    c.font = '900 33px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#B45309";
+    c.fillText("🎁 DAFTAR SEKARANG — DAPAT TIKET GRATIS!", CW / 2, 1236);
+    c.font = '700 25px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#78350F";
+    c.fillText("Coba Uji Kemampuan Suara Gratis • Kuota Promo Terbatas!", CW / 2, 1296);
+
+    // TOMBOL CTA 3D BESAR DI BAWAH + ANIMASI KLIK KURSOR
+    const isClicked = p > 0.56 && p < 0.72;
+    if (p > 0.56) picuSfxSekali("cta_final_click", "klikCta");
+    const tekanY = isClicked ? 8 : 0;
+
+    roundRect(c, 68, 1456, CW - 136, 152, 38);
+    c.fillStyle = "#B45309";
+    c.fill();
+
+    roundRect(c, 68, 1444 + tekanY, CW - 136, 152, 38);
+    const btnGrad = c.createLinearGradient(68, 1444, CW - 68, 1596);
+    btnGrad.addColorStop(0, "#FACC15");
+    btnGrad.addColorStop(1, "#F59E0B");
+    c.fillStyle = btnGrad;
+    c.fill();
+
+    c.font = '900 35px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#0F172A";
+    c.textAlign = "center";
+    c.fillText("Mulai Praktek Kaiwa AI di", CW / 2, 1498 + tekanY);
+    c.font = '900 40px "Plus Jakarta Sans", sans-serif';
+    c.fillStyle = "#1E3A8A";
+    c.fillText("neexasystem.com 🚀🇯🇵", CW / 2, 1550 + tekanY);
+
+    // Ripple & Kursor Menekan Tombol CTA
+    const curProg = easeOutCubic(Math.min(1, Math.max(0, (p - 0.38) / 0.2)));
+    if (curProg > 0) {
+      const cx = lerp(920, 760, curProg);
+      const cy = lerp(1720, 1535, curProg);
+
+      if (p > 0.56) {
+        const rp = Math.min(1, (p - 0.56) / 0.28);
+        c.beginPath();
+        c.arc(cx, cy, 18 + rp * 75, 0, Math.PI * 2);
+        c.strokeStyle = `rgba(255, 255, 255, ${(1 - rp).toFixed(2)})`;
+        c.lineWidth = 6;
+        c.stroke();
+      }
+
+      c.save();
+      c.translate(cx, cy);
+      const sc = isClicked ? 0.82 : 1.0;
+      c.scale(sc, sc);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(22, 58);
+      c.lineTo(34, 38);
+      c.lineTo(56, 30);
+      c.closePath();
+      c.fillStyle = "#EF4444";
+      c.fill();
+      c.lineWidth = 5;
+      c.strokeStyle = "#FFFFFF";
+      c.stroke();
+      c.restore();
+    }
+
+    c.restore();
+  }
+
+  // FUNGSI INDUK PENGGAMBAR FRAME
+  function gambarFrameUtama(tSec) {
+    const infoSeg = cariSegmenAktif(tSec);
+    const seg = infoSeg.seg;
+
+    if (infoSeg.idx <= 5) {
+      const scrollHalus = lerp(seg.scrollStart, seg.scrollEnd, easeInOutCubic(infoSeg.prog));
+      gambarAliranChatGPT(ctx, tSec, infoSeg, scrollHalus);
+    } else {
+      gambarTransisiDanShowcaseNeexa(ctx, tSec, infoSeg);
+    }
+  }
+
+  // =========================================================================
+  // 5. EKSPOR & DOWNLOAD VIDEO OTOMATIS (TANPA REKAM LAYAR / SHARE SCREEN!)
+  // =========================================================================
+  let activeRecorder = null;
+  let recordedChunks = [];
+
+  function pilihMimeVideoTerbaik() {
+    const opsi = [
+      { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+      { mime: "video/mp4", ext: "mp4" },
+      { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+      { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+      { mime: "video/webm", ext: "webm" }
+    ];
+    for (const o of opsi) {
+      if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(o.mime)) return o;
+    }
+    return { mime: "", ext: "webm" };
+  }
+
+  async function mulaiExportVideoOtomatis() {
+    if (isExporting) return;
+    jedaAnimasi();
+    initAudioCtx();
+
+    const mode = document.getElementById("selAudioMode").value;
+    if (mode === "tts" && !segmentVoiceBuffers[0]) {
+      const ok = await siapkanVoiceoverCloudTTS();
+      if (!ok && document.getElementById("selAudioMode").value === "tts") return;
+    } else if (mode === "custom" && !customAudioBuffer) {
+      alert("Pilih file MP3/WAV terlebih dahulu sebelum export video!");
+      return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (e) {}
+    }
+
+    isExporting = true;
+    document.getElementById("btnDownloadHasil").style.display = "none";
+    document.getElementById("btnExportVideo").disabled = true;
+    document.getElementById("btnPlayPause").disabled = true;
+    document.getElementById("btnRestart").disabled = true;
+    document.getElementById("recIndicator").classList.add("show");
+    document.getElementById("txtStatusInfo").textContent = "🔴 Sedang merender video 1080×1920 60FPS secara otomatis... Tunggu hingga selesai!";
+
+    // Siapkan jalur perekam suara internal murni (bebas noise luar)
+    recDestNode = audioCtx.createMediaStreamDestination();
+    const silentGain = audioCtx.createGain();
+    silentGain.gain.value = 0.00001;
+    const osc = audioCtx.createOscillator();
+    osc.connect(silentGain);
+    silentGain.connect(recDestNode);
+    osc.start();
+    silentClockOsc = osc;
+
+    const canvasStream = canvas.captureStream(60);
+    const mixedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...recDestNode.stream.getAudioTracks()
+    ]);
+
+    const format = pilihMimeVideoTerbaik();
+    recordedChunks = [];
+    const recOpts = format.mime
+      ? { mimeType: format.mime, videoBitsPerSecond: 6500000, audioBitsPerSecond: 128000 }
+      : { videoBitsPerSecond: 6500000 };
+
+    activeRecorder = new MediaRecorder(mixedStream, recOpts);
+    activeRecorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    activeRecorder.onstop = () => {
+      if (silentClockOsc) { try { silentClockOsc.stop(); } catch (e) {} silentClockOsc = null; }
+      recDestNode = null;
+      canvasStream.getTracks().forEach(t => t.stop());
+
+      const blob = new Blob(recordedChunks, { type: format.mime || "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const dlBtn = document.getElementById("btnDownloadHasil");
+      dlBtn.href = url;
+      dlBtn.download = `Fakta-Lancar-Kaiwa-NEEXA.${format.ext}`;
+      dlBtn.textContent = `⬇ Download Video (.${format.ext.toUpperCase()})`;
+      dlBtn.style.display = "inline-flex";
+      dlBtn.click();
+
+      isExporting = false;
+      document.getElementById("recIndicator").classList.remove("show");
+      document.getElementById("btnExportVideo").disabled = false;
+      document.getElementById("btnPlayPause").disabled = false;
+      document.getElementById("btnRestart").disabled = false;
+      document.getElementById("btnPlayPause").textContent = "▶ Putar Ulang";
+      document.getElementById("txtStatusInfo").textContent = "🎉 Video HD berhasil dibuat & otomatis diunduh!";
+    };
+
+    // Mulai putar dari detik 0.00 dan rekam hingga tuntas
+    currentTimeSec = 0;
+    triggeredSfxFlags.clear();
+    lastTypeTickIndex = -1;
+    lastPlayedSegIdx = -1;
+    gambarFrameUtama(0);
+
+    activeRecorder.start(400);
+    isPlaying = true;
+    lastFrameStamp = performance.now();
+    rafId = requestAnimationFrame(loopUtama60Fps);
+  }
+
+  function selesaikanExportVideo() {
+    isPlaying = false;
+    cancelAnimationFrame(rafId);
+    hentikanSuaraNaratorAktif();
+    setTimeout(() => {
+      if (activeRecorder && activeRecorder.state !== "inactive") {
+        activeRecorder.stop();
+      }
+    }, 350);
+  }
+
+  // Inisialisasi Awal
+  hitungUlangTimelineSegmen();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => gambarFrameUtama(0));
+  } else {
+    gambarFrameUtama(0);
+  }
+</script>
+</body>
+</html>
