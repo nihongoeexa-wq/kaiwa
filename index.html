@@ -563,12 +563,32 @@
         .eval-bullet-list li { margin-bottom: 6px; line-height: 1.6; padding-left: 2px; }
         .eval-bullet-list li:last-child { margin-bottom: 0; }
 
-        /* LENCANA GELAR / PANGKAT SISWA */
+        /* LENCANA GELAR / PANGKAT SISWA + ANGKA PERINGKAT LEADERBOARD INTERAKTIF */
+        .header-rank-row {
+          display: inline-flex; align-items: center; gap: 6px; margin-top: 5px;
+          cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .header-rank-row:active { transform: scale(0.96); }
         .rank-pill-header {
-          display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
+          display: inline-flex; align-items: center; gap: 5px; margin-top: 0 !important;
           padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800;
           background: #f1f5f9; color: #475569; border: 1.5px solid #cbd5e1;
+          transition: all 0.25s ease;
         }
+        .lb-rank-chip {
+          display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+          padding: 3.5px 9px; border-radius: 20px; font-size: 11px; font-weight: 900;
+          border: 1.5px solid #fde047; background: #fef9c3; color: #854d0e;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: all 0.25s ease;
+        }
+        .lb-rank-chip.rank-2 { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+        .lb-rank-chip.rank-3 { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+        .lb-rank-chip.rank-n { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+        @keyframes popSwitchBadge {
+          0% { transform: translateY(3px) scale(0.95); opacity: 0.55; }
+          100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .badge-anim-pop { animation: popSwitchBadge 0.24s ease-out; }
         /* PETA LEVEL KEHIDUPAN (KHD ROADMAP & GEMBOK) */
         .khd-level-box {
           border: 2px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px;
@@ -1700,7 +1720,10 @@
      </div>
      <div class="header-greeting-stack">
       <h2 class="welcome-text">Halo, <span id="userNamaDisplay" class="highlight-text">User</span>!</h2>
-      <div id="headerGelarBadge" class="rank-pill-header">😴 Tamu Baru</div>
+      <div class="header-rank-row" id="headerBadgeRankWrap" onclick="klikPutarBadgePangkatHeader()" title="Ketuk untuk melihat peringkatmu di tiap Leaderboard">
+       <div id="headerGelarBadge" class="rank-pill-header">😴 Tamu Baru</div>
+       <span id="headerRankChip" class="lb-rank-chip hidden">🥇1</span>
+      </div>
      </div>
     </div>
 
@@ -4428,6 +4451,38 @@
   </div>
  </div>
 
+ <!-- ================= MODAL 8: KONFIRMASI TELINGA STANDAR ORANG JEPANG (MID, PRO & NOVA-2) ================= -->
+ <div id="modalTelingaJepang" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.76); z-index: 10110; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); padding: 16px; box-sizing: border-box;">
+  <div style="background: #ffffff; border: 2.5px solid #93c5fd; border-radius: 22px; width: 100%; max-width: 415px; padding: 26px 22px 22px 22px; box-shadow: 0 22px 50px rgba(15, 23, 42, 0.35); text-align: center;">
+   <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid #bfdbfe; font-size: 28px; display: flex; justify-content: center; align-items: center; margin: 0 auto 10px auto;">
+    🎧
+   </div>
+   <span style="display: inline-block; background: #dbeafe; color: #1d4ed8; font-size: 10.5px; font-weight: 900; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.4px; margin-bottom: 8px;">
+    🇯🇵 MODE TELINGA ORANG JEPANG ASLI
+   </span>
+   <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 900; color: var(--text-main); line-height: 1.3;">
+    Pastikan Pelafalan (Hatsuon) Kamu Jelas!
+   </h3>
+   <p style="margin: 0 0 14px 0; font-size: 13px; color: #475569; line-height: 1.6;">
+    Di materi ini, kepekaan telinga AI disamakan dengan <strong>pendengaran orang Jepang asli</strong>. Jika pengucapan atau panjang-pendek vokalmu kurang tepat, kata bisa <strong>salah tertangkap</strong> dan membuat nilaimu turun.
+   </p>
+
+   <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; text-align: left; font-size: 12px; color: #334155; line-height: 1.6; margin-bottom: 18px;">
+    <div style="margin-bottom: 5px;">🗣️ <strong>Ucapkan dengan artikulasi jelas</strong> &amp; perhatikan ketukan vokal panjang.</div>
+    <div>🤫 <strong>Hindari tempat bising</strong> agar suaramu tidak tercampur suara luar.</div>
+   </div>
+
+   <div style="display: flex; gap: 10px;">
+    <button type="button" onclick="jawabModalTelingaJepang(false)" class="btn" style="flex: 1; padding: 12px; font-size: 13px; font-weight: 800; background: #f1f5f9; color: #475569;">
+     Batal
+    </button>
+    <button type="button" onclick="jawabModalTelingaJepang(true)" class="btn" style="flex: 1.45; padding: 12px; font-size: 13px; font-weight: 800; background: var(--primary); color: #ffffff;">
+     Lanjut Mulai 🎙️
+    </button>
+   </div>
+  </div>
+ </div>
+
 <!-- MEMUAT MESIN KAIWA NORMAL & KAIWA LIVE (EKSTERNAL DENGAN PEMECAH CACHE) -->
 <script src="kaiwa-normal.js?v=20261130v14"></script>
 <script src="kaiwa-live.js?v=20261130v14"></script>
@@ -5196,6 +5251,12 @@
   if (KAIWA_USER.saldo < detailLokal.tiketMasuk) {
    alert(`Saldo tiket tidak cukup (${KAIWA_USER.saldo} tiket). Butuh ${detailLokal.tiketMasuk} tiket biaya masuk untuk memulai tema ini.`);
    return;
+  }
+
+  // Tampilkan Pop-Up Peringatan Hatsuon pada produk MID, PRO, dan semua produk bertelinga Deepgram Nova-2
+  if (apakahProdukTelingaStandarJepang(kodeProduk)) {
+   const jadiLanjut = await mintaKonfirmasiTelingaJepang();
+   if (!jadiLanjut) return;
   }
 
   const wrapper = elemenTombol.closest('.theme-action');
@@ -8584,8 +8645,13 @@
    bgP = '#fef3c7'; colP = '#b45309'; brdP = '#fcd34d';
   }
 
-  const elHG = document.getElementById('headerGelarBadge');
-  if (elHG) { elHG.innerText = pangkat; elHG.style.background = bgP; elHG.style.color = colP; elHG.style.borderColor = brdP; }
+  window._pangkatUtamaHeader = { teks: pangkat, bg: bgP, col: colP, brd: brdP };
+  if (typeof sinkronkanBadgePangkatDanRank === 'function') {
+   sinkronkanBadgePangkatDanRank(false);
+  } else {
+   const elHG = document.getElementById('headerGelarBadge');
+   if (elHG) { elHG.innerText = pangkat; elHG.style.background = bgP; elHG.style.color = colP; elHG.style.borderColor = brdP; }
+  }
   const elDG = document.getElementById('dashGelarText');
   const elDS = document.getElementById('dashGelarSub');
   if (elDG) elDG.innerText = pangkat;
@@ -9938,7 +10004,194 @@
   _renderMiniLbDashboardLama();
   renderMiniLbRiwayatDinamis();
   renderMiniProgresLeaderboard();
+  sinkronkanBadgePangkatDanRank(false);
  };
+
+ // =========================================================================
+ // MESIN BADGE PANGKAT + PERINGKAT LEADERBOARD (ROTASI 10 MENIT & KLIK INSTAN)
+ // =========================================================================
+ let daftarSlideBadgeHeader = [];
+ let idxSlideBadgeHeader = 0;
+ let timerShowcase1Menit = null;
+ let intervalRotasiDalam1Menit = null;
+ let timerKembaliSetelahKlik = null;
+
+ function cariPosisiSayaDiArrayLB(arr) {
+  if (!Array.isArray(arr) || !CACHE_MY_UID_TAG) return 0;
+  for (let i = 0; i < arr.length; i++) {
+   if (arr[i] && arr[i].uidTag === CACHE_MY_UID_TAG) return i + 1;
+  }
+  return 0;
+ }
+
+ function formatTeksDanKelasRankChip(no) {
+  if (!no || no <= 0) return null;
+  if (no === 1) return { teks: '🥇1', cls: 'lb-rank-chip' };
+  if (no === 2) return { teks: '🥈2', cls: 'lb-rank-chip rank-2' };
+  if (no === 3) return { teks: '🥉3', cls: 'lb-rank-chip rank-3' };
+  return { teks: '#' + no, cls: 'lb-rank-chip rank-n' };
+ }
+
+ function bangunDaftarSlideBadgeUser() {
+  const base = window._pangkatUtamaHeader || { teks: '😴 Tamu Baru', bg: '#f1f5f9', col: '#475569', brd: '#cbd5e1' };
+  const rankGlobal = CACHE_LEADERBOARD ? cariPosisiSayaDiArrayLB(CACHE_LEADERBOARD.global) : 0;
+
+  const slides = [{
+   teks: base.teks, bg: base.bg, col: base.col, brd: base.brd, rank: rankGlobal
+  }];
+
+  if (!CACHE_LEADERBOARD || !CACHE_MY_UID_TAG) return slides;
+
+  const definisiBoard = [
+   { arr: CACHE_LEADERBOARD.blj?.BSC,     teks: '🐣 BSC',      bg: '#dcfce7', col: '#15803d', brd: '#86efac' },
+   { arr: CACHE_LEADERBOARD.blj?.MID,     teks: '🔥 MID',      bg: '#dbeafe', col: '#1d4ed8', brd: '#93c5fd' },
+   { arr: CACHE_LEADERBOARD.blj?.PRO,     teks: '👑 PRO',      bg: '#ede9fe', col: '#6d28d9', brd: '#c4b5fd' },
+   { arr: CACHE_LEADERBOARD.bljLive?.BSC, teks: '⚡ Live BSC', bg: '#ccfbf1', col: '#0f766e', brd: '#5eead4' },
+   { arr: CACHE_LEADERBOARD.bljLive?.MID, teks: '⚡ Live MID', bg: '#ccfbf1', col: '#0f766e', brd: '#5eead4' },
+   { arr: CACHE_LEADERBOARD.bljLive?.PRO, teks: '⚡ Live PRO', bg: '#ede9fe', col: '#6d28d9', brd: '#c4b5fd' },
+   { arr: CACHE_LEADERBOARD.mst,          teks: '💼 MST',      bg: '#ffe4e6', col: '#be123c', brd: '#fda4af' },
+   { arr: CACHE_LEADERBOARD.mstLive,      teks: '📞 Live MST', bg: '#ffe4e6', col: '#be123c', brd: '#fda4af' },
+   { arr: CACHE_LEADERBOARD.khd,          teks: '🏪 KHD',      bg: '#ecfdf5', col: '#047857', brd: '#6ee7b7' }
+  ];
+
+  definisiBoard.forEach(b => {
+   const r = cariPosisiSayaDiArrayLB(b.arr);
+   if (r > 0) {
+    slides.push({ teks: b.teks, bg: b.bg, col: b.col, brd: b.brd, rank: r });
+   }
+  });
+
+  // Jika user belum masuk ke papan spesifik tapi sudah ada di Global, tambahkan Global agar saat diklik tetap responsif
+  if (slides.length === 1 && rankGlobal > 0) {
+   slides.push({ teks: '👑 Global', bg: '#fef9c3', col: '#a16207', brd: '#fde047', rank: rankGlobal });
+  }
+  // Jika di Global belum masuk 100 besar namun ada di salah satu papan lain, tampilkan rank terbaiknya di sebelah Pangkat utama
+  if (slides[0].rank === 0 && slides.length > 1) {
+   slides[0].rank = slides[1].rank;
+  }
+
+  return slides;
+ }
+
+ function terapkanSlideBadgeKeDOM(idx, pakaiAnimasi = false) {
+  if (!daftarSlideBadgeHeader.length) return;
+  const amanIdx = ((idx % daftarSlideBadgeHeader.length) + daftarSlideBadgeHeader.length) % daftarSlideBadgeHeader.length;
+  idxSlideBadgeHeader = amanIdx;
+  const item = daftarSlideBadgeHeader[amanIdx];
+
+  const elBadge = document.getElementById('headerGelarBadge');
+  const elChip  = document.getElementById('headerRankChip');
+  if (elBadge) {
+   elBadge.innerText = item.teks;
+   elBadge.style.background = item.bg;
+   elBadge.style.color = item.col;
+   elBadge.style.borderColor = item.brd;
+   if (pakaiAnimasi) {
+    elBadge.classList.remove('badge-anim-pop');
+    void elBadge.offsetWidth;
+    elBadge.classList.add('badge-anim-pop');
+   }
+  }
+
+  if (elChip) {
+   const infoR = formatTeksDanKelasRankChip(item.rank);
+   if (infoR) {
+    elChip.className = infoR.cls + (pakaiAnimasi ? ' badge-anim-pop' : '');
+    elChip.innerText = infoR.teks;
+   } else {
+    elChip.className = 'lb-rank-chip hidden';
+   }
+  }
+ }
+
+ function sinkronkanBadgePangkatDanRank(resetKeUtama = false) {
+  daftarSlideBadgeHeader = bangunDaftarSlideBadgeUser();
+  if (resetKeUtama || idxSlideBadgeHeader >= daftarSlideBadgeHeader.length) {
+   idxSlideBadgeHeader = 0;
+  }
+  terapkanSlideBadgeKeDOM(idxSlideBadgeHeader, false);
+ }
+
+ // Klik / Ketuk Langsung oleh User -> Langsung Ganti Tanpa Menunggu Timer!
+ function klikPutarBadgePangkatHeader() {
+  daftarSlideBadgeHeader = bangunDaftarSlideBadgeUser();
+  if (daftarSlideBadgeHeader.length <= 1) return;
+
+  clearTimeout(timerKembaliSetelahKlik);
+  const nextIdx = (idxSlideBadgeHeader + 1) % daftarSlideBadgeHeader.length;
+  terapkanSlideBadgeKeDOM(nextIdx, true);
+
+  // Jika sedang menampilkan papan selain Pangkat utama, kembalikan halus ke Pangkat utama setelah 1 menit diam
+  if (nextIdx !== 0) {
+   timerKembaliSetelahKlik = setTimeout(() => {
+    terapkanSlideBadgeKeDOM(0, true);
+   }, 60000);
+  }
+ }
+
+ // Siklus Otomatis Setiap 10 Menit Sekali: Berubah Selama 1 Menit Menampilkan Leaderboard User!
+ setInterval(() => {
+  if (isSessionActive || document.hidden) return;
+  daftarSlideBadgeHeader = bangunDaftarSlideBadgeUser();
+  if (daftarSlideBadgeHeader.length <= 1) return;
+
+  clearInterval(intervalRotasiDalam1Menit);
+  clearTimeout(timerShowcase1Menit);
+  clearTimeout(timerKembaliSetelahKlik);
+
+  let subIdx = 1;
+  terapkanSlideBadgeKeDOM(subIdx, true);
+
+  const jmlBoardLain = daftarSlideBadgeHeader.length - 1;
+  if (jmlBoardLain > 1) {
+   const jedaPutarMs = Math.max(6000, Math.floor(60000 / jmlBoardLain));
+   intervalRotasiDalam1Menit = setInterval(() => {
+    subIdx = (subIdx >= daftarSlideBadgeHeader.length - 1) ? 1 : (subIdx + 1);
+    terapkanSlideBadgeKeDOM(subIdx, true);
+   }, jedaPutarMs);
+  }
+
+  // Tepat setelah 1 menit selesai, kembalikan ke Pangkat Utama (cth: 📘 Senpai 🥇1)
+  timerShowcase1Menit = setTimeout(() => {
+   clearInterval(intervalRotasiDalam1Menit);
+   intervalRotasiDalam1Menit = null;
+   terapkanSlideBadgeKeDOM(0, true);
+  }, 60000);
+ }, 10 * 60 * 1000);
+
+ // =========================================================================
+ // HELPER POP-UP KONFIRMASI TELINGA STANDAR JEPANG (MID, PRO, & NOVA-2)
+ // =========================================================================
+ let resolverModalTelingaJepang = null;
+
+ function apakahProdukTelingaStandarJepang(kodeProduk) {
+  const k = String(kodeProduk || '').trim().toUpperCase();
+  if (!k) return false;
+  // Berlaku untuk semua produk MID & PRO (baik Bertahap maupun Live)
+  if (k.includes('MID') || k.includes('PRO')) return true;
+  // Berlaku untuk semua produk KN yang memakai API telinga Deepgram Nova-2 (selain BSC & Simulasi MST Penuh)
+  const isKL = k.startsWith('KL');
+  const isBSC = k.includes('BSC');
+  const isSimulasiMstPenuh = k.includes('MST') && !k.includes('MST-LAT');
+  if (!isKL && !isBSC && !isSimulasiMstPenuh) return true;
+  return false;
+ }
+
+ function mintaKonfirmasiTelingaJepang() {
+  return new Promise((resolve) => {
+   resolverModalTelingaJepang = resolve;
+   document.getElementById('modalTelingaJepang')?.classList.remove('hidden');
+  });
+ }
+
+ function jawabModalTelingaJepang(setuju) {
+  document.getElementById('modalTelingaJepang')?.classList.add('hidden');
+  if (resolverModalTelingaJepang) {
+   const fn = resolverModalTelingaJepang;
+   resolverModalTelingaJepang = null;
+   fn(Boolean(setuju));
+  }
+ }
 
  function renderMiniProgresLeaderboard() {
   const wadah = document.getElementById('wadahMiniProgresLb');
