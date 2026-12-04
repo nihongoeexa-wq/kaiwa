@@ -1163,21 +1163,70 @@
   }
   .mst-mode-btn.active { border-color: #be123c; background: #fff1f2; color: #be123c; }
 
+  /* Bar Navigasi Bawah Khusus HP (Default Sembunyi di Laptop) */
+  .mobile-bottom-nav { display: none; }
+
   @media (max-width: 768px) {
    .submenu-group.open { display: none; }
    .mobile-subnav-bar.open { display: flex; }
    .voucher-horizontal-form { max-width: 100%; width: 100%; }
    .intensif-accordion-bar { flex-direction: column; align-items: flex-start; }
    .kategori-split-grid { grid-template-columns: 1fr; }
-   /* HP: Navigasi Utama Hanya Muncul Simbol Vektor (Sub-navigasi Tetap Teks) */
-   .sidebar-menu { justify-content: flex-start; gap: 6px; padding-bottom: 4px; }
-   .menu-item {
-     width: auto; min-width: 44px; height: 42px; padding: 0 12px;
-     justify-content: center; border-radius: 12px; flex-shrink: 0;
+
+   /* Urutan Vertikal Layar HP agar Submenu Panduan Muncul Tepat di Atas Bar Bawah */
+   .sidebar { order: 1; padding: 5px 8px !important; border-bottom: 1.5px solid #e2e8f0; }
+   .sidebar-header { margin-bottom: 4px !important; gap: 6px !important; }
+   .sidebar-logo { width: 22px !important; }
+   .sidebar-title h2 { font-size: 11.5px !important; }
+   #mobileSubnavLayanan, #mobileSubnavLatihan { order: 2; padding: 5px 10px; }
+   .main-area { order: 3; }
+   #mobileSubnavPanduan { order: 4; padding: 5px 10px; border-top: 1.5px solid #bfdbfe; border-bottom: none; }
+
+   /* 7 Ikon Navigasi Atas (Rumah s/d Piala) Ramping & Pas 1 Baris Tanpa Scroll */
+   .sidebar-menu {
+     display: grid !important; grid-template-columns: repeat(7, 1fr);
+     gap: 4px !important; padding: 0 !important; overflow: visible !important;
+   }
+   .sidebar-menu .menu-spacer,
+   #btn-tab-joborder, #btn-tab-testimoni, #btn-tab-toko, #btn-tab-tukar,
+   #btn-induk-panduan, #btn-tab-about, #btn-tab-kontak {
+     display: none !important;
+   }
+   .sidebar-menu .menu-item {
+     width: 100%; min-width: 0; height: 36px; padding: 0;
+     justify-content: center; border-radius: 10px;
    }
    .menu-item .menu-text, .menu-item .sub-chevron { display: none !important; }
    .menu-item .menu-label-wrap { gap: 0; }
-   .menu-item .menu-icon-vec { font-size: 17px; width: auto; }
+   .menu-item .menu-icon-vec { font-size: 15.5px; width: auto; }
+
+   /* 7 Ikon Navigasi Bawah Freeze & Ramping (Bursa Job s/d Hubungi Kami) */
+   .mobile-bottom-nav {
+     order: 5; flex-shrink: 0;
+     display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+     padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+     background: #ffffff; border-top: 1.5px solid #e2e8f0;
+     box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06); z-index: 30;
+   }
+   .mbot-item {
+     position: relative; height: 38px; border-radius: 10px;
+     border: 1.5px solid transparent; background: transparent; color: #64748b;
+     display: flex; align-items: center; justify-content: center;
+     font-size: 15.5px; cursor: pointer; transition: 0.18s; padding: 0;
+   }
+   .mbot-item.active {
+     background: #DDF4FF; color: var(--primary); border-color: #84D8FF;
+   }
+   /* Aksen Mencolok Khusus Tombol Toko Tiket di HP agar Mudah Ditemukan */
+   .mbot-item.mbot-toko-highlight:not(.active) {
+     background: #fef9c3; color: #d97706; border-color: #fde047;
+   }
+   .mbot-promo-dot {
+     position: absolute; top: 4px; right: 6px; width: 7px; height: 7px;
+     border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 1.5px #ffffff;
+   }
+   .top-header { padding: 6px 12px !important; }
+   .main-content { padding: 12px 12px 20px 12px !important; }
   }
 
   /* Susunan Baru Header Atas: Foto Profil di Kiri + Sapaan/Pangkat & Statistik Kanan */
@@ -3549,6 +3598,32 @@
 
    </main>
     </div>
+
+    <!-- BAR NAVIGASI BAWAH FREEZE KHUSUS HP (7 MENU: BURSA JOB s/d HUBUNGI KAMI) -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navigasi Bawah">
+     <button type="button" class="mbot-item" id="mbot-tab-joborder" onclick="bukaTab('joborder')" title="Bursa Job">
+      <i class="fas fa-briefcase"></i>
+     </button>
+     <button type="button" class="mbot-item" id="mbot-tab-testimoni" onclick="bukaTab('testimoni')" title="Testimoni">
+      <i class="fas fa-comment-dots"></i>
+     </button>
+     <button type="button" class="mbot-item mbot-toko-highlight" id="mbot-tab-toko" onclick="bukaTab('toko')" title="Toko Tiket & Promo">
+      <i class="fas fa-store"></i>
+      <span class="mbot-promo-dot"></span>
+     </button>
+     <button type="button" class="mbot-item" id="mbot-tab-tukar" onclick="bukaTab('tukar')" title="Tukar Koin">
+      <i class="fas fa-coins"></i>
+     </button>
+     <button type="button" class="mbot-item" id="mbot-induk-panduan" onclick="toggleMenuInduk('panduan')" title="Panduan">
+      <i class="fas fa-book-open"></i>
+     </button>
+     <button type="button" class="mbot-item" id="mbot-tab-about" onclick="bukaTab('about')" title="About Us">
+      <i class="fas fa-info-circle"></i>
+     </button>
+     <button type="button" class="mbot-item" id="mbot-tab-kontak" onclick="bukaTab('kontak')" title="Hubungi Kami">
+      <i class="fas fa-headset"></i>
+     </button>
+    </nav>
   </div>
 
     <!-- ================= VIEW 4: KAIWA ROOM (GAMIFIED CENTERED) ================= -->
@@ -5730,17 +5805,20 @@
    if (sec) sec.style.display = 'none';
    document.getElementById('btn-tab-' + t)?.classList.remove('active');
    document.getElementById('mbtn-' + t)?.classList.remove('active');
+   document.getElementById('mbot-tab-' + t)?.classList.remove('active');
   });
 
   ['layanan', 'latihan', 'panduan'].forEach(ind => {
    document.getElementById('btn-induk-' + ind)?.classList.remove('active');
   });
+  document.getElementById('mbot-induk-panduan')?.classList.remove('active');
 
   const targetSec = document.getElementById('tab-' + namaTab);
   if (targetSec) targetSec.style.display = 'block';
 
   document.getElementById('btn-tab-' + namaTab)?.classList.add('active');
   document.getElementById('mbtn-' + namaTab)?.classList.add('active');
+  document.getElementById('mbot-tab-' + namaTab)?.classList.add('active');
 
   ['mobileSubnavLayanan', 'mobileSubnavLatihan', 'mobileSubnavPanduan'].forEach(idM => {
    document.getElementById(idM)?.classList.remove('open');
@@ -5759,6 +5837,7 @@
   } else if (namaTab.startsWith('panduan-')) {
    document.getElementById('submenu-panduan')?.classList.add('open');
    document.getElementById('btn-induk-panduan')?.classList.add('expanded', 'active');
+   document.getElementById('mbot-induk-panduan')?.classList.add('active');
    document.getElementById('mobileSubnavPanduan')?.classList.add('open');
   }
 
@@ -11029,13 +11108,22 @@
   cekStatusMaintenanceFrontend('soft');
 
   try {
+   // Tangkap parameter ?tab=toko dari link Email Promo (berlaku walau user sempat login ulang)
+   const paramTabUrl = new URLSearchParams(window.location.search).get('tab');
+   if (paramTabUrl && DAFTAR_SEMUA_TAB.includes(paramTabUrl)) {
+    try { localStorage.setItem('neexa_last_tab_v1', paramTabUrl); } catch (e) {}
+    if (window.history && window.history.replaceState) {
+     window.history.replaceState({}, document.title, window.location.pathname);
+    }
+   }
+
    const rawSesi = localStorage.getItem('neexa_auth_session_v1');
    if (!rawSesi) return;
    const savedUser = JSON.parse(rawSesi);
    if (!savedUser || !savedUser.email || !savedUser.token) return;
 
    terapkanDataUserKeUI(savedUser);
-   const tabTerakhir = localStorage.getItem('neexa_last_tab_v1') || 'dashboard';
+   const tabTerakhir = paramTabUrl || localStorage.getItem('neexa_last_tab_v1') || 'dashboard';
    showView('dashboard');
    bukaTab(tabTerakhir);
 
