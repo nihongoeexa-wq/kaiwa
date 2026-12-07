@@ -5545,10 +5545,26 @@
  </div>
 
 <script>
+<!-- MEMUAT MESIN KAIWA NORMAL & KAIWA LIVE -->
+<script src="kaiwa-normal.js?v=20261207v15"></script>
+<script src="kaiwa-live.js?v=20261207v15"></script>
+
+<script>
   // ==========================================
   // SAKELAR PRODUCTION LIVE (false = TERHUBUNG PENUH KE SERVER ASLI!)
   // ==========================================
   const MODE_PREVIEW_TANPA_SERVER = false;
+
+  // ==========================================
+  // KONFIGURASI API & MEMORI INDUK (DISPATCHER)
+  // ==========================================
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzIB9C4kDz4p9RYoruLaMjWoS39J2h0vA44vFAcddn5hd4kax3FNXdHW02qGkmbBtGHqA/exec";
+  const WORKER_URL = "https://api.neexasystem.com/";
+  const GOOGLE_CLIENT_ID = "1072925628123-1e59g0ea5oia74ofav99vqlkd52no4ic.apps.googleusercontent.com";
+
+  let KAIWA_USER = {};
+  let KATALOG_PRODUK_MAP = {};
+  let deviceId = "";
 
   // Daftar Akun Super-Admin Penguji Fitur (Bebas Gembok KHD & Bebas Syarat Bursa Job)
   const ADMIN_BYPASS_EMAILS = ['hafidzkopid1@gmail.com'];
@@ -5556,8 +5572,6 @@
     const em = String((KAIWA_USER && KAIWA_USER.email) || '').trim().toLowerCase();
     return ADMIN_BYPASS_EMAILS.includes(em);
   }
-  let KATALOG_PRODUK_MAP = {}; // Menyimpan data dinamis produk dari Sheet berdasarkan Kode
-  let deviceId = "";
 
   function buatObjekApiUsageKosong() {
     return {
