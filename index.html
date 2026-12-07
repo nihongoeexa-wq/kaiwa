@@ -10129,49 +10129,21 @@
   }
  }
 
- // --- LOGIKA INTERAKTIF WIZARD CABANG A / B / C & FITUR SKIP "ISI NANTI" ---
- function mulaiRuangUjiKemampuan(mode) {
-  hentikanMicUjiJikaAktif();
-  WIZ_STATE.modeUji = mode;
-  WIZ_STATE.menungguSapaanAwal = true;
-  WIZ_STATE.giliranUji = 0;
-  WIZ_STATE.sedangRekamUji = false;
-  WIZ_STATE.apiUsage = buatObjekApiUsageKosong();
-  riwayatChatUjiAPI = [];
-  transkripLengkapUji = '';
-
-  // Tutup modal kecil & buka Halaman Penuh Uji Kemampuan!
-  document.getElementById('onboardingModal')?.classList.add('hidden');
-  showView('ujiKemampuan');
-  document.getElementById('boxTawaranLive30d')?.classList.add('hidden');
-  const barProg = document.getElementById('progressBarUjiPenuh');
-  if (barProg) barProg.style.width = '10%';
-
-  document.getElementById('kontrolSuaraUji').classList.toggle('hidden', mode !== 'SUARA');
-  document.getElementById('kontrolChatUji').classList.toggle('hidden', mode !== 'CHAT');
-  document.getElementById('badgeKonteksUji').innerText = `🎯 ${String(KAIWA_USER.konteksKalibrasi || 'Uji Kemampuan').split('•')[0].trim()}`;
-  document.getElementById('indikatorGiliranUji').innerText = 'Sapaan Awal';
-  document.getElementById('statusSuaraUji').innerText = '👋 Tekan mikrofon, ucapkan sapaan, lalu tekan lagi untuk kirim!';
-
-  const btnMic = document.getElementById('btnMicUji');
-  if (btnMic) { btnMic.disabled = false; btnMic.style.background = '#ef4444'; btnMic.innerHTML = '<i class="fas fa-microphone"></i>'; }
-  document.getElementById('wrapMicUjiPenuh')?.classList.remove('is-recording');
-
-  const inpChat = document.getElementById('inputTeksUjiChat');
-  if (inpChat) inpChat.placeholder = 'Sapa Sensei dulu (cth: こんにちは)...';
-
-  const box = document.getElementById('kotakChatUji');
-  box.innerHTML = `
-   <div style="background:#EFF6FF; border:1px dashed #93C5FD; color:#1E40AF; padding:12px 14px; border-radius:12px; font-size:12.5px; text-align:center; line-height:1.5; font-weight:700;">
-    👋 Sensei sudah hadir di ruangan!<br>Ucapkan sapaan (Aisatsu) dalam bahasa Jepang untuk memulai.<br>
-    <span style="font-size:11px; font-weight:600; color:#2563EB;">(Sapaan pembuka ini tidak dihitung ke dalam 3 giliran uji)</span>
-   </div>
-  `;
-
-  // Tampilkan Pop-Up Menarik Tantangan Skor > 90 (Khusus Mode Suara)
-  if (mode === 'SUARA') {
-   document.getElementById('modalTantanganSkor90')?.classList.remove('hidden');
+ // =========================================================
+ // LOGIKA LENGKAP WIZARD CABANG A/B/C & UJI KEMAMPUAN LAYAR PENUH
+ // =========================================================
+ function lewatiOnboardingSementara() {
+  if (!document.getElementById('viewRaporKalibrasi')?.classList.contains('hidden')) {
+   tutupDiagnosisMasukProgres();
+   return;
   }
+  hentikanMicUjiJikaAktif();
+  try { audioPlayerUji.onended = null; audioPlayerUji.pause(); } catch (e) {}
+  try { sessionStorage.setItem('neexa_skip_onboard_' + (KAIWA_USER.email || 'guest'), '1'); } catch (e) {}
+  document.getElementById('onboardingModal')?.classList.add('hidden');
+  document.getElementById('modalTantanganSkor90')?.classList.add('hidden');
+  showView('dashboard');
+  perbaruiSimbolVerifikasiDanBanner();
  }
 
  function bukaLagiOnboardingDariBanner() {
@@ -10201,9 +10173,9 @@
   if (langsungKeUjiSuara) {
    mulaiRuangUjiKemampuan('SUARA');
   } else {
-   document.getElementById('wizStep1').classList.remove('hidden');
+   document.getElementById('wizStep1')?.classList.remove('hidden');
+   document.getElementById('onboardingModal')?.classList.remove('hidden');
   }
-  document.getElementById('onboardingModal').classList.remove('hidden');
  };
 
  function bukaUlangUjiSuara() {
@@ -10211,8 +10183,8 @@
  }
 
  function kembaliKeWizStep1() {
-  document.getElementById('wizStep2').classList.add('hidden');
-  document.getElementById('wizStep1').classList.remove('hidden');
+  document.getElementById('wizStep2')?.classList.add('hidden');
+  document.getElementById('wizStep1')?.classList.remove('hidden');
  }
 
  function resetSemuaPilihanStep2() {
@@ -10244,18 +10216,17 @@
   WIZ_STATE.tujuanKode = kode;
   resetSemuaPilihanStep2();
 
-  document.getElementById('wizStep1').classList.add('hidden');
-  document.getElementById('wizStep2').classList.remove('hidden');
+  document.getElementById('wizStep1')?.classList.add('hidden');
+  document.getElementById('wizStep2')?.classList.remove('hidden');
   document.getElementById('wizStep2Msg').className = 'msg';
 
   const isAB = (kode === 'A' || kode === 'B');
-  document.getElementById('wizCabangAB').classList.toggle('hidden', !isAB);
-  document.getElementById('wizCabangC').classList.toggle('hidden', kode !== 'C');
+  document.getElementById('wizCabangAB')?.classList.toggle('hidden', !isAB);
+  document.getElementById('wizCabangC')?.classList.toggle('hidden', kode !== 'C');
  }
 
  function pilihStatusSertifWizard(sudah) {
   const grup = document.getElementById('grupStatusSertifWiz');
-  // Jika sudah terpilih dan diklik lagi -> buka kembali pilihan SUDAH / BELUM
   if (WIZ_STATE.punyaSertif === sudah && grup.classList.contains('has-selection')) {
    resetSemuaPilihanStep2();
    return;
@@ -10272,7 +10243,6 @@
 
  function pilihJenisSertifWizard(jenis, btnEl) {
   const grup = document.getElementById('grupJenisSertifWiz');
-  // Klik ulang kartu yang sedang melebar -> tampilkan lagi ke-4 pilihan sertifikat
   if (WIZ_STATE.jenisSertif === jenis && grup.classList.contains('has-selection')) {
    WIZ_STATE.jenisSertif = '';
    grup.classList.remove('has-selection');
@@ -10439,16 +10409,27 @@
  function tambahChatMiniUji(pengirim, teks) {
   const box = document.getElementById('kotakChatUji');
   if (!box) return;
-  const div = document.createElement('div');
-  div.style.cssText = pengirim === 'ai'
-   ? 'align-self:flex-start; background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; padding:9px 13px; border-radius:12px 12px 12px 3px; font-size:13px; max-width:85%;'
-   : 'align-self:flex-end; background:#2563eb; color:#ffffff; padding:9px 13px; border-radius:12px 12px 3px 12px; font-size:13px; max-width:85%;';
-  div.textContent = teks;
-  box.appendChild(div);
+  const row = document.createElement('div');
+  row.className = `chat-row ${pengirim}`;
+  const avatarImg = document.createElement('img');
+  avatarImg.className = 'chat-avatar';
+  avatarImg.src = pengirim === 'user'
+   ? (KAIWA_USER.avatar || 'https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/anak%20muda%20laki%20laki.png')
+   : 'https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/sensei%20perempuan.png';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  bubble.textContent = teks;
+  if (pengirim === 'user') {
+   row.appendChild(bubble);
+   row.appendChild(avatarImg);
+  } else {
+   row.appendChild(avatarImg);
+   row.appendChild(bubble);
+  }
+  box.appendChild(row);
   box.scrollTop = box.scrollHeight;
  }
 
- // --- MESIN UJI KEMAMPUAN TERINTEGRASI (STT + AI SENSEI + EVALUASI & PENCAIRAN TIKET) ---
  let mediaRecorderUji = null;
  let streamMicUji = null;
  let audioChunksUji = [];
@@ -10467,6 +10448,7 @@
    streamMicUji = null;
   }
   WIZ_STATE.sedangRekamUji = false;
+  document.getElementById('wrapMicUjiPenuh')?.classList.remove('is-recording');
  }
 
  function mulaiRuangUjiKemampuan(mode) {
@@ -10479,48 +10461,59 @@
   riwayatChatUjiAPI = [];
   transkripLengkapUji = '';
 
-  ['wizStep1', 'wizStep2', 'wizStep4'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-  document.getElementById('wizStep3').classList.remove('hidden');
-  document.getElementById('boxTawaranLive30d').classList.add('hidden');
+  document.getElementById('onboardingModal')?.classList.add('hidden');
+  showView('ujiKemampuan');
+  document.getElementById('boxTawaranLive30d')?.classList.add('hidden');
+  document.getElementById('hintSapaanAwalUji')?.classList.remove('hidden');
+  const barProg = document.getElementById('progressBarUjiPenuh');
+  if (barProg) barProg.style.width = '10%';
 
   document.getElementById('kontrolSuaraUji').classList.toggle('hidden', mode !== 'SUARA');
   document.getElementById('kontrolChatUji').classList.toggle('hidden', mode !== 'CHAT');
   document.getElementById('badgeKonteksUji').innerText = `🎯 ${String(KAIWA_USER.konteksKalibrasi || 'Uji Kemampuan').split('•')[0].trim()}`;
   document.getElementById('indikatorGiliranUji').innerText = 'Sapaan Awal';
-  document.getElementById('statusSuaraUji').innerText = '👋 Sapa Sensei terlebih dahulu dalam bahasa Jepang!';
+  document.getElementById('statusSuaraUji').innerText = '👋 Tekan mikrofon, ucapkan sapaan, lalu tekan lagi untuk kirim!';
 
   const btnMic = document.getElementById('btnMicUji');
   if (btnMic) { btnMic.disabled = false; btnMic.style.background = '#ef4444'; btnMic.innerHTML = '<i class="fas fa-microphone"></i>'; }
+  document.getElementById('wrapMicUjiPenuh')?.classList.remove('is-recording');
 
   const inpChat = document.getElementById('inputTeksUjiChat');
   if (inpChat) inpChat.placeholder = 'Sapa Sensei dulu (cth: こんにちは)...';
 
   const box = document.getElementById('kotakChatUji');
   box.innerHTML = `
-   <div style="background:#eff6ff; border:1px dashed #93c5fd; color:#1e40af; padding:10px 12px; border-radius:10px; font-size:12px; text-align:center; line-height:1.45; font-weight:700;">
-    👋 Sensei sudah siap mendengarkan!<br>Ucapkan sapaan (Aisatsu) dalam bahasa Jepang untuk memulai.<br>
-    <span style="font-size:11px; font-weight:600; color:#3b82f6;">(Sapaan pembuka ini tidak dihitung ke dalam 3 giliran uji)</span>
+   <div style="background:#EFF6FF; border:1px dashed #93C5FD; color:#1E40AF; padding:12px 14px; border-radius:12px; font-size:12.5px; text-align:center; line-height:1.5; font-weight:700;">
+    👋 Sensei sudah hadir di ruangan!<br>Ucapkan sapaan (Aisatsu) dalam bahasa Jepang untuk memulai.<br>
+    <span style="font-size:11px; font-weight:600; color:#2563EB;">(Sapaan pembuka ini tidak dihitung ke dalam 3 giliran uji)</span>
    </div>
   `;
+
+  if (mode === 'SUARA') {
+   document.getElementById('modalTantanganSkor90')?.classList.remove('hidden');
+  }
  }
 
  function aktifkanModeChatUji() {
+  document.getElementById('modalTantanganSkor90')?.classList.add('hidden');
   mulaiRuangUjiKemampuan('CHAT');
  }
 
  async function klikMicUjiKemampuan() {
   const btn = document.getElementById('btnMicUji');
   const st = document.getElementById('statusSuaraUji');
+  const wrapMic = document.getElementById('wrapMicUjiPenuh');
 
-  // Mode Preview Lokal (file://): gunakan simulasi instan tanpa API
   if (apakahModePreviewLokal()) {
    if (!WIZ_STATE.sedangRekamUji) {
     WIZ_STATE.sedangRekamUji = true;
+    wrapMic?.classList.add('is-recording');
     btn.style.background = '#b91c1c';
     btn.innerHTML = '<i class="fas fa-stop"></i>';
     st.innerText = '🔴 Sedang mendengarkan... (Klik lagi setelah selesai bicara)';
    } else {
     WIZ_STATE.sedangRekamUji = false;
+    wrapMic?.classList.remove('is-recording');
     btn.style.background = '#ef4444';
     btn.innerHTML = '<i class="fas fa-microphone"></i>';
     if (WIZ_STATE.menungguSapaanAwal) {
@@ -10537,7 +10530,6 @@
    return;
   }
 
-  // Mode Produksi Online: Unlock audio hening hanya 1x di awal & matikan sisa suara AI saat mulai rekam!
   if (!isAudioUnlockedUji) {
    audioPlayerUji.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
    audioPlayerUji.play().catch(() => {});
@@ -10560,6 +10552,7 @@
     mediaRecorderUji = new MediaRecorder(streamMicUji, opt);
     mediaRecorderUji.ondataavailable = e => { if (e.data.size > 0) audioChunksUji.push(e.data); };
     mediaRecorderUji.onstop = async () => {
+     wrapMic?.classList.remove('is-recording');
      if (streamMicUji) { streamMicUji.getTracks().forEach(t => t.stop()); streamMicUji = null; }
      btn.disabled = true;
      btn.style.background = '#94a3b8';
@@ -10590,6 +10583,7 @@
     };
     mediaRecorderUji.start();
     WIZ_STATE.sedangRekamUji = true;
+    wrapMic?.classList.add('is-recording');
     btn.style.background = '#b91c1c';
     btn.innerHTML = '<i class="fas fa-stop"></i>';
     st.innerText = '🔴 Sedang mendengarkan... (Klik lagi setelah selesai bicara)';
@@ -10612,8 +10606,10 @@
 
  async function prosesJawabanUjiSatuGiliran(teksUser) {
   tambahChatMiniUji('user', teksUser);
+  document.getElementById('hintSapaanAwalUji')?.classList.add('hidden');
   const btnMic = document.getElementById('btnMicUji');
   const st = document.getElementById('statusSuaraUji');
+  const barProg = document.getElementById('progressBarUjiPenuh');
   const soalFallback = susunPertanyaanUji3Giliran();
   if (!WIZ_STATE.apiUsage) WIZ_STATE.apiUsage = buatObjekApiUsageKosong();
 
@@ -10624,10 +10620,10 @@
    WIZ_STATE.giliranUji++;
   }
 
-  // Jika masih perlu balasan AI (Sapaan Awal atau Giliran 1 & 2)
   if (adalahSapaan0 || WIZ_STATE.giliranUji < 3) {
    const noGilBerikut = WIZ_STATE.giliranUji + 1;
    document.getElementById('indikatorGiliranUji').innerText = `Giliran ${noGilBerikut} / 3`;
+   if (barProg) barProg.style.width = `${Math.min(85, noGilBerikut * 28)}%`;
    const inpChat = document.getElementById('inputTeksUjiChat');
    if (inpChat) inpChat.placeholder = 'Ketik jawaban bahasa Jepangmu...';
 
@@ -10641,7 +10637,6 @@
     return;
    }
 
-   // Panggil AI Sensei & Suara Asli (Chirp3-HD bila mode SUARA, teks saja bila mode CHAT)
    try {
     if (st) st.innerText = '⏳ AI Sensei sedang merespons...';
     const endpointUji = (WIZ_STATE.modeUji === 'SUARA') ? 'api/chat-tts' : 'api/chat';
@@ -10697,8 +10692,8 @@
    return;
   }
 
-  // GILIRAN KE-3 SELESAI -> PANGGIL JALUR KILAT 3-IN-1 (/api/uji-selesai: Evaluasi + Balasan + Suara Sekaligus < 4 Detik!)
   transkripLengkapUji += `Siswa: ${teksUser}\n`;
+  if (barProg) barProg.style.width = '100%';
   document.getElementById('indikatorGiliranUji').innerText = 'Menilai...';
   if (st) st.innerText = '⏳ Sensei menyiapkan tanggapan & hasil evaluasi...';
 
@@ -10783,12 +10778,11 @@
    audioPlayerUji.onended = () => setTimeout(lanjutSetelahPenutupAI, 600);
    audioPlayerUji.play().catch(() => setTimeout(lanjutSetelahPenutupAI, 1400));
   } else {
-   if (st) st.innerText = '✅ Uji selesai! Membuka rekomendasi...';
+   if (st) st.innerText = '✅ Uji selesai! Membuka rapor evaluasi...';
    setTimeout(lanjutSetelahPenutupAI, 1600);
   }
  }
 
- // Matriks Rekomendasi Produk Baru (Bab <25 | Tepat Bab 25 | Bab 26-49 | Bab 50 & Pemilik Sertifikat)
  function hitungKeputusanDiagnosisUji(skorRaw, lolosLive, detailEv) {
   const skorAsli = Number(skorRaw) || 70;
   const k = String(KAIWA_USER.konteksKalibrasi || 'Pilihan awal');
@@ -10797,7 +10791,6 @@
   const isSertifN5 = punyaSertif && /N5|5Q/i.test(k);
   const estimasiBabAI = Number(detailEv?.estimasiLevelBab) || 0;
 
-  // Pengawal Pola Kalimat AI: jika pola kalimat aktual jauh di bawah klaim (>= 4 bab selisih), sesuaikan skor efektifnya
   let turunKarenaPola = false;
   let skorEfektif = skorAsli;
   if (estimasiBabAI > 0 && (babKlaim - estimasiBabAI >= 4)) {
@@ -10837,7 +10830,6 @@
   let statusKesesuaian = 'SESUAI';
   let prodTerpilih = null;
 
-  // CABANG C: PERSIAPAN TERBANG (SURVIVAL KHD)
   if (WIZ_STATE.tujuanKode === 'C') {
    if (skorEfektif >= 75) {
     prodTerpilih = jalurKN.find(p => bedahKodeProduk(p.kode).kategori === 'KHD') || cariProdukBscBab(babKlaim);
@@ -10846,8 +10838,6 @@
     statusKesesuaian = 'DIBAWAH';
     prodTerpilih = cariProdukBscBab(skorEfektif >= 60 ? 14 : 1);
    }
-
-  // CABANG B: WAWANCARA KERJA (BERSERTIFIKAT)
   } else if (WIZ_STATE.tujuanKode === 'B' && punyaSertif) {
    if (skorEfektif >= 75) {
     prodTerpilih = jalurKN.find(p => bedahKodeProduk(p.kode).kategori === 'MST' && !String(p.kode).includes('MST-LAT')) || null;
@@ -10859,8 +10849,6 @@
     statusKesesuaian = 'DIBAWAH';
     prodTerpilih = cariProdukBscBab(skorEfektif >= 50 ? 14 : 1);
    }
-
-  // CABANG BELAJAR — KONDISI 1: PILIH TEPAT BAB 25 ATAU SERTIFIKAT N5
   } else if (babKlaim === 25 || isSertifN5) {
    if (skorEfektif >= 93) {
     prodTerpilih = isSertifN5 ? cariProdukByTag('PRO_N5', 25) : cariProdukByTag('MINNA_21_25', 25);
@@ -10880,8 +10868,6 @@
    } else {
     prodTerpilih = cariProdukBscBab(1); statusKesesuaian = 'DIBAWAH';
    }
-
-  // CABANG BELAJAR — KONDISI 2: BAB 50 ATAU SERTIFIKAT JFT-A2 / N4 / N3+
   } else if (babKlaim >= 50 || (punyaSertif && !isSertifN5)) {
    if (skorEfektif >= 95) {
     prodTerpilih = cariProdukByTag('PRO_A2', 50);
@@ -10902,8 +10888,6 @@
    } else {
     prodTerpilih = cariProdukBscBab(1); statusKesesuaian = 'DIBAWAH';
    }
-
-  // CABANG BELAJAR — KONDISI 3: DI ATAS BAB 25 (BAB 26 s/d 49)
   } else if (babKlaim > 25) {
    if (skorEfektif >= 95) {
     prodTerpilih = cariProdukByTag('PRO_N5', babKlaim);
@@ -10924,8 +10908,6 @@
    } else {
     prodTerpilih = cariProdukBscBab(1); statusKesesuaian = 'DIBAWAH';
    }
-
-  // CABANG BELAJAR — KONDISI 4: DI BAWAH BAB 25 (BAB 1 s/d 24 -> Rumus Penurunan Bab)
   } else {
    let babTarget = babKlaim;
    if (skorEfektif >= 75) babTarget = babKlaim;
@@ -11147,7 +11129,6 @@
   document.getElementById('judulRekomendasiDiagnosis').innerText = kep.rekLabel;
   document.getElementById('teksAlasanDiagnosis').innerText = kep.alasanTeks;
   document.getElementById('boxInfoTahanChat').classList.toggle('hidden', WIZ_STATE.modeUji !== 'CHAT');
-  document.getElementById('btnBukaPopPromoKalibrasi')?.classList.toggle('hidden', WIZ_STATE.modeUji !== 'SUARA');
 
   sinkronkanTeksPenawaranKalibrasiUI(skor, skor > 90 ? 20 : 10, '');
 
@@ -11199,7 +11180,6 @@
   perbaruiSimbolVerifikasiDanBanner();
   document.getElementById('badgePangkatDiagnosis').innerText = document.getElementById('headerGelarBadge').innerText;
 
-  // Jeda Emosional 1,6 Detik: Biarkan mata user melihat Skor & Vonis dulu, lalu munculkan Pop-Up Penawaran!
   const barMini = document.getElementById('barMinimizedPromoKalibrasi');
   barMini?.classList.add('hidden');
   document.getElementById('modalHadiahKalibrasi')?.classList.add('hidden');
