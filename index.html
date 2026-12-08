@@ -5655,7 +5655,7 @@
       return simulasiServerGASOffline(action, payload);
     }
     const ctrl = new AbortController();
-    const tmr = setTimeout(() => ctrl.abort(), 22000);
+    const tmr = setTimeout(() => ctrl.abort(), 45000);
     try {
       const res = await fetch(GAS_URL, {
         method: 'POST',
@@ -5670,9 +5670,9 @@
       return await res.json();
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error('Waktu tunggu server habis (koneksi lambat/antrean padat). Silakan klik sekali lagi.');
+        throw new Error('Koneksi internet kurang stabil atau terputus. Pastikan sinyal Anda baik lalu coba lagi.');
       }
-      throw err;
+      throw new Error('Gagal terhubung karena kendala jaringan internet. Periksa koneksi Anda lalu coba lagi.');
     } finally {
       clearTimeout(tmr);
     }
@@ -6635,7 +6635,7 @@
      })
     });
 
-    if (!resEval.ok) throw new Error(`Server evaluasi sibuk (Status: ${resEval.status}).`);
+       if (!resEval.ok) throw new Error('Koneksi internet tidak stabil saat memuat hasil evaluasi. Periksa jaringan Anda lalu coba lagi.');
     const rawData = await resEval.json();
 
     if (rawData.engine) activeEngineEvaluator = rawData.engine;
