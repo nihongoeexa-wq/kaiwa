@@ -4626,6 +4626,7 @@
                         <span id="valTotalScore" style="font-size: 28px; font-weight: 900; color: white;">0</span>
                     </div>
                     <div id="pesanPerayaan" style="font-size: 15px; font-weight: 800; color: #fef08a; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">Ganbatte!</div>
+                    <div id="subPesanPerayaan" style="font-size: 12px; font-weight: 600; color: #cbd5e1; line-height: 1.45; margin: 4px auto 0; text-align: center; max-width: 90%;"></div>
                 </div>
             </div>
 
@@ -6023,6 +6024,51 @@
     return { kodePenuh: k, mode: mode, kunciGrup: inti, kategori: kategori, tier: tier, levelKHD: levelKHD, urutSesiKHD: urutSesiKHD };
   }
 
+  // Helper deteksi 6 jalur produk (BLJ_BSC, BLJ_MID, BLJ_PRO, MST_LAT, MST_FULL, KHD)
+  function deteksiJalurProduk(produk) {
+    const p = String(produk || '').trim().toUpperCase();
+    if (p.includes('UJI-KEMAMPUAN')) return 'OTHER';
+    if (p.includes('MST-LAT')) return 'MST_LAT';
+    if (p.includes('-MST') || p.startsWith('MST') || p.startsWith('KL-MST')) return 'MST_FULL';
+    if (p.includes('-KHD') || p.startsWith('KHD') || p.startsWith('KL-KHD')) return 'KHD';
+    if (p.endsWith('PRO') || p.includes(']PRO')) return 'BLJ_PRO';
+    if (p.endsWith('MID') || p.includes(']MID')) return 'BLJ_MID';
+    return 'BLJ_BSC';
+  }
+
+  const VONIS_RAPOR = {
+    BLJ_BSC: {
+      low:  { judul: "🚨 BELUM NEMPEL DI LIDAH! HAFAL BUKU BELUM BISA NGOMONG", sub: "Ulangi bab ini sambil bersuara keras sampai polanya keluar spontan, bukan dihafal dalam hati.", cta: "🔁 Ulangi Bab Ini" },
+      mid:  { judul: "⚠️ TANGGUNG! POLA BAB INI HAMPIR LANCAR (< 75)", sub: "Sedikit lagi tembus! Latih lisan 2–3 putaran lagi agar partikel & akhiran makin otomatis.", cta: "🔥 Perbaiki Skor Sekarang" },
+      high: { judul: "✅ POLA BAB INI SUDAH DIKUASAI!", sub: "Mantap! Lanjut ke bab berikutnya agar level bicaramu terus naik tanpa berhenti.", cta: "➡️ Lanjut Materi Berikutnya" }
+    },
+    BLJ_MID: {
+      low:  { judul: "🚨 POLA ANTAR-BAB MASIH TERTUKAR!", sub: "Ulangi kombinasi bab ini dengan suara sampai otakmu berhenti mencampur polanya.", cta: "🔁 Ulangi Latihan Gabungan" },
+      mid:  { judul: "⚠️ HAMPIR NYAMBUNG! TRANSISI KALIMAT MASIH KAKU", sub: "Latih transisi antar kalimat sekali lagi; kejar kelancaran hingga tak tersendat.", cta: "🔥 Perbaiki Skor Sekarang" },
+      high: { judul: "✅ KOMBINASI BAB MENGALIR LANCAR!", sub: "Hebat! Kombinasi antar-bab sudah menyatu; lanjut tantangan yang lebih tinggi.", cta: "➡️ Lanjut Materi Berikutnya" }
+    },
+    BLJ_PRO: {
+      low:  { judul: "🚨 MATERI 1 BUKU BELUM KELUAR SPONTAN!", sub: "Sertifikat butuh bukti lisan. Ulangi topik ini sambil bicara sampai keluar refleks.", cta: "🔁 Ulangi Topik Pro" },
+      mid:  { judul: "⚠️ SELANGKAH LAGI SIAP SERTIFIKASI & NGOBROL!", sub: "Tinggal poles sedikit! Latih lisan lagi agar siap ngobrol natural layaknya pemegang sertifikat.", cta: "🔥 Perbaiki Skor Sekarang" },
+      high: { judul: "✅ MATERI 1 BUKU SUDAH JADI REFLEKS!", sub: "Luar biasa! Materi 1 buku sudah keluar refleks; naik ke bab/topik berikutnya.", cta: "➡️ Lanjut Materi Berikutnya" }
+    },
+    MST_LAT: {
+      low:  { judul: "🚨 JAWABAN INTI MASIH LEMAH & TERBATA!", sub: "Ulangi bagian ini dengan suara; perkuat jawaban inti agar tegas & meyakinkan.", cta: "🔁 Ulangi Latihan Bagian Ini" },
+      mid:  { judul: "⚠️ TANGGUNG! JAWABAN BELUM CUKUP MEYAKINKAN (< 75)", sub: "Sedikit lagi! Asah jawaban inti sampai mantap dan tak ragu saat ditanya.", cta: "🔥 Perbaiki Skor Sekarang" },
+      high: { judul: "✅ PERTANYAAN INI SUDAH AMAN DIKUASAI!", sub: "Bagian ini aman! Lanjut bagian wawancara lain atau langsung ke simulasi penuh.", cta: "➡️ Lanjut Bagian Berikutnya" }
+    },
+    MST_FULL: {
+      low:  { judul: "🚨 VONIS: TIDAK LOLOS! BAHAYA NGE-BLANK DI DEPAN HRD", sub: "Jangan hadapi HRD dengan blank! Ulangi simulasi ini sampai jawabanmu mengalir.", cta: "🔁 Ulangi & Tebus Skor Merah!" },
+      mid:  { judul: "⚠️ VONIS: RAWAN GUGUR MENSETSU (BELUM AMAN < 75)", sub: "Kamu hampir aman! Poles bagian yang masih kaku agar tak gugur di mensetsu asli.", cta: "🔥 Perbaiki Skor Sekarang!" },
+      high: { judul: "✅ VONIS: LAYAK & SIAP HADAPI MENSETSU!", sub: "Selamat! Kamu layak hadapi mensetsu. Pertahankan dengan latihan rutin.", cta: "➡️ Latih Skenario Lainnya" }
+    },
+    KHD: {
+      low:  { judul: "🚨 SUDAH LOLOS JOB, TAPI LIDAH MASIH KAKU!", sub: "Job sudah di tangan, jangan sampai kaku di Jepang! Ulangi situasi ini dengan suara.", cta: "🔁 Ulangi Situasi Ini" },
+      mid:  { judul: "⚠️ HAMPIR NATURAL! RESPONSMU MASIH TERLALU LAMBAT", sub: "Kurang cepat merespons! Latih situasi ini lagi sampai reaksimu spontan & natural.", cta: "🔥 Perbaiki Skor Sekarang" },
+      high: { judul: "✅ SIAP HIDUP & KERJA DI JEPANG!", sub: "Responsmu sudah natural! Pertahankan agar siap hidup & kerja di Jepang.", cta: "➡️ Lanjut Situasi Berikutnya" }
+    }
+  };
+
  // Kontrol Modal Sakelar Mode Aman Anti Suara Bocor (Khusus KL Live)
  let tombolAntiBocorSedangDiedit = null;
 
@@ -6670,6 +6716,7 @@
 
     const lencanaBox = document.getElementById('lencanaBentuk');
     const pesanPerayaan = document.getElementById('pesanPerayaan');
+    const subPesanPerayaan = document.getElementById('subPesanPerayaan');
 
     const btnBalas = document.getElementById('btnBalasDendamRapor');
     if (isPelanggaran) {
@@ -6677,24 +6724,39 @@
      lencanaBox.style.borderColor = "#fecaca";
      pesanPerayaan.innerText = "🚨 PELANGGARAN LAYAR — SESI DIGUGURKAN";
      pesanPerayaan.style.color = "#fca5a5";
-    } else if (skorRata >= 75) {
-     lencanaBox.style.background = "#10b981";
-     lencanaBox.style.borderColor = "#a7f3d0";
-     pesanPerayaan.innerText = "✅ VONIS: LAYAK & AMAN DI TELINGA JEPANG";
-     pesanPerayaan.style.color = "#6ee7b7";
-     if (btnBalas) { btnBalas.innerHTML = '<i class="fas fa-arrow-right"></i> Lanjut Materi Berikutnya'; btnBalas.style.background = '#16a34a'; }
-    } else if (skorRata >= 60) {
-     lencanaBox.style.background = "#d97706";
-     lencanaBox.style.borderColor = "#fde68a";
-     pesanPerayaan.innerText = "⚠️ VONIS: RAWAN GUGUR MENSETSU (BELUM AMAN < 75)";
-     pesanPerayaan.style.color = "#fde047";
-     if (btnBalas) { btnBalas.innerHTML = '<i class="fas fa-fire"></i> Perbaiki Skor Sekarang!'; btnBalas.style.background = '#d97706'; }
-    } else {
-     lencanaBox.style.background = "#dc2626";
-     lencanaBox.style.borderColor = "#fecaca";
-     pesanPerayaan.innerText = "🚨 VONIS: TIDAK LOLOS! BAHAYA NGE-BLANK DI DEPAN HRD";
-     pesanPerayaan.style.color = "#fca5a5";
+     if (subPesanPerayaan) { subPesanPerayaan.innerText = ""; }
      if (btnBalas) { btnBalas.innerHTML = '<i class="fas fa-redo-alt"></i> Ulangi & Tebus Skor Merah!'; btnBalas.style.background = '#dc2626'; }
+    } else {
+     const jalur = deteksiJalurProduk(sesi.produk);
+     const rentang = skorRata >= 75 ? "high" : (skorRata >= 60 ? "mid" : "low");
+     const dataVonis = (VONIS_RAPOR[jalur] && VONIS_RAPOR[jalur][rentang]) || null;
+
+     if (rentang === "high") {
+      lencanaBox.style.background = "#10b981";
+      lencanaBox.style.borderColor = "#a7f3d0";
+      pesanPerayaan.style.color = "#6ee7b7";
+     } else if (rentang === "mid") {
+      lencanaBox.style.background = "#d97706";
+      lencanaBox.style.borderColor = "#fde68a";
+      pesanPerayaan.style.color = "#fde047";
+     } else {
+      lencanaBox.style.background = "#dc2626";
+      lencanaBox.style.borderColor = "#fecaca";
+      pesanPerayaan.style.color = "#fca5a5";
+     }
+
+     if (dataVonis) {
+      pesanPerayaan.innerText = dataVonis.judul;
+      if (subPesanPerayaan) { subPesanPerayaan.innerText = dataVonis.sub; }
+      if (btnBalas) {
+       btnBalas.innerHTML = dataVonis.cta;
+       btnBalas.style.background = rentang === "high" ? '#16a34a' : (rentang === "mid" ? '#d97706' : '#dc2626');
+      }
+     } else {
+      pesanPerayaan.innerText = "🎉 Latihan Selesai!";
+      if (subPesanPerayaan) { subPesanPerayaan.innerText = ""; }
+      if (btnBalas) { btnBalas.innerHTML = '<i class="fas fa-redo-alt"></i> Ulangi Latihan'; btnBalas.style.background = '#dc2626'; }
+     }
     }
    }
 
@@ -10584,7 +10646,8 @@
      st.innerText = '⏳ Mengenali suaramu...';
      try {
       const blob = new Blob(audioChunksUji, { type: opt.mimeType || 'audio/webm' });
-      const resStt = await fetch(WORKER_URL + 'api/stt?produk=KN-BLJ-BSC', {
+      const produkSttUji = WIZ_STATE.tujuanKode === 'C' ? 'KN-KHD[UJI]' : (WIZ_STATE.tujuanKode === 'B' ? 'KN-MST-LAT[UJI]' : 'KN-BLJ[UJI]MID');
+      const resStt = await fetch(WORKER_URL + 'api/stt?produk=' + encodeURIComponent(produkSttUji), {
        method: 'POST',
        headers: { 'Content-Type': blob.type || 'audio/webm', ...getWorkerAuthHeader() },
        body: blob
@@ -10821,7 +10884,7 @@
   if (estimasiBabAI > 0 && (babKlaim - estimasiBabAI >= 4)) {
    turunKarenaPola = true;
    const rasioPola = estimasiBabAI / Math.max(1, babKlaim);
-   skorEfektif = Math.min(skorAsli, Math.round(45 + rasioPola * 35));
+   skorEfektif = Math.min(skorAsli, Math.max(50, Math.round(45 + rasioPola * 35)));
   }
 
   isiContohLatihanPecahanMST();
@@ -10859,20 +10922,29 @@
    if (skorEfektif >= 75) {
     prodTerpilih = jalurKN.find(p => bedahKodeProduk(p.kode).kategori === 'KHD') || cariProdukBscBab(babKlaim);
     statusKesesuaian = lolosLive ? 'MELEBIHI' : 'SESUAI';
+   } else if (skorEfektif >= 55) {
+    statusKesesuaian = 'DIBAWAH';
+    prodTerpilih = jalurKN.find(p => bedahKodeProduk(p.kode).kategori === 'KHD') || cariProdukBscBab(14);
+   } else if (skorEfektif >= 35) {
+    statusKesesuaian = 'DIBAWAH';
+    prodTerpilih = cariProdukByTag('MINNA_14_16', 14);
    } else {
     statusKesesuaian = 'DIBAWAH';
-    prodTerpilih = cariProdukBscBab(skorEfektif >= 60 ? 14 : 1);
+    prodTerpilih = cariProdukBscBab(1);
    }
   } else if (WIZ_STATE.tujuanKode === 'B' && punyaSertif) {
    if (skorEfektif >= 75) {
     prodTerpilih = jalurKN.find(p => bedahKodeProduk(p.kode).kategori === 'MST' && !String(p.kode).includes('MST-LAT')) || null;
     statusKesesuaian = lolosLive ? 'MELEBIHI' : 'SESUAI';
-   } else if (skorEfektif >= 65) {
+   } else if (skorEfektif >= 50) {
     statusKesesuaian = 'DIBAWAH';
     prodTerpilih = jalurKN.find(p => String(p.kode).includes('MST-LAT')) || cariProdukByTag('MINNA_21_25', 21);
+   } else if (skorEfektif >= 35) {
+    statusKesesuaian = 'DIBAWAH';
+    prodTerpilih = cariProdukByTag('MINNA_14_16', 14);
    } else {
     statusKesesuaian = 'DIBAWAH';
-    prodTerpilih = cariProdukBscBab(skorEfektif >= 50 ? 14 : 1);
+    prodTerpilih = cariProdukBscBab(1);
    }
   } else if (babKlaim === 25 || isSertifN5) {
    if (skorEfektif >= 93) {
@@ -12465,9 +12537,13 @@
   document.getElementById('valTotalScore').innerText = '54';
   const lb = document.getElementById('lencanaBentuk');
   const ps = document.getElementById('pesanPerayaan');
+  const subPs = document.getElementById('subPesanPerayaan');
+  const btnDemo = document.getElementById('btnBalasDendamRapor');
   lb.style.background = '#dc2626'; lb.style.borderColor = '#fecaca';
   ps.innerText = '🚨 VONIS: TIDAK LOLOS! BAHAYA NGE-BLANK DI DEPAN HRD';
   ps.style.color = '#fca5a5';
+  if (subPs) subPs.innerText = 'Jangan hadapi HRD dengan blank! Ulangi simulasi ini sampai jawabanmu mengalir.';
+  if (btnDemo) { btnDemo.innerHTML = '🔁 Ulangi & Tebus Skor Merah!'; btnDemo.style.background = '#dc2626'; }
   setLingkaran('chartKosaKata', 'valKosaKata', 58);
   setLingkaran('chartBunpou', 'valBunpou', 48);
   setLingkaran('chartKelancaran', 'valKelancaran', 56);
