@@ -154,10 +154,11 @@
 
     const statusTeks = document.getElementById('statusTeksInfo');
     const micBtn = document.getElementById('tombolMicUtama');
-    const isMST = sesi.produk.includes("-MST") || sesi.produk.startsWith("MST");
+    const isMST = (sesi.produk.includes("-MST") || sesi.produk.startsWith("MST")) && !sesi.produk.includes("MST-LAT");
     const sedangBalasPenutupMST = isMST && sesi.menungguSalamPenutupMST === true;
     const statusLastTurn = (!sedangBalasPenutupMST) && (sesi.putaranSaatIni + 1 >= sesi.maxPutaran);
     let activeEngineTracker = "Belum Diketahui";
+    let lastAiBubble = null;
 
     try {
       // 1. Telinga: Deepgram STT
@@ -189,7 +190,7 @@
       tambahBubbleKN('user', teksSiswa);
 
       const typingHtml = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
-      const lastAiBubble = tambahBubbleKN('ai', typingHtml, true);
+      lastAiBubble = tambahBubbleKN('ai', typingHtml, true);
       statusTeks.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> AI Sensei menyiapkan jawaban & suara...';
 
       // 2. Otak + Mulut Terpadu (Opsi B)
@@ -286,14 +287,17 @@
 
       if (dataChat.audioContent) {
         audioPlayerKN.src = "data:audio/mp3;base64," + dataChat.audioContent;
-        audioPlayerKN.play();
         audioPlayerKN.onended = akhiriGiliran;
+        audioPlayerKN.play().catch(akhiriGiliran);
       } else {
         akhiriGiliran();
       }
 
     } catch (err) {
       console.error(err);
+      if (lastAiBubble) {
+        lastAiBubble.textContent = "⚠️ AI gagal menjawab. Silakan tekan mikrofon dan coba bicara lagi.";
+      }
       statusTeks.innerHTML = "⚠️ Koneksi terputus. Silakan coba bicara lagi.";
       kirimBlackBox("Proses AI KN", err.message, activeEngineTracker);
       resetTombolMicKN();
@@ -356,6 +360,7 @@
     if (sesiConfig.produk.includes("KHD")) {
      sapaanAwal = `こんにちは！ Simulasi "${sesiConfig.namaTema}" dimulai. Silakan tekan mikrofon untuk memulai situasi.`;
     }
+    chatHistoryKN.push({ role: "model", parts: [{ text: sapaanAwal }] });
     setTimeout(() => {
      if (window.NEEXA_SESI.aktif) tambahBubbleKN('ai', sapaanAwal);
     }, 350);
