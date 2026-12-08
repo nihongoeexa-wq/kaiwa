@@ -5654,16 +5654,28 @@
     if (MODE_PREVIEW_TANPA_SERVER) {
       return simulasiServerGASOffline(action, payload);
     }
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: action,
-        token: KAIWA_USER.token || '',
-        payload: payload
-      })
-    });
-    return await res.json();
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 22000);
+    try {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: action,
+          token: KAIWA_USER.token || '',
+          payload: payload
+        })
+      });
+      return await res.json();
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Waktu tunggu server habis (koneksi lambat/antrean padat). Silakan klik sekali lagi.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(tmr);
+    }
   }
 
   // Mesin Server Tiruan (100% Jalan Tanpa Internet/Server & Jalan di Semua HP!)
@@ -6411,8 +6423,13 @@
  }
 
  async function mulaiSesiDispatcher(elemenTombol, lewatiPengingatKurang = false) {
-  const sedangMt = await cekStatusMaintenanceFrontend('hard_start');
-  if (sedangMt) return;
+  if (!elemenTombol || window._sedangMenyiapkanRuanganKaiwa) return;
+
+  // Cek instan jika memori lokal sudah tahu sedang maintenance (tanpa nembak server 2x!)
+  if (statusMaintenanceTerakhir && statusMaintenanceTerakhir.isMaintenance === true) {
+   tampilkanModalMaintenance(statusMaintenanceTerakhir, 'hard_start');
+   return;
+  }
 
   const kodeProduk = String(elemenTombol.dataset.kode || '').trim().toUpperCase();
   const namaTema = String(elemenTombol.dataset.nama || 'Latihan Kaiwa');
@@ -6435,13 +6452,11 @@
   const hargaPenuhSesi = Number(detailLokal.hargaPenuh) || 12;
   const wajibMinimal = hargaPenuhSesi >= 30 ? 15 : biayaMasuk;
 
-  // 1. Jika saldo kurang dari syarat minimal masuk -> Blokir & tawarkan Paket Murah Rp 10.000
   if (KAIWA_USER.saldo < wajibMinimal) {
    tampilkanModalPaywallDarurat(namaTema, hargaPenuhSesi, null);
    return;
   }
 
-  // 2. Jika saldo cukup masuk TAPI kurang untuk menyelesaikan 1 sesi penuh -> Munculkan Pop-Up Pengingat Murah Rp 10.000!
   if (!lewatiPengingatKurang && KAIWA_USER.saldo < hargaPenuhSesi) {
    tampilkanModalPaywallDarurat(namaTema, hargaPenuhSesi, function() {
     mulaiSesiDispatcher(elemenTombol, true);
@@ -6449,21 +6464,26 @@
    return;
   }
 
-  // Tampilkan Pop-Up Peringatan Hatsuon pada produk MID, PRO, dan semua produk bertelinga Deepgram Nova-2
   if (apakahProdukTelingaStandarJepang(kodeProduk)) {
    const jadiLanjut = await mintaKonfirmasiTelingaJepang();
    if (!jadiLanjut) return;
   }
 
   const wrapper = elemenTombol.closest('.theme-action');
-  const suaraDipilih = wrapper.querySelector('.suara-select-dinamis').value;
-  const fotoDipilih = wrapper.querySelector('.foto-sensei-terpilih').value;
-  const peranDipilih = wrapper.querySelector('.peran-sensei-terpilih')?.value || '';
-  const bebasPotongDipilih = wrapper.querySelector('.barge-in-select-dinamis')?.value === '1';
+  const suaraDipilih = wrapper?.querySelector('.suara-select-dinamis')?.value || 'female';
+  const fotoDipilih = wrapper?.querySelector('.foto-sensei-terpilih')?.value || '';
+  const peranDipilih = wrapper?.querySelector('.peran-sensei-terpilih')?.value || '';
+  const bebasPotongDipilih = wrapper?.querySelector('.barge-in-select-dinamis')?.value === '1';
 
-  const teksAsli = elemenTombol.innerHTML;
-  elemenTombol.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyiapkan ruangan...';
+  // Simpan teks asli murni 1x saja agar tidak pernah ketimpa HTML spinner saat klik cepat!
+  if (!elemenTombol.dataset.labelAwalMurni) {
+   elemenTombol.dataset.labelAwalMurni = elemenTombol.innerHTML;
+  }
+  const teksAsliMurni = elemenTombol.dataset.labelAwalMurni;
+
+  window._sedangMenyiapkanRuanganKaiwa = true;
   elemenTombol.disabled = true;
+  elemenTombol.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyiapkan ruangan...';
 
   try {
    const data = await panggilGAS('pakaiTiket', {
@@ -6471,11 +6491,12 @@
     produk: kodeProduk
    });
 
-   if (!data.success) {
-    if (data.status === 'maintenance') {
-     tampilkanModalMaintenance(data.data || {}, 'hard_start');
+   if (!data || !data.success) {
+    if (data && data.status === 'maintenance') {
+     statusMaintenanceTerakhir = data.data || { isMaintenance: true };
+     tampilkanModalMaintenance(statusMaintenanceTerakhir, 'hard_start');
     } else {
-     alert(data.message);
+     alert((data && data.message) || 'Gagal menyiapkan ruangan.');
     }
     return;
    }
@@ -6483,7 +6504,6 @@
    KAIWA_USER.saldo = Number(data.data.saldo);
    document.getElementById('saldoTiketDisplay').innerText = KAIWA_USER.saldo;
 
-   // KUNCI PROTEKSI SESI AKTIF: Dilarang memunculkan pop-up maintenance selama percakapan s/d rapor dimuat!
    setStatusSesiAktifGlobal(true);
 
    window.NEEXA_SESI = {
@@ -6504,7 +6524,7 @@
     totalTokenSesi: 0,
     apiUsage: buatObjekApiUsageKosong(),
     historyPercakapan: ""
-    };
+   };
 
    jumlahPeringatanLayar = 0;
    sedangProsesRapor = false;
@@ -6518,9 +6538,10 @@
 
   } catch (err) {
    console.error(err);
-   alert('Gagal menghubungi server. Periksa koneksi internet Anda.');
+   alert(err.message || 'Gagal menghubungi server. Periksa koneksi internet Anda.');
   } finally {
-   elemenTombol.innerHTML = teksAsli;
+   window._sedangMenyiapkanRuanganKaiwa = false;
+   elemenTombol.innerHTML = teksAsliMurni;
    elemenTombol.disabled = false;
   }
  }
@@ -8296,10 +8317,9 @@
 
       if (hasil.success) {
         dataRiwayatLokal = hasil.data || [];
-        sinkronkanPetaKhdDanGelar(); // Hitung ulang gembok KHD, Gelar, Progres & Lencana Skor!
+        // sinkronkanPetaKhdDanGelar sudah otomatis memperbarui Gelar, Halaman Progres, & Semua Grafik Nilai (tanpa render ganda!)
+        sinkronkanPetaKhdDanGelar();
         perbaruiSemuaLencanaSkorKatalog();
-        renderSemuaGrafikNilai();
-        renderHalamanProgres();
         if (wadah) renderRiwayatCards();
 
         const elRataRata = document.getElementById('rataRataNilaiDisplay');
@@ -9177,8 +9197,13 @@
   const totTiket = Number(dataProd.hargaPenuh) || (3 + maxPut + 2);
   const peran = ambilPasanganPeranProduk(dataProd);
 
-  const petaSkor = buatPetaRiwayatPerKodeProduk();
-  const stSkor = ambilStatusSkorProduk(petaSkor, kdUpper, false);
+  // Gunakan memo cache ringan agar tidak menghitung ulang seluruh array riwayat ratusan kali saat buka katalog
+  const kunciVersiRiw = dataRiwayatLokal.length + '_' + (dataRiwayatLokal[dataRiwayatLokal.length - 1]?.idBaris || 0);
+  if (window._kunciCachePetaSkor !== kunciVersiRiw) {
+   window._objCachePetaSkor = buatPetaRiwayatPerKodeProduk();
+   window._kunciCachePetaSkor = kunciVersiRiw;
+  }
+  const stSkor = ambilStatusSkorProduk(window._objCachePetaSkor, kdUpper, false);
   const badgeSkorHTML = (stSkor && stSkor.count > 0)
    ? `<span class="score-corner-pill score-corner-abs ${kelasWarnaSkorProduk(stSkor.latestScore)}" title="Nilai terakhir: ${stSkor.latestScore}/100">${stSkor.latestScore}</span>`
    : '';
@@ -9222,11 +9247,11 @@
      <div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:6px;">Pilih Suara Tutor:</div>
      <div class="sensei-selection-container" style="display: flex; gap: 8px; margin-bottom: 10px;">
       <div class="sensei-card selected" data-peran="${escapeHtml(peran.peranWanitaAI)}" onclick="pilihSensei(this, 'female')" style="flex: 1; border: 2px solid #2b5cff; border-radius: 10px; padding: 7px 8px; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; background: #f0f4ff;">
-       <img src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/sensei%20perempuan.png" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; flex-shrink: 0;">
+       <img src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/sensei%20perempuan.png" loading="lazy" decoding="async" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; flex-shrink: 0;">
        <div class="nama-peran-tutor" style="font-size: 11.5px; font-weight: 800; color: #2b5cff;">${escapeHtml(peran.labelWanita)}</div>
       </div>
       <div class="sensei-card" data-peran="${escapeHtml(peran.peranPriaAI)}" onclick="pilihSensei(this, 'male')" style="flex: 1; border: 2px solid #e2e8f0; border-radius: 10px; padding: 7px 8px; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; background: #fff;">
-       <img src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/sensei%20laki%20laki.png" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; flex-shrink: 0;">
+       <img src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/a3548d155f1e99eede55b0239d88db73a5664ba4/sensei%20laki%20laki.png" loading="lazy" decoding="async" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; flex-shrink: 0;">
        <div class="nama-peran-tutor" style="font-size: 11.5px; font-weight: 800; color: #475569;">${escapeHtml(peran.labelPria)}</div>
       </div>
       <input type="hidden" class="suara-select-dinamis" value="female">
@@ -13220,7 +13245,7 @@
     if (!document.hidden && !isSessionActive) {
      muatDanRenderPromoSpesial();
     }
-   }, 15000);
+   }, 60000);
   }
  }
 
@@ -13250,6 +13275,9 @@
 
  function renderSemuaKartuPromoSpesial(d) {
   if (!d) return;
+  const sidikData = JSON.stringify(d);
+  if (window._sidikPromoSpesialTerakhir === sidikData) return;
+  window._sidikPromoSpesialTerakhir = sidikData;
   const wDash = document.getElementById('wadahPromoSpesialDash');
   const wTokoAtas = document.getElementById('wadahPromoSpesialTokoAtas');
   const wTokoBawah = document.getElementById('wadahPromoSpesialTokoBawah');
