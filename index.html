@@ -610,6 +610,35 @@
             min-width: 0;
             box-shadow: 0 4px 12px rgba(43, 59, 112, 0.04);
         }
+        .lp-team-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            .lp-team-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .lp-team-card-2 {
+            background: #ffffff;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: 12px;
+            min-width: 0;
+            box-shadow: 0 4px 12px rgba(43, 59, 112, 0.04);
+        }
+        .lp-team-photo-2 {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: top;
+            flex-shrink: 0;
+            border: 2px solid #e2e8f0;
+        }
         .lp-tag-blue {
             font-size: 12.5px;
             font-weight: 800;
@@ -2325,32 +2354,48 @@
 
    <!-- [6] KREDIBILITAS TIM PENYUSUN (TANPA KATA GENBA & TANPA PROFIL INDIVIDU DULU) -->
    <section>
-    <h2 class="lp-sec-title">Dirancang dari standar industri manufaktur presisi Jepang &amp; akademisi bahasa.</h2>
-    <p class="lp-sec-sub">Seluruh alur pertanyaan, studi kasus tempat kerja, dan ketegasan evaluasi disusun dari pengalaman profesional bertahun-tahun di perusahaan Jepang serta metodologi pengajaran akademik.</p>
+    <h2 class="lp-sec-title">Dirancang langsung oleh eks-pekerja Jepang, praktisi LPK, &amp; penerjemah aktif di Jepang.</h2>
+    <p class="lp-sec-sub">Bukan sekadar teori buku—seluruh skenario wawancara, standar penilaian, dan kebiasaan bicara kerja di NEEXA lahir dari pengalaman nyata di industri Jepang, kelas persiapan kandidat, hingga ruang seleksi perusahaan Jepang.</p>
 
-    <div class="lp-cards-3">
-     <div class="lp-feature-card">
-      <div>
-       <span style="display:inline-block; background:#DDF4FF; color:var(--primary); font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:10px;">PRAKTISI INDUSTRI JEPANG</span>
-       <div style="font-size:15.5px; font-weight:800; color:#0F3540; margin-bottom:6px;">5 Tahun di Industri Manufaktur &amp; Alat Berat Jepang</div>
-       <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Lahir dari 3 tahun pengalaman Eks-Magang Manufaktur &amp; 2 tahun Tokutei Ginou pada divisi pemesinan presisi (CNC) korporasi besar Jepang—memahami standar komunikasi kerja tinggi dan ekspektasi nyata perusahaan Jepang.</p>
+    <div class="lp-team-grid-2">
+     <div class="lp-team-card-2">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+       <img class="lp-team-photo-2" src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/95cb09847bcc677682d85bd0e1526e569fb76fdb/Hafidz%20Nur%20Assyifa.jpeg" alt="Hafidz Nur Assyifa" loading="lazy" />
+       <div>
+        <span style="display:inline-block; background:#DDF4FF; color:var(--primary); font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:6px;">FOUNDER &amp; PRAKTISI INDUSTRI JEPANG</span>
+        <div style="font-size:16.5px; font-weight:800; color:#0F3540;">Hafidz Nur Assyifa</div>
+        <div style="font-size:12.5px; font-weight:700; color:#0284C7; margin-top:2px;">Arsitek Sistem NEEXA • Eks-Pekerja Manufaktur Jepang (5 Tahun)</div>
+       </div>
       </div>
+      <p style="margin:0 0 12px 0; font-size:13px; color:#475569; line-height:1.6;">Berpengalaman 5 tahun bekerja langsung di industri manufaktur alat berat di Jepang—3 tahun sebagai pemagang dan 2 tahun sebagai Tokutei Ginou (SSW) pada divisi pemesinan presisi (Kikai Kakou / NC Senban)—serta 2 tahun terakhir aktif mendampingi persiapan kandidat kerja Jepang. Memahami secara nyata standar komunikasi lantai pabrik, disiplin kerja, dan celah yang paling menentukan kelulusan seleksi perusahaan Jepang.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">5 Thn Kerja di Jepang</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">JLPT N4</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">JFT-Basic A2</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">SSW Driver</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">Metodologi Instruktur Junior</span>
+      </div>
+      <a href="https://wa.me/6282230733358" target="_blank" rel="noopener noreferrer" class="btn" style="margin-top:auto; padding:11px 16px; font-size:13px; background:var(--primary); text-decoration:none;">Belajar Langsung</a>
      </div>
 
-     <div class="lp-feature-card">
-      <div>
-       <span style="display:inline-block; background:#DCFCE7; color:#15803D; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:10px;">PENGAJAR BERSERTIFIKAT N2</span>
-       <div style="font-size:15.5px; font-weight:800; color:#0F3540; margin-bottom:6px;">Pengalaman Mengajar 3+ Tahun &amp; Eks-Jepang</div>
-       <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Memetakan letak kesalahan partikel, kalimat menggantung, serta celah pelafalan yang paling sering menjatuhkan nilai kandidat Indonesia saat seleksi wawancara.</p>
+     <div class="lp-team-card-2">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+       <img class="lp-team-photo-2" src="https://raw.githubusercontent.com/nihongoeexa-wq/kaiwa/95cb09847bcc677682d85bd0e1526e569fb76fdb/Muhammad%20Taufik%20Hidayat.jpeg" alt="Muhammad Taufik Hidayat" loading="lazy" />
+       <div>
+        <span style="display:inline-block; background:#DCFCE7; color:#15803D; font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:6px;">PENGAJAR TERSERTIFIKASI &amp; PENERJEMAH</span>
+        <div style="font-size:16.5px; font-weight:800; color:#0F3540;">Muhammad Taufik Hidayat</div>
+        <div style="font-size:12.5px; font-weight:700; color:#0284C7; margin-top:2px;">Penerjemah Konstruksi (Kensetsu) di Jepang • Eks-Instruktur LPK (4 Tahun)</div>
+       </div>
       </div>
-     </div>
-
-     <div class="lp-feature-card">
-      <div>
-       <span style="display:inline-block; background:#E0E7FF; color:#3730A3; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:10px;">AKADEMISI PENDIDIKAN</span>
-       <div style="font-size:15.5px; font-weight:800; color:#0F3540; margin-bottom:6px;">Kurikulum Magister (S2) Pendidikan Bahasa Jepang</div>
-       <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Dilengkapi sistem pagar tata bahasa per bab yang presisi sehingga pembelajar dapat melatih kelancaran berbicara secara bertahap dan sistematis.</p>
+      <p style="margin:0 0 12px 0; font-size:13px; color:#475569; line-height:1.6;">Lulusan D3 Teknik Mesin dengan pengalaman 3 tahun magang di Jepang bidang Teknik Pengolahan Logam, lalu 4 tahun mengabdi sebagai instruktur tersertifikasi BNSP di LPK—membimbing JFT, SSW, Kaiwa Renshu, persiapan wawancara, hingga pengurusan dokumen keberangkatan. Kini aktif berkarier sebagai penerjemah (tsuyaku) di perusahaan konstruksi (Kensetsu) di Jepang.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">JLPT N2</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">JFT-Basic A2</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">BNSP Instruktur (KKNI III)</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">SSW Kaigo</span>
+       <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#334155; border:1px solid #E2E8F0; padding:3px 9px; border-radius:999px;">SSW Restoran</span>
       </div>
+      <a href="https://wa.me/6282230733358" target="_blank" rel="noopener noreferrer" class="btn" style="margin-top:auto; padding:11px 16px; font-size:13px; background:var(--primary); text-decoration:none;">Belajar Langsung</a>
      </div>
     </div>
    </section>
@@ -3796,7 +3841,7 @@
       <!-- Kondisi A (isAvailable === true): Di atas judul Tiket Recehan, lebar & tinggi persis 1 kotak paket satuan! -->
       <div id="wadahPromoSpesialTokoAtas" style="display: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px;"></div>
 
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0 0 12px 0;">🎫 Tiket Recehan (Harian &amp; Coba Fitur)</h3>
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0 0 12px 0;">🎫 Paket Cepat (Harian &amp; Siap Mensetsu)</h3>
       <div id="wadahTokoSatuan" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 26px;">
        <p style="font-size: 13px; color: #94a3b8;">Memuat daftar harga...</p>
       </div>
@@ -5091,7 +5136,7 @@
      <!-- Kartu Utama Rp 10.000 -->
      <div class="offer-top-card-10k">
       <span style="display:inline-block; background:#2563EB; color:#fff; font-size:10px; font-weight:800; padding:2px 9px; border-radius:99px; margin-bottom:5px;">⚡ PAKET PALING RINGAN</span>
-      <div style="font-size:13px; font-weight:800; color:#0F3540;">Darurat Coba Mental</div>
+      <div style="font-size:13px; font-weight:800; color:#0F3540;">Tes Mental Kilat</div>
       <div style="font-size:23px; font-weight:900; color:var(--primary); margin:2px 0;">Rp 10.000</div>
       <div style="font-size:12px; font-weight:800; color:#0284C7; margin-bottom:10px;">
        🎫 70 + <span id="angkaBonusBtn10rb">10</span> Bonus = <strong id="angkaTotal10rbPop" style="color:#15803D;">80 Tiket</strong>
@@ -12453,12 +12498,12 @@
   if (elBadge) { elBadge.innerText = '🔴 Promo Spesial PRE-APP LAUNCH'; elBadge.style.background = '#ef4444'; }
 
   const mockPaket = [
-   { kode:'PKT_70', kategori:'SATUAN', nama:'⚡ Darurat Coba Mental', tiket:70, hargaCoret:35000, hargaAktif:10000, persenHemat:71, badge:'Pintu Masuk', deskripsi:'Penyelamat cepat untuk tes 1x simulasi wawancara atau perbaiki skor merahmu hari ini.', linkLynk:'https://lynk.id/neexa_system' },
-   { kode:'PKT_145', kategori:'SATUAN', nama:'🛡️ Latihan Mingguan', tiket:145, hargaCoret:72500, hargaAktif:20000, persenHemat:72, badge:'Standar', deskripsi:'Cukup untuk latihan beberapa bab dasar tanpa tambahan kuota ekstra besar.', linkLynk:'https://lynk.id/neexa_system' },
+   { kode:'PKT_70', kategori:'SATUAN', nama:'⚡ Tes Mental Kilat', tiket:70, hargaCoret:35000, hargaAktif:10000, persenHemat:71, badge:'Pintu Masuk', deskripsi:'Penyelamat cepat untuk tes 1x simulasi wawancara atau perbaiki skor merahmu hari ini.', linkLynk:'https://lynk.id/neexa_system' },
+   { kode:'PKT_145', kategori:'SATUAN', nama:'🛡️ Rutin Anti-Grogi', tiket:145, hargaCoret:72500, hargaAktif:20000, persenHemat:72, badge:'Standar', deskripsi:'Cukup untuk latihan beberapa bab dasar tanpa tambahan kuota ekstra besar.', linkLynk:'https://lynk.id/neexa_system' },
    { kode:'PKT_450', kategori:'SATUAN', nama:'🔥 Fokus Lolos Mensetsu', tiket:450, hargaCoret:250000, hargaAktif:50000, persenHemat:80, badge:'👑 PALING UNTUNG (+100 Tiket Ekstra)', deskripsi:'Pilihan utama kandidat siap kerja! Jauh lebih murah per tiket untuk gempur simulasi HRD & Hatsuon berkali-kali.', linkLynk:'https://lynk.id/neexa_system' },
-   { kode:'PKT_2250', kategori:'BULANAN', nama:'🗣️ Anti-Kaku Bicara (1 Bulan)', tiket:2250, hargaCoret:1125000, hargaAktif:225000, persenHemat:80, badge:'2-3x Sesi / Hari', deskripsi:'Rutin melatih telinga & mulut setiap hari pulang LPK agar tidak nge-blank saat ditanya spontan.', linkLynk:'https://lynk.id/neexa_system' },
-   { kode:'PKT_5200', kategori:'BULANAN', nama:'⏳ Persiapan Menengah (2,5 Bulan)', tiket:5200, hargaCoret:2600000, hargaAktif:590000, persenHemat:77, badge:'Paket Menengah', deskripsi:'Kuota latihan menengah untuk penguatan bertahap sebelum masuk masa seleksi wawancara.', linkLynk:'https://lynk.id/neexa_system' },
-   { kode:'PKT_9000', kategori:'BULANAN', nama:'💼 Garansi Mental Mensetsu & Terbang', tiket:9000, hargaCoret:4500000, hargaAktif:650000, persenHemat:86, badge:'⭐ TERLARIS (Tambah 60rb Dapat +3.800 Tiket!)', deskripsi:'Cuma selisih Rp 60rb dari paket menengah, kuota hampir 2x lipat! Bebas gembleng semua bidang wawancara sampai kontrak kerja.', linkLynk:'https://lynk.id/neexa_system' }
+   { kode:'PKT_2250', kategori:'BULANAN', nama:'🗣️ Anti-Kaku & Lancar Kaiwa', tiket:2250, hargaCoret:1125000, hargaAktif:225000, persenHemat:80, badge:'2-3x Sesi / Hari', deskripsi:'Rutin melatih telinga & mulut setiap hari pulang LPK agar tidak nge-blank saat ditanya spontan.', linkLynk:'https://lynk.id/neexa_system' },
+   { kode:'PKT_5200', kategori:'BULANAN', nama:'⏳ Paket Gempur SSW & Magang', tiket:5200, hargaCoret:2600000, hargaAktif:590000, persenHemat:77, badge:'Paket Gempur', deskripsi:'Kuota latihan menengah untuk penguatan bertahap sebelum masuk masa seleksi wawancara.', linkLynk:'https://lynk.id/neexa_system' },
+   { kode:'PKT_9000', kategori:'BULANAN', nama:'💼 Paket All-In Siap Terbang', tiket:9000, hargaCoret:4500000, hargaAktif:650000, persenHemat:86, badge:'⭐ TERLARIS (Tambah 60rb Dapat +3.800 Tiket!)', deskripsi:'Cuma selisih Rp 60rb dari paket gempur, kuota hampir 2x lipat! Bebas gembleng semua bidang wawancara sampai kontrak kerja.', linkLynk:'https://lynk.id/neexa_system' }
   ];
 
   const wSat = document.getElementById('wadahTokoSatuan');
@@ -13361,6 +13406,8 @@
   const sisa = Math.max(0, Number(d.remainingQuota) || 0);
   const total = Math.max(1, Number(d.totalQuota) || 100);
   const persenSisa = Math.min(100, Math.max(0, Math.round((sisa / total) * 100)));
+  const terjual = Math.max(0, total - sisa);
+  const persenTerjual = Math.min(100, Math.max(0, Math.round((terjual / total) * 100)));
   const jmlTiketFmt = Number(d.ticketAmount || 0).toLocaleString('id-ID');
   const urlAman = escapeHtml(d.checkoutUrl || 'https://lynk.id');
   const subAman = escapeHtml(d.subtitle || 'Promo Spesial Terbatas');
@@ -13375,13 +13422,20 @@
     wDash.innerHTML = `
      <div class="special-promo-dash-card">
       <div style="flex: 1.4; min-width: 230px;">
-       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-        <span class="ruby-promo-title" style="font-size:20px; color:#991b1b;">${JUDUL_RUBY_PROMO_WAJIB}</span>
-        <span style="background:#dc2626; color:#ffffff; font-size:10.5px; font-weight:900; padding:3px 9px; border-radius:20px;">🔥 Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
+       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <span style="background:#dc2626; color:#ffffff; font-size:10.5px; font-weight:900; padding:3px 9px; border-radius:20px;">🔥 KHUSUS 100 ORANG PERTAMA</span>
+        <span style="background:#fef08a; color:#854d0e; font-size:10.5px; font-weight:900; padding:3px 9px; border-radius:20px;">HEMAT 93%</span>
        </div>
-       <div style="font-size:14px; font-weight:800; color:var(--text-main);">${subAman} • <span style="color:#0284c7;">🎫 ${jmlTiketFmt} Tiket</span></div>
-       ${deskAman ? `<div style="font-size:11.5px; color:#78350f; margin-top:2px;">${deskAman}</div>` : ''}
-       <div class="sp-quota-track" style="max-width:280px;"><div class="sp-quota-fill" style="width:${persenSisa}%;"></div></div>
+       <div style="font-size:10.5px; font-weight:800; color:#b45309; letter-spacing:1px; margin-bottom:2px;">特別な割引</div>
+       <div style="font-size:20px; font-weight:900; color:var(--text-main); margin-bottom:4px;">PASS BEBAS LATIHAN — ${jmlTiketFmt} TIKET</div>
+       <div style="display:inline-block; background:linear-gradient(90deg,#dbeafe,#fef3c7); color:#1d4ed8; border:1px solid #bfdbfe; font-size:12px; font-weight:900; padding:3px 10px; border-radius:999px; margin-bottom:6px;">Cuma Rp39 / tiket!</div>
+       <div style="font-size:12px; color:#475569; line-height:1.5; margin-bottom:10px;">Bayar sekali, bebas gempur Telepon Live HRD AI &amp; Kaiwa sampai lolos tanpa takut kehabisan tiket. Begitu 100 slot penuh, promo ini ditutup permanen!</div>
+       <div style="max-width:280px;">
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:#92400e; margin-bottom:3px;">
+         <span>Terjual: ${terjual}/${total}</span><span>Sisa ${sisa} Slot</span>
+        </div>
+        <div class="sp-quota-track"><div class="sp-quota-fill" style="width:${persenTerjual}%;"></div></div>
+       </div>
       </div>
 
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
@@ -13389,9 +13443,12 @@
         <div style="font-size:11.5px; color:#94a3b8; text-decoration:line-through; font-weight:700;">${hrgCoretAman}</div>
         <div style="font-size:20px; font-weight:900; color:#dc2626; line-height:1.1;">${hrgPromoAman}</div>
        </div>
-       <button type="button" onclick="bukaTab('toko')" class="btn" style="width:auto; padding:11px 18px; font-size:13px; background:#dc2626; white-space:nowrap;">
-        Ambil Promo &rarr;
-       </button>
+       <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+        <button type="button" onclick="bukaTab('toko')" class="btn" style="width:auto; padding:11px 18px; font-size:13px; background:#dc2626; white-space:nowrap;">
+         ⚡ Amankan 5.000 Tiket Sekarang
+        </button>
+        <div style="font-size:10px; color:#64748b; text-align:center;">Sekali bayar (bukan langganan) • QRIS / E-Wallet / VA • Tiket masuk otomatis</div>
+       </div>
       </div>
      </div>
     `;
@@ -13412,18 +13469,18 @@
      <div style="background:linear-gradient(180deg, #fffbeb 0%, #ffffff 65%); border:2.5px solid #f59e0b; border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(245,158,11,0.14); max-width:320px;">
       <div>
        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-        <span style="font-size:10px; font-weight:900; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:3px 9px; border-radius:8px;">🔥 Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
-        <span style="font-size:10px; font-weight:800; background:#fef08a; color:#854d0e; padding:3px 8px; border-radius:8px;">TERBATAS</span>
+        <span style="font-size:10px; font-weight:900; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:3px 9px; border-radius:8px;">🔥 KHUSUS 100 ORANG PERTAMA</span>
+        <span style="font-size:10px; font-weight:800; background:#fef08a; color:#854d0e; padding:3px 8px; border-radius:8px;">HEMAT 93%</span>
        </div>
-       <h4 class="ruby-promo-title" style="margin:0 0 4px 0; font-size:21px; color:var(--text-main);">${JUDUL_RUBY_PROMO_WAJIB}</h4>
-       <div style="font-size:13px; font-weight:800; color:#334155; margin-bottom:4px;">${subAman}</div>
-       <div style="font-size:19px; font-weight:900; color:#0284c7; margin-bottom:8px; letter-spacing:-0.2px;">🎫 ${jmlTiketFmt} Tiket</div>
-       <p style="margin:0 0 10px 0; font-size:11px; color:#64748b; line-height:1.42;">${deskAman || 'Penawaran khusus kuota terbatas!'}</p>
+       <div style="font-size:10px; font-weight:800; color:#b45309; letter-spacing:1px; margin-bottom:2px;">特別な割引</div>
+       <h4 style="margin:0 0 4px 0; font-size:21px; color:var(--text-main);">PASS BEBAS LATIHAN — ${jmlTiketFmt} TIKET</h4>
+       <div style="display:inline-block; background:linear-gradient(90deg,#dbeafe,#fef3c7); color:#1d4ed8; border:1px solid #bfdbfe; font-size:12px; font-weight:900; padding:3px 10px; border-radius:999px; margin-bottom:8px;">Cuma Rp39 / tiket!</div>
+       <p style="margin:0 0 10px 0; font-size:11px; color:#64748b; line-height:1.42;">Bayar sekali, bebas gempur Telepon Live HRD AI &amp; Kaiwa sampai lolos tanpa takut kehabisan tiket. Begitu 100 slot penuh, promo ini ditutup permanen!</p>
        <div style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:#92400e;">
-         <span>Kuota Tersedia</span><span>Sisa ${sisa}/${Number(d.totalQuota) || 0}</span>
+         <span>Terjual: ${terjual}/${total}</span><span>Sisa ${sisa} Slot</span>
         </div>
-        <div class="sp-quota-track"><div class="sp-quota-fill" style="width:${persenSisa}%;"></div></div>
+        <div class="sp-quota-track"><div class="sp-quota-fill" style="width:${persenTerjual}%;"></div></div>
        </div>
       </div>
       <div>
@@ -13432,8 +13489,9 @@
         <div style="font-size:22px; font-weight:900; color:#dc2626;">${hrgPromoAman}</div>
        </div>
        <button class="btn" data-url="${urlAman}" data-nama="${subAman}" onclick="beliPaketLynk(this)" style="padding:11px; font-size:13px; background:#dc2626;">
-        <i class="fas fa-bolt"></i> Beli Sekarang
+        ⚡ Amankan 5.000 Tiket Sekarang
        </button>
+       <div style="font-size:10px; color:#64748b; text-align:center; margin-top:6px;">Sekali bayar (bukan langganan) • QRIS / E-Wallet / VA • Tiket masuk otomatis</div>
       </div>
      </div>
     `;
