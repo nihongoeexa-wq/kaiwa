@@ -769,32 +769,41 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <title>Ruang Curhat Bahasa Jepang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
   <style>
     /* =====================================================================
-       DESIGN TOKENS — BERSIH, HANGAT, NETRAL & RINGAN DI BROWSER WHATSAPP
+       DESIGN TOKENS — NEEXA V2 GAYA A (CERIA, TAKTIL 3D & MOBILE-FIRST)
     ===================================================================== */
     :root {
-      --bg-page: #F4F8FC;
+      --bg-canvas: #F4F9FD;
       --bg-card: #FFFFFF;
-      --border-soft: #DCE8F4;
-      --border-focus: #2E8EE6;
+      --border-card: #D8E8F6;
+      --border-card-b: #C8DFEF;
       --text-main: #1E3D65;
-      --text-muted: #5F7793;
-      --btn-primary: #2E8EE6;
-      --btn-primary-hover: #247ED1;
-      --btn-primary-shadow: #1D6AB3;
-      --btn-secondary: #EEF5FC;
-      --btn-secondary-hover: #E2EEF9;
-      --btn-secondary-border: #CFE0F2;
-      --accent-soft: #EBF5FF;
-      --danger: #D94854;
+      --text-muted: #647D99;
+
+      --blue-main: #3B9EE8;
+      --blue-hover: #2F92DC;
+      --blue-dark: #257DC0;
+      --blue-soft: #EBF6FF;
+
+      --sec-bg: #F4F9FD;
+      --sec-hover: #E8F3FC;
+      --sec-border: #CFE2F3;
+      --sec-dark: #B9D4EC;
+
+      --green-main: #22C55E;
+      --green-bg: #ECFDF3;
+      --green-border: #A7F3D0;
+      --green-text: #15803D;
+
+      --danger-main: #E11D48;
       --danger-bg: #FFF1F2;
-      --success: #18864B;
-      --success-bg: #ECFDF3;
-      --radius-card: 20px;
-      --radius-input: 14px;
-      --radius-btn: 14px;
+      --danger-border: #FDA4AF;
+
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #B45309;
     }
 
     * {
@@ -809,50 +818,54 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg-page);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(153, 202, 234, 0.22) 0%, transparent 36%),
+        radial-gradient(circle at 92% 88%, rgba(59, 158, 232, 0.10) 0%, transparent 38%);
       color: var(--text-main);
       line-height: 1.55;
       min-height: 100vh;
       padding: 18px 14px 48px;
-      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 560px;
+      max-width: 540px;
       margin: 0 auto;
     }
 
     /* =====================================================================
-       TRANSISI HALAMAN (SPA TANPA RELOAD)
+       SPA HALAMAN & TRANSISI
     ===================================================================== */
     .page {
       display: none;
-      animation: pageFadeIn 0.28s ease;
+      animation: pageFade 0.26s ease;
     }
     .page.active {
       display: block;
     }
-    @keyframes pageFadeIn {
+    @keyframes pageFade {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     /* =====================================================================
-       KARTU UTAMA & HEADER
+       KARTU TAKTIL NEEXA V2 GAYA A
     ===================================================================== */
     .card {
       background: var(--bg-card);
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-card);
+      border: 2px solid var(--border-card);
+      border-bottom: 4px solid var(--border-card-b);
+      border-radius: 22px;
       padding: 22px 18px;
-      box-shadow: 0 4px 18px rgba(30, 61, 101, 0.04);
+      box-shadow: 0 4px 16px rgba(30, 61, 101, 0.04);
     }
 
     @media (min-width: 480px) {
       .card {
-        padding: 28px 26px;
+        padding: 26px 24px;
       }
     }
 
@@ -862,31 +875,32 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     .hero-title {
-      font-size: 1.48rem;
-      font-weight: 800;
+      font-size: 1.5rem;
+      font-weight: 900;
       color: var(--text-main);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       margin-bottom: 6px;
     }
 
     .hero-subtitle {
       font-size: 0.92rem;
+      font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .pill-badge {
       display: inline-block;
-      background: var(--accent-soft);
-      color: var(--btn-primary);
-      border: 1px solid #CBE4FA;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1.5px solid #C6E2FA;
       font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 14px;
+      font-weight: 800;
+      padding: 5px 14px;
       border-radius: 999px;
     }
 
-    /* Header Langkah (Halaman 2 & 3) */
+    /* Header Langkah Halaman 2 & 3 */
     .step-header {
       display: flex;
       align-items: center;
@@ -900,43 +914,47 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: var(--btn-secondary);
+      background: var(--sec-bg);
       color: var(--text-main);
-      border: 1.5px solid var(--btn-secondary-border);
-      border-radius: 10px;
+      border: 2px solid var(--sec-border);
+      border-bottom: 3px solid var(--sec-dark);
+      border-radius: 12px;
       padding: 7px 12px;
       font-family: inherit;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.08s ease;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
     }
-    .btn-back:hover { background: var(--btn-secondary-hover); }
-    .btn-back:active { transform: translateY(1px); }
+    .btn-back:hover { background: var(--sec-hover); }
+    .btn-back:active {
+      transform: translateY(1.5px);
+      border-bottom-width: 1.5px;
+    }
 
     .step-indicator {
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.82rem;
+      font-weight: 800;
       color: var(--text-muted);
     }
 
     .path-badge {
       display: inline-block;
-      background: var(--accent-soft);
-      color: var(--btn-primary);
-      border: 1px solid #CBE4FA;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 12px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1.5px solid #C6E2FA;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 13px;
       border-radius: 999px;
       margin-bottom: 18px;
     }
 
     /* =====================================================================
-       FORM FIELD, LABEL, KETERANGAN DI LUAR KOTAK & PLACEHOLDER
+       FORM FIELD, LABEL & INPUT
     ===================================================================== */
     .field-group {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .field-label-row {
@@ -944,7 +962,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       flex-wrap: wrap;
     }
 
@@ -956,24 +974,27 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     .tag-req {
       font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--danger);
+      font-weight: 800;
+      color: var(--danger-main);
       background: var(--danger-bg);
-      padding: 2px 8px;
+      border: 1px solid var(--danger-border);
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
     .tag-opt {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-muted);
-      background: var(--btn-secondary);
-      padding: 2px 8px;
+      background: var(--sec-bg);
+      border: 1px solid var(--sec-border);
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
     .field-helper {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 9px;
       line-height: 1.5;
@@ -984,17 +1005,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       width: 100%;
       font-family: inherit;
       font-size: 0.94rem;
+      font-weight: 600;
       color: var(--text-main);
       background: #FAFCFF;
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-input);
-      padding: 13px 14px;
-      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      border: 2px solid var(--border-card);
+      border-radius: 15px;
+      padding: 12px 14px;
       outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .text-area {
-      min-height: 118px;
+      min-height: 115px;
       resize: vertical;
       line-height: 1.55;
     }
@@ -1005,70 +1027,62 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     .text-input::placeholder,
     .text-area::placeholder {
-      color: #95AAC2;
-      font-style: italic;
+      color: #93A9C1;
+      font-weight: 600;
     }
 
     .text-input:focus,
     .text-area:focus {
       background: #FFFFFF;
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3.5px rgba(46, 142, 230, 0.14);
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3.5px rgba(59, 158, 232, 0.16);
     }
 
     .field-error {
-      border-color: var(--danger) !important;
+      border-color: var(--danger-main) !important;
       background: var(--danger-bg) !important;
     }
 
     /* Sub-kartu Identitas & Kontak Opsional */
     .contact-subcard {
       background: #F8FBFF;
-      border: 1.5px dashed #C8DFEF;
-      border-radius: 16px;
+      border: 2px dashed #C8DFEF;
+      border-radius: 18px;
       padding: 16px 15px 6px;
       margin-bottom: 20px;
     }
 
-    .contact-note {
-      background: #EBF5FF;
-      border-left: 3.5px solid var(--btn-primary);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
+    .contact-subcard-title {
+      font-size: 0.9rem;
+      font-weight: 900;
       color: var(--text-main);
-      line-height: 1.5;
-      margin: 4px 0 16px;
+      margin-bottom: 12px;
     }
 
-    .reassurance-box {
-      display: none;
-      background: var(--accent-soft);
-      border: 1.5px solid #CBE4FA;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .contact-note {
+      background: var(--blue-soft);
+      border-left: 4px solid var(--blue-main);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
       color: var(--text-main);
-      margin-bottom: 20px;
-      line-height: 1.55;
-    }
-    .reassurance-box.show {
-      display: block;
+      line-height: 1.5;
+      margin: 4px 0 14px;
     }
 
     /* =====================================================================
-       PILIHAN RADIO & CHECKBOX (RAMAH JEMPOL HP)
+       PILIHAN RADIO & CHECKBOX (TAKTIL RAMAH JEMPOL)
     ===================================================================== */
     .q-block {
-      margin-bottom: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1.5px dashed #E4EEF8;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed #E5F0FA;
     }
     .q-block:last-of-type {
       border-bottom: none;
       padding-bottom: 4px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .q-title-row {
@@ -1089,10 +1103,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     .counter-pill {
       flex-shrink: 0;
       font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--btn-primary);
-      background: var(--accent-soft);
-      border: 1px solid #CBE4FA;
+      font-weight: 800;
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      border: 1.5px solid #C6E2FA;
       padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1109,22 +1123,28 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       align-items: flex-start;
       gap: 11px;
       padding: 12px 14px;
-      background: #FAFCFF;
-      border: 1.5px solid var(--border-soft);
-      border-radius: 13px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-card);
+      border-bottom: 3px solid var(--border-card-b);
+      border-radius: 15px;
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
       user-select: none;
     }
 
     .opt-item:hover {
-      border-color: #B4D4F2;
-      background: #F4F9FF;
+      border-color: #B4D7F4;
+      background: #F8FCFF;
+    }
+
+    .opt-item:active {
+      transform: translateY(1px);
     }
 
     .opt-item.selected {
-      border-color: var(--btn-primary);
-      background: #EBF5FF;
+      border-color: var(--blue-main);
+      border-bottom-color: var(--blue-dark);
+      background: var(--blue-soft);
     }
 
     .opt-item input[type="radio"],
@@ -1132,31 +1152,30 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       width: 19px;
       height: 19px;
       margin-top: 2px;
-      accent-color: var(--btn-primary);
+      accent-color: var(--blue-main);
       flex-shrink: 0;
       cursor: pointer;
     }
 
     .opt-text {
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-main);
       line-height: 1.45;
     }
 
-    /* Input Tambahan "Lainnya (tulis sendiri)" */
     .other-wrap {
       display: none;
       margin-top: 8px;
       padding-left: 6px;
-      animation: pageFadeIn 0.2s ease;
+      animation: pageFade 0.18s ease;
     }
     .other-wrap.visible {
       display: block;
     }
 
     /* =====================================================================
-       TOMBOL AKSI UTAMA & SEKUNDER
+       TOMBOL 3D CHUNKY NEEXA V2 GAYA A (BORDER-BOTTOM 4PX, TEKAN TURUN 2PX)
     ===================================================================== */
     .btn-stack {
       display: flex;
@@ -1165,48 +1184,48 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       margin-top: 8px;
     }
 
-    .btn {
+    .btn-3d {
       width: 100%;
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 800;
-      padding: 14px 18px;
-      border-radius: var(--radius-btn);
+      padding: 13px 18px;
+      border-radius: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.08s ease;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
       user-select: none;
     }
 
     .btn-primary {
-      background: var(--btn-primary);
+      background: var(--blue-main);
       color: #FFFFFF;
-      border: 1.5px solid var(--btn-primary-shadow);
-      box-shadow: 0 3px 0 var(--btn-primary-shadow);
+      border: 2px solid var(--blue-dark);
+      border-bottom: 4px solid var(--blue-dark);
     }
-    .btn-primary:hover { background: var(--btn-primary-hover); }
-    .btn-primary:active {
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-primary:active:not(:disabled) {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--btn-primary-shadow);
+      border-bottom-width: 2px;
     }
 
     .btn-secondary {
-      background: var(--btn-secondary);
+      background: var(--sec-bg);
       color: var(--text-main);
-      border: 1.5px solid var(--btn-secondary-border);
-      box-shadow: 0 2px 0 var(--btn-secondary-border);
+      border: 2px solid var(--sec-border);
+      border-bottom: 4px solid var(--sec-dark);
     }
-    .btn-secondary:hover { background: var(--btn-secondary-hover); }
-    .btn-secondary:active {
-      transform: translateY(1.5px);
-      box-shadow: 0 0.5px 0 var(--btn-secondary-border);
+    .btn-secondary:hover:not(:disabled) { background: var(--sec-hover); }
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
 
-    .btn:disabled {
-      opacity: 0.68;
+    .btn-3d:disabled {
+      opacity: 0.65;
       cursor: not-allowed;
       transform: none;
     }
@@ -1221,87 +1240,185 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       animation: spin 0.7s linear infinite;
       display: none;
     }
-    .btn.loading .spinner { display: inline-block; }
+    .btn-3d.loading .spinner { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* =====================================================================
-       HALAMAN TERIMA KASIH & PANEL PENGEMBANG (KHUSUS SAAT SCRIPT_URL KOSONG)
+       HALAMAN TERIMA KASIH
     ===================================================================== */
     .thanks-box {
       text-align: center;
-      padding: 10px 4px;
+      padding: 8px 4px;
     }
 
     .thanks-icon {
-      width: 62px;
-      height: 62px;
+      width: 66px;
+      height: 66px;
       margin: 0 auto 14px;
       border-radius: 50%;
-      background: var(--success-bg);
-      color: var(--success);
-      border: 2px solid #B7EBC9;
+      background: var(--green-bg);
+      color: var(--green-main);
+      border: 2.5px solid var(--green-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
-      font-weight: 800;
+      font-size: 2rem;
+      font-weight: 900;
     }
 
     .thanks-title {
-      font-size: 1.32rem;
-      font-weight: 800;
+      font-size: 1.36rem;
+      font-weight: 900;
       margin-bottom: 8px;
+      color: var(--text-main);
     }
 
     .thanks-desc {
       font-size: 0.92rem;
+      font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       line-height: 1.6;
     }
 
-    /* Panel Pengembang Lipat */
-    .dev-panel {
-      margin-top: 22px;
-      border: 1.5px dashed #B5CEE8;
-      border-radius: 16px;
-      background: #F8FBFF;
-      overflow: hidden;
-      text-align: left;
+    .reassurance-box {
+      display: none;
+      background: var(--blue-soft);
+      border: 2px solid #C6E2FA;
+      border-radius: 15px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+    .reassurance-box.show {
+      display: block;
     }
 
-    .dev-panel summary {
-      padding: 13px 16px;
-      font-size: 0.84rem;
+    /* =====================================================================
+       PANEL SETUP PENGEMBANG (HANYA MUNCUL JIKA SCRIPT_URL === "")
+    ===================================================================== */
+    .dev-trigger-wrap {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .dev-trigger-btn {
+      background: transparent;
+      border: 1.5px dashed #B5CEE8;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
       font-weight: 800;
-      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      list-style: none;
+      transition: all 0.15s ease;
+    }
+    .dev-trigger-btn:hover {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-color: var(--blue-main);
+    }
+
+    .dev-panel {
+      display: none;
+      margin-top: 16px;
+      background: #FFFFFF;
+      border: 2px dashed #99C5EB;
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: left;
+      animation: pageFade 0.22s ease;
+    }
+    .dev-panel.open {
+      display: block;
+    }
+
+    .dev-panel-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-    .dev-panel summary::-webkit-details-marker { display: none; }
-
-    .dev-body {
-      padding: 0 16px 16px;
-      border-top: 1px solid #E1ECF7;
+      gap: 8px;
     }
 
-    .dev-note {
-      font-size: 0.78rem;
+    .dev-panel-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--text-muted);
-      margin: 12px 0;
-      line-height: 1.55;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .dev-step {
+      background: #F8FBFF;
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dev-step-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .url-warning {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--warn-text);
+      line-height: 1.45;
+    }
+    .url-warning.show {
+      display: block;
+    }
+
+    .btn-force-dl {
+      margin-top: 8px;
+      background: #FFFFFF;
+      color: var(--warn-text);
+      border: 1.5px solid #F59E0B;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-force-dl:hover {
+      background: #FEF3C7;
+    }
+
+    .preview-table-box {
+      display: none;
+      margin-bottom: 14px;
+    }
+    .preview-table-box.show {
+      display: block;
     }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
       background: #FFFFFF;
-      margin-bottom: 12px;
     }
 
     table.preview-table {
@@ -1311,7 +1428,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
     table.preview-table th,
     table.preview-table td {
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-bottom: 1px solid #EDF3F9;
       text-align: left;
       vertical-align: top;
@@ -1319,44 +1436,30 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     table.preview-table th {
       background: #F2F7FC;
       color: var(--text-muted);
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       width: 34%;
     }
     table.preview-table td {
       color: var(--text-main);
+      font-weight: 600;
       word-break: break-word;
     }
 
-    .steps-list {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      padding-left: 18px;
-      margin-top: 10px;
-      line-height: 1.6;
-    }
-    .steps-list code {
-      background: #E8F2FC;
-      color: var(--text-main);
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 0.74rem;
-    }
-
     /* =====================================================================
-       TOAST NOTIFIKASI SOPAN (PENGGANTI ALERT)
+       TOAST NOTIFIKASI (PENGGANTI ALERT)
     ===================================================================== */
     .toast {
       position: fixed;
       left: 50%;
       bottom: 20px;
       transform: translateX(-50%) translateY(24px);
-      background: #1E3D65;
+      background: var(--text-main);
       color: #FFFFFF;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 11px 18px;
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 8px 24px rgba(30, 61, 101, 0.24);
       opacity: 0;
       pointer-events: none;
@@ -1375,29 +1478,29 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <main class="container">
 
     <!-- ===================================================================
-         HALAMAN 1: PEMBUKA (NETRAL, TANPA MENGARAHKAN KE APLIKASI/HP)
+         HALAMAN 1: PEMBUKA (NETRAL, TANPA MENGARAHKAN KE HP/APLIKASI)
     ==================================================================== -->
-    <section id="page-1" class="page">
+    <section id="page-1" class="page active">
       <div class="card">
         <header class="hero-header">
           <h1 class="hero-title">Ruang Curhat Bahasa Jepang</h1>
-          <p class="hero-subtitle">Tempat bebas berbagi cerita perjalanan belajar bahasa Jepangmu</p>
-          <span class="pill-badge">Gratis • Tanpa Daftar • Boleh Anonim</span>
+          <p class="hero-subtitle">Gratis, tanpa daftar, dan tidak wajib tulis nama.</p>
+          <span class="pill-badge">Bebas Bercerita • Boleh Anonim</span>
         </header>
 
-        <!-- Input 1: Ruang Curhat (Wajib) -->
+        <!-- Pertanyaan 1: Ruang Curhat (Wajib) -->
         <div class="field-group">
           <div class="field-label-row">
             <label for="input-curhat" class="field-label">Ruang Curhat</label>
             <span class="tag-req">Wajib</span>
           </div>
           <p class="field-helper">
-            Ceritakan apa saja soal belajar bahasa Jepangmu — keluh kesah, kendala, pengalaman seru, hal menyebalkan, baik maupun buruk.
+            Ceritakan apa saja soal belajar bahasa Jepangmu — keluh kesah, kendala, pengalaman seru, hal menyebalkan, baik maupun buruk
           </p>
-          <textarea id="input-curhat" class="text-area auto-clear-ph" data-ph="Contoh: Bahasa Jepang sangat sulit, kosakata dan kanji tidak hafal-hafal padahal sudah sering diulang..." placeholder=""></textarea>
+          <textarea id="input-curhat" class="text-area auto-clear-ph" data-ph="Contoh: Bahasa Jepang susah banget, kosakata dan kanji cepat lupa padahal sudah diulang berkali-kali..." placeholder="Contoh: Bahasa Jepang susah banget, kosakata dan kanji cepat lupa padahal sudah diulang berkali-kali..."></textarea>
         </div>
 
-        <!-- Input 2: Keinginan / Harapan (Opsional) -->
+        <!-- Pertanyaan 2: Keinginan / Harapan (Opsional) -->
         <div class="field-group">
           <div class="field-label-row">
             <label for="input-keinginan" class="field-label">Keinginan / Harapan</label>
@@ -1406,53 +1509,56 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <p class="field-helper">
             Kalau boleh bebas berharap, kamu ingin ada hal atau bantuan seperti apa biar belajar bahasa Jepang jadi lebih mudah dan semangat?
           </p>
-          <textarea id="input-keinginan" class="text-area compact auto-clear-ph" data-ph="Contoh: Pengen ada cara latihan yang nggak bikin ngantuk, atau teman latihan ngomong biar nggak kaku..." placeholder=""></textarea>
+          <textarea id="input-keinginan" class="text-area compact auto-clear-ph" data-ph="Contoh: Pengen ada teman latihan ngomong biar nggak kaku, atau cara belajar santai 5 menit sehari yang nggak bikin ngantuk..." placeholder="Contoh: Pengen ada teman latihan ngomong biar nggak kaku, atau cara belajar santai 5 menit sehari yang nggak bikin ngantuk..."></textarea>
         </div>
 
         <!-- Sub-kartu Identitas & Kontak (Opsional) -->
         <div class="contact-subcard">
-          <!-- Input 3: Nama / Panggilan (Opsional) -->
-          <div class="field-group" style="margin-bottom: 14px;">
+          <div class="contact-subcard-title">Identitas &amp; Kontak (Opsional)</div>
+
+          <div class="field-group" style="margin-bottom: 12px;">
             <div class="field-label-row">
-              <label for="input-nama" class="field-label">Nama / Panggilan</label>
-              <span class="tag-opt">Opsional</span>
+              <label for="input-nama" class="field-label">Nama / Panggilan (Opsional)</label>
             </div>
-            <input id="input-nama" type="text" class="text-input auto-clear-ph" data-ph="Boleh dikosongkan jika ingin tetap anonim" placeholder="" autocomplete="off">
+            <input id="input-nama" type="text" class="text-input auto-clear-ph" data-ph="Boleh dikosongkan jika ingin anonim" placeholder="Boleh dikosongkan jika ingin anonim" autocomplete="off">
           </div>
 
           <div class="contact-note">
-            Ingin curhatan atau kendalamu dibalas dengan saran &amp; solusi? Kamu boleh isi <strong>Nomor WhatsApp</strong>, <strong>Email</strong>, atau keduanya (sepenuhnya opsional — kosongkan saja jika ingin tetap anonim).
+            Ingin mendapat balasan, saran, atau solusi untuk kendalamu? Isi salah satu atau keduanya (opsional, datamu tetap terjaga):
           </div>
 
-          <!-- Input 4: Nomor WhatsApp (Opsional) -->
-          <div class="field-group" style="margin-bottom: 14px;">
-            <div class="field-label-row">
-              <label for="input-wa" class="field-label">Nomor WhatsApp</label>
-              <span class="tag-opt">Opsional</span>
-            </div>
-            <input id="input-wa" type="tel" class="text-input auto-clear-ph" data-ph="Contoh: 081234567890" placeholder="" autocomplete="off">
-          </div>
-
-          <!-- Input 5: Alamat Email (Opsional) -->
           <div class="field-group" style="margin-bottom: 12px;">
             <div class="field-label-row">
-              <label for="input-email" class="field-label">Alamat Email</label>
-              <span class="tag-opt">Opsional</span>
+              <label for="input-wa" class="field-label">Nomor WhatsApp (Opsional)</label>
             </div>
-            <input id="input-email" type="email" class="text-input auto-clear-ph" data-ph="Contoh: nama@email.com" placeholder="" autocomplete="off">
+            <input id="input-wa" type="tel" class="text-input auto-clear-ph" data-ph="Contoh: 081234567890" placeholder="Contoh: 081234567890" autocomplete="off">
+          </div>
+
+          <div class="field-group" style="margin-bottom: 10px;">
+            <div class="field-label-row">
+              <label for="input-email" class="field-label">Alamat Email (Opsional)</label>
+            </div>
+            <input id="input-email" type="email" class="text-input auto-clear-ph" data-ph="Contoh: nama@email.com" placeholder="Contoh: nama@email.com" autocomplete="off">
           </div>
         </div>
 
         <!-- 2 Tombol Aksi Halaman 1 -->
         <div class="btn-stack">
-          <button id="btn-to-survey" type="button" class="btn btn-primary">
+          <button id="btn-to-survey" type="button" class="btn-3d btn-primary">
             Survei Kebutuhan Belajar Bahasa Jepang →
           </button>
-          <button id="btn-submit-curhat" type="button" class="btn btn-secondary">
+          <button id="btn-submit-curhat" type="button" class="btn-3d btn-secondary">
             <span class="spinner" style="border-color: rgba(30,61,101,0.25); border-top-color: #1E3D65;"></span>
-            <span class="btn-label">Selesai &amp; Kirim</span>
+            <span>Selesai &amp; Kirim</span>
           </button>
         </div>
+      </div>
+
+      <!-- Tombol Pemicu Panel Setup Pengembang (DIHAPUS OTOMATIS JIKA SCRIPT_URL TERISI) -->
+      <div id="dev-trigger-p1" class="dev-trigger-wrap">
+        <button id="btn-toggle-dev" type="button" class="dev-trigger-btn">
+          ⚙️ Panel Setup Pengembang (Ekspor index.html Bersih)
+        </button>
       </div>
     </section>
 
@@ -1466,27 +1572,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span class="step-indicator">Langkah 2 dari 3 • Pemetaan Awal</span>
         </div>
 
-        <!-- Pertanyaan 1: Posisi Saat Ini -->
-        <div class="q-block" id="block-posisi">
+        <div class="q-block">
           <div class="q-title-row">
-            <div class="q-title">1. Saat ini posisimu di tahap mana?</div>
+            <div class="q-title">1. Saat ini posisimu sedang di tahap mana?</div>
             <span class="tag-req">Wajib</span>
           </div>
-          <div class="options-list" id="opts-posisi"><label class="opt-item selected"><input type="radio" name="posisi" value="Masih belajar dasar / persiapan JFT-Basic A2 atau JLPT"><span class="opt-text">Masih belajar dasar / persiapan JFT-Basic A2 atau JLPT</span></label><label class="opt-item"><input type="radio" name="posisi" value="Sudah lulus bahasa, sedang persiapan wawancara (mensetsu) / cari job"><span class="opt-text">Sudah lulus bahasa, sedang persiapan wawancara (mensetsu) / cari job</span></label><label class="opt-item"><input type="radio" name="posisi" value="Sudah lolos job, menunggu keberangkatan"><span class="opt-text">Sudah lolos job, menunggu keberangkatan</span></label><label class="opt-item"><input type="radio" name="posisi" value="Sudah tinggal / bekerja di Jepang"><span class="opt-text">Sudah tinggal / bekerja di Jepang</span></label><label class="opt-item"><input type="radio" name="posisi" value="__other__"><span class="opt-text">Lainnya (tulis sendiri)</span></label><div id="other-posisi" class="other-wrap"><input type="text" class="text-input" placeholder="Tulis tahap belajarmu saat ini..."></div></div>
+          <div class="options-list" id="opts-posisi"></div>
         </div>
 
-        <!-- Pertanyaan 2: Media Belajar Nyaman -->
-        <div class="q-block" id="block-media">
+        <div class="q-block">
           <div class="q-title-row">
             <div class="q-title">2. Saat ini, kamu paling nyaman belajar bahasa Jepang pakai apa?</div>
             <span class="tag-req">Wajib</span>
           </div>
-          <div class="options-list" id="opts-media"><label class="opt-item"><input type="radio" name="media" value="hp_laptop"><span class="opt-text">HP / Laptop</span></label><label class="opt-item"><input type="radio" name="media" value="buku"><span class="opt-text">Buku / Kertas</span></label><label class="opt-item selected"><input type="radio" name="media" value="keduanya"><span class="opt-text">Keduanya (Buku + HP/Laptop)</span></label><label class="opt-item"><input type="radio" name="media" value="lainnya"><span class="opt-text">Lainnya (tulis sendiri)</span></label><div id="other-media" class="other-wrap"><input type="text" class="text-input" placeholder="Tulis media belajar yang paling nyaman bagimu..."></div></div>
+          <div class="options-list" id="opts-media"></div>
         </div>
 
         <div class="btn-stack">
-          <button id="btn-to-page-3" type="button" class="btn btn-primary">
-            Lanjut ke Pertanyaan Berikutnya →
+          <button id="btn-to-page-3" type="button" class="btn-3d btn-primary">
+            Lanjut →
           </button>
         </div>
       </div>
@@ -1502,24 +1606,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span class="step-indicator">Langkah 3 dari 3</span>
         </div>
 
-        <div id="path-badge" class="path-badge">Jalur: Buku + HP/Laptop</div>
+        <div id="path-badge" class="path-badge">Jalur: HP / Laptop</div>
 
-        <!-- Container Pertanyaan Jalur Dinamis -->
-        <div id="dynamic-questions"><div class="q-block"><div class="q-title-row"><div class="q-title">1. Biasanya bagaimana kamu membagi peran antara buku dan HP/Laptop?</div></div><div class="options-list"><label class="opt-item selected"><input type="radio" name="dyn-q1" value="Belajar materi &amp; mencatat di buku → latihan soal / audio / ngomong di HP atau Laptop"><span class="opt-text">Belajar materi &amp; mencatat di buku → latihan soal / audio / ngomong di HP atau Laptop</span></label><label class="opt-item"><input type="radio" name="dyn-q1" value="Belajar serius di rumah pakai buku → waktu santai / di luar / sebelum tidur pakai HP"><span class="opt-text">Belajar serius di rumah pakai buku → waktu santai / di luar / sebelum tidur pakai HP</span></label><label class="opt-item"><input type="radio" name="dyn-q1" value="Sebaliknya (cari materi di HP/Laptop → rangkum di buku)"><span class="opt-text">Sebaliknya (cari materi di HP/Laptop → rangkum di buku)</span></label><label class="opt-item"><input type="radio" name="dyn-q1" value="Tergantung mood saja"><span class="opt-text">Tergantung mood saja</span></label><label class="opt-item"><input type="radio" name="dyn-q1" value="__other__"><span class="opt-text">Lainnya (tulis sendiri)</span></label><div id="other-q1" class="other-wrap"><input type="text" class="text-input" placeholder="Tulis jawabanmu sendiri di sini..."></div></div></div><div class="q-block"><div class="q-title-row"><div class="q-title">2. Dari kombinasi cara belajar sekarang, bagian mana yang masih terasa kurang maksimal?</div><span class="counter-pill">1 / 2 dipilih</span></div><div class="options-list"><label class="opt-item"><input type="checkbox" name="dyn-q2" value="Urutan materi di HP/aplikasi sering tidak nyambung dengan bab buku yang dipelajari"><span class="opt-text">Urutan materi di HP/aplikasi sering tidak nyambung dengan bab buku yang dipelajari</span></label><label class="opt-item"><input type="checkbox" name="dyn-q2" value="Susah konsisten — semangat di awal, lalu malas di tengah jalan"><span class="opt-text">Susah konsisten — semangat di awal, lalu malas di tengah jalan</span></label><label class="opt-item"><input type="checkbox" name="dyn-q2" value="Masih kurang tempat latihan ngomong dan mendengar suara asli"><span class="opt-text">Masih kurang tempat latihan ngomong dan mendengar suara asli</span></label><label class="opt-item selected"><input type="checkbox" name="dyn-q2" value="Tampilan latihan di HP kadang membosankan / ribet / lemot"><span class="opt-text">Tampilan latihan di HP kadang membosankan / ribet / lemot</span></label><label class="opt-item"><input type="checkbox" name="dyn-q2" value="__other__"><span class="opt-text">Lainnya (tulis sendiri)</span></label><div id="other-q2" class="other-wrap"><input type="text" class="text-input" placeholder="Tulis jawabanmu sendiri di sini..."></div></div></div><div class="q-block"><div class="q-title-row"><div class="q-title">3. Hal apa yang paling bikin kamu semangat untuk rutin membuka alat bantu di HP/Laptop sebagai pendamping bukumu?</div><span class="counter-pill">2 / 3 dipilih</span></div><div class="options-list"><label class="opt-item"><input type="checkbox" name="dyn-q3" value="Materi/kuisnya selaras dengan bab buku (Minna no Nihongo, Irodori, dll.)"><span class="opt-text">Materi/kuisnya selaras dengan bab buku (Minna no Nihongo, Irodori, dll.)</span></label><label class="opt-item"><input type="checkbox" name="dyn-q3" value="Cepat dibuka, ringan, dan durasi latihannya singkat (3–5 menit)"><span class="opt-text">Cepat dibuka, ringan, dan durasi latihannya singkat (3–5 menit)</span></label><label class="opt-item"><input type="checkbox" name="dyn-q3" value="Visual ramah &amp; interaktif (ada skor, progres, atau karakter penyemangat biar nggak ngantuk)"><span class="opt-text">Visual ramah &amp; interaktif (ada skor, progres, atau karakter penyemangat biar nggak ngantuk)</span></label><label class="opt-item selected"><input type="checkbox" name="dyn-q3" value="Ada pembahasan santai bahasa Indonesia setiap kali salah"><span class="opt-text">Ada pembahasan santai bahasa Indonesia setiap kali salah</span></label><label class="opt-item selected"><input type="checkbox" name="dyn-q3" value="Ada simulasi suara/wawancara yang terasa nyata"><span class="opt-text">Ada simulasi suara/wawancara yang terasa nyata</span></label><label class="opt-item"><input type="checkbox" name="dyn-q3" value="__other__"><span class="opt-text">Lainnya (tulis sendiri)</span></label><div id="other-q3" class="other-wrap"><input type="text" class="text-input" placeholder="Tulis jawabanmu sendiri di sini..."></div></div></div></div>
+        <div id="dynamic-questions"></div>
 
         <div class="btn-stack">
-          <button id="btn-submit-all" type="button" class="btn btn-primary">
+          <button id="btn-submit-all" type="button" class="btn-3d btn-primary">
             <span class="spinner"></span>
-            <span class="btn-label">Kirim Semua Jawaban</span>
+            <span>Kirim Curhat &amp; Survei ✓</span>
           </button>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         HALAMAN 4: TERIMA KASIH & PANEL PENGEMBANG (SAAT SCRIPT_URL KOSONG)
+         HALAMAN 4: TERIMA KASIH
     ==================================================================== -->
-    <section id="page-thanks" class="page active">
+    <section id="page-thanks" class="page">
       <div class="card">
         <div class="thanks-box">
           <div class="thanks-icon">✓</div>
@@ -1527,70 +1630,111 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <p class="thanks-desc">
             Setiap curhatan, kendala, dan masukanmu sangat berarti. Semoga perjalanan belajar bahasa Jepangmu makin lancar dan semangat terus ya!
           </p>
-          <div id="contact-reassurance" class="reassurance-box show">
-            Kontakmu sudah tercatat. Kalau ada saran atau solusi yang pas untuk kendalamu, insyaAllah akan kami balas lewat kontak tersebut ya!
+          <div id="contact-reassurance" class="reassurance-box">
+            Kontakmu sudah tercatat. Kalau ada saran atau solusi yang pas untuk kendalamu, InsyaAllah akan kami balas lewat kontak tersebut ya!
           </div>
-          <button id="btn-reset" type="button" class="btn btn-secondary">
+          <button id="btn-reset" type="button" class="btn-3d btn-secondary">
             Tulis Cerita Lainnya
           </button>
         </div>
+      </div>
+    </section>
 
-        <!-- Panel Pengembang: Otomatis TIDAK TAMPIL ke siswa jika SCRIPT_URL sudah diisi -->
-        <details id="dev-panel" class="dev-panel" style="display: block;" open="">
-          <summary>
-            <span>⚙️ Panel Pengembang — Siap Pasang ke Google Sheets</span>
-            <span>▾</span>
-          </summary>
-          <div class="dev-body">
-            <p class="dev-note">
-              Mode Pratinjau aktif karena <code>SCRIPT_URL</code> masih kosong. Di bawah ini adalah pratinjau baris data yang baru saja diisi (persis seperti kolom di Google Spreadsheet):
-            </p>
-            <div class="table-wrap">
-              <table class="preview-table">
-                <tbody id="preview-tbody"><tr><th>waktu</th><td>20 Des 2026, 22.24</td></tr><tr><th>tipe_kirim</th><td>Curhat + Survei</td></tr><tr><th>nama</th><td>hafidz</td></tr><tr><th>whatsapp</th><td>082135659410</td></tr><tr><th>email</th><td>hafidznurassyifa@gmail.com</td></tr><tr><th>curhat</th><td>tes uji</td></tr><tr><th>keinginan</th><td>tes uji</td></tr><tr><th>posisi</th><td>Masih belajar dasar / persiapan JFT-Basic A2 atau JLPT</td></tr><tr><th>media_belajar</th><td>Keduanya (Buku + HP/Laptop)</td></tr><tr><th>jalur</th><td>Jalur C (Keduanya/Lainnya)</td></tr><tr><th>q1_lanjutan</th><td>Belajar materi &amp; mencatat di buku → latihan soal / audio / ngomong di HP atau Laptop</td></tr><tr><th>q2_lanjutan</th><td>Tampilan latihan di HP kadang membosankan / ribet / lemot</td></tr><tr><th>q3_lanjutan</th><td>Ada simulasi suara/wawancara yang terasa nyata | Ada pembahasan santai bahasa Indonesia setiap kali salah</td></tr></tbody>
-              </table>
-            </div>
-            <div class="btn-stack" style="margin-top: 0;">
-              <button id="btn-copy-gas" type="button" class="btn btn-primary" style="padding: 11px 14px; font-size: 0.84rem;">
-                📋 Salin Kode Google Apps Script (Code.gs)
-              </button>
-              <button id="btn-download-html" type="button" class="btn btn-secondary" style="padding: 11px 14px; font-size: 0.84rem;">
-                ⬇️ Unduh File index.html
-              </button>
-            </div>
-            <ol class="steps-list">
-              <li>Buka Google Spreadsheet baru → klik <strong>Ekstensi → Apps Script</strong>, tempel kode <code>Code.gs</code>, lalu simpan.</li>
-              <li>Klik <strong>Terapkan → Deployment baru → Aplikasi web</strong> (Jalankan sebagai: <em>Saya</em>, Yang memiliki akses: <em>Siapa saja</em>), lalu salin URL Web App-nya.</li>
-              <li>Tempel URL tersebut ke baris <code>const SCRIPT_URL = "...";</code> di bagian atas script file HTML ini. Panel ini akan otomatis hilang dari tampilan siswa.</li>
-            </ol>
+    <!-- ===================================================================
+         PANEL SETUP PENGEMBANG (HANYA MUNCUL JIKA SCRIPT_URL === "")
+         Otomatis di-remove() dari DOM jika SCRIPT_URL sudah terisi!
+    ==================================================================== -->
+    <section id="dev-panel" class="dev-panel" aria-label="Panel Setup Pengembang">
+      <div class="dev-panel-title">
+        <span>⚙️ Panel Setup Pengembang</span>
+        <button id="btn-close-dev" type="button" class="btn-back" style="padding:4px 10px; font-size:0.74rem;">Tutup ✕</button>
+      </div>
+      <p class="dev-panel-sub">
+        Panel ini <strong>hanya tampil di Mode Pratinjau</strong> (saat <code>SCRIPT_URL</code> masih kosong). Setelah kamu tempel URL Apps Script di bawah lalu unduh <code>index.html</code> bersih, panel ini akan otomatis hilang dari tampilan siswa.
+      </p>
+
+      <!-- Tabel Pratinjau Data Tes (Hanya muncul setelah klik kirim di Mode Pratinjau) -->
+      <div id="preview-table-box" class="preview-table-box">
+        <span class="dev-step-label">📊 Pratinjau Baris Data Spreadsheet (Tes Terakhir):</span>
+        <div class="table-wrap">
+          <table class="preview-table">
+            <tbody id="preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Langkah 1: Salin Code.gs -->
+      <div class="dev-step">
+        <span class="dev-step-label">Langkah 1: Salin kode untuk Google Apps Script (Ekstensi → Apps Script)</span>
+        <button id="btn-copy-gas" type="button" class="btn-3d btn-secondary" style="padding:10px 14px; font-size:0.84rem;">
+          📋 Salin Kode Google Apps Script (Code.gs)
+        </button>
+      </div>
+
+      <!-- Langkah 2: Tempel URL /exec -->
+      <div class="dev-step">
+        <label for="dev-url-input" class="dev-step-label">Langkah 2: Tempel URL Web App Apps Script (/exec) di sini</label>
+        <input id="dev-url-input" type="url" class="text-input" style="font-size:0.84rem; padding:10px 12px;" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        <div id="dev-url-warning" class="url-warning">
+          <div id="dev-url-warning-text">
+            URL Apps Script belum diisi! Tempel dulu URL /exec-nya di atas agar data masuk ke Google Sheets &amp; panel ini hilang dari tampilan siswa.
           </div>
-        </details>
+          <button id="btn-force-dl" type="button" class="btn-force-dl">
+            Tetap unduh (edit URL manual di VS Code)
+          </button>
+        </div>
+      </div>
+
+      <!-- Langkah 3: Unduh File index.html Bersih dari CLEAN_TEMPLATE_HTML -->
+      <div class="dev-step" style="margin-bottom:0;">
+        <span class="dev-step-label">Langkah 3: Unduh file bersih dari snapshot Halaman 1 (tanpa data tes)</span>
+        <button id="btn-download-clean" type="button" class="btn-3d btn-primary" style="padding:11px 14px; font-size:0.86rem;">
+          ⬇️ Unduh File index.html Bersih (Siap Upload ke GitHub)
+        </button>
       </div>
     </section>
 
   </main>
 
   <!-- Toast Notifikasi -->
-  <div id="toast" class="toast" role="status" aria-live="polite">Kode Google Apps Script (Code.gs) berhasil disalin!</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    (function () {
+    /* =====================================================================
+       KONFIGURASI GOOGLE APPS SCRIPT
+       Jangan ubah format baris di bawah ini agar auto-inject URL berfungsi.
+    ===================================================================== */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxtBlrJRfj-b9YKwtzH7M6kpcFoYvl4Ra1ByfWMAuIDYpx_s5cdJlSQ8IoIs7ooNCdWA/exec";
+
+    /* =====================================================================
+       ANTI-BUG SNAPSHOT BERSIH:
+       Disimpan tepat saat DOM pertama kali siap di Halaman 1 kosong,
+       SEBELUM ada interaksi atau data tes apa pun.
+    ===================================================================== */
+    let CLEAN_TEMPLATE_HTML = "";
+
+    document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      /* =====================================================================
-         KONFIGURASI GOOGLE APPS SCRIPT
-         Tempel URL Web App Google Apps Script di dalam tanda kutip di bawah.
-         Jika kosong (""), form berjalan dalam Mode Pratinjau + Panel Pengembang.
-      ===================================================================== */
-      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxtBlrJRfj-b9YKwtzH7M6kpcFoYvl4Ra1ByfWMAuIDYpx_s5cdJlSQ8IoIs7ooNCdWA/exec";
+      // 1. Simpan snapshot HTML mentah yang 100% bersih (Halaman 1 aktif, semua input kosong)
+      CLEAN_TEMPLATE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-      /* =====================================================================
+      // 2. Jika SCRIPT_URL sudah terisi, langsung hapus Panel Pengembang & pemicunya dari DOM!
+      const isProduction = SCRIPT_URL.trim() !== "";
+      const devPanelEl = document.getElementById('dev-panel');
+      const devTriggerP1 = document.getElementById('dev-trigger-p1');
+      if (isProduction) {
+        if (devPanelEl) devPanelEl.remove();
+        if (devTriggerP1) devTriggerP1.remove();
+      }
+
+      /* ===================================================================
          DATA PERTANYAAN HALAMAN 2 & HALAMAN 3 (JALUR A, B, C)
-      ===================================================================== */
+      =================================================================== */
       const POSISI_OPTIONS = [
         'Masih belajar dasar / persiapan JFT-Basic A2 atau JLPT',
         'Sudah lulus bahasa, sedang persiapan wawancara (mensetsu) / cari job',
-        'Sudah lolos job, menunggu keberangkatan',
+        'Sudah lolos job, sedang menunggu keberangkatan',
         'Sudah tinggal / bekerja di Jepang'
       ];
 
@@ -1602,7 +1746,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
       const PATH_CONFIG = {
         hp_laptop: {
-          badge: 'Jalur: HP / Laptop',
+          badge: 'Jalur A: HP / Laptop',
           questions: [
             {
               id: 'q1',
@@ -1623,12 +1767,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               max: 3,
               title: '2. Hal apa di media digital yang paling bikin kamu semangat dan betah belajar lama?',
               options: [
-                'Cepat & ringan (tidak lemot, langsung mulai tanpa banyak klik)',
-                'Visual ceria & hidup (warna enak dilihat, ada animasi/maskot lucu seperti game)',
-                'Bersih & tenang (minimalis, fokus ke tulisan tanpa banyak hiasan)',
-                'Porsi singkat (latihan cepat 3–5 menit, enak di sela istirahat)',
-                'Huruf jelas & praktis (tulisan Jepang enak dibaca + ada tombol Furigana)',
-                'Ada progres & skor (langsung tahu benar-salah beserta penjelasannya)'
+                'Cepat & ringan: tidak lemot, langsung mulai tanpa banyak klik',
+                'Visual ceria & hidup: warna enak dilihat, ada animasi/maskot lucu (seperti game)',
+                'Bersih & tenang: minimalis, fokus ke tulisan tanpa banyak hiasan',
+                'Porsi singkat: latihan cepat 3–5 menit, enak di sela istirahat',
+                'Huruf jelas & praktis: tulisan Jepang enak dibaca + ada tombol Furigana',
+                'Ada progres & skor: langsung tahu benar-salah beserta penjelasannya'
               ]
             },
             {
@@ -1647,7 +1791,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           ]
         },
         buku: {
-          badge: 'Jalur: Buku / Kertas',
+          badge: 'Jalur B: Buku / Kertas',
           questions: [
             {
               id: 'q1',
@@ -1688,7 +1832,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           ]
         },
         keduanya: {
-          badge: 'Jalur: Buku + HP/Laptop',
+          badge: 'Jalur C: Keduanya (Buku + HP/Laptop)',
           questions: [
             {
               id: 'q1',
@@ -1731,9 +1875,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
       };
 
-      /* =====================================================================
-         STATE APLIKASI (MENJAGA ISIAN TETAP UTUH SAAT KLIK KEMBALI)
-      ===================================================================== */
+      /* ===================================================================
+         STATE APLIKASI
+      =================================================================== */
       let state = createInitialState();
 
       function createInitialState() {
@@ -1751,9 +1895,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         };
       }
 
-      /* =====================================================================
-         HELPER UI: TOAST, NAVIGASI HALAMAN, AUTO-CLEAR PLACEHOLDER
-      ===================================================================== */
+      /* ===================================================================
+         HELPER UI: TOAST, NAVIGASI, AUTO-CLEAR PLACEHOLDER
+      =================================================================== */
       const toastEl = document.getElementById('toast');
       let toastTimer = null;
 
@@ -1770,7 +1914,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Aturan Wajib Halaman 1: Placeholder langsung hilang saat kotak diklik/fokus
       document.querySelectorAll('.auto-clear-ph').forEach((el) => {
         el.addEventListener('focus', function () {
           this.setAttribute('placeholder', '');
@@ -1783,11 +1926,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
       });
 
-      /* =====================================================================
-         RENDER HALAMAN 2 (POSISI & MEDIA BELAJAR + OPSI LAINNYA)
-      ===================================================================== */
+      /* ===================================================================
+         RENDER HALAMAN 2
+      =================================================================== */
       function renderPage2() {
-        // 1. Posisi Saat Ini
         const posisiWrap = document.getElementById('opts-posisi');
         posisiWrap.innerHTML = '';
         POSISI_OPTIONS.forEach((opt) => {
@@ -1796,16 +1938,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             toggleOtherInput('other-posisi', false);
           }));
         });
-        const posisiOtherRow = createRadioRow('posisi', '__other__', 'Lainnya (tulis sendiri)', state.posisi === '__other__', (val) => {
+        posisiWrap.appendChild(createRadioRow('posisi', '__other__', 'Lainnya (tulis sendiri...)', state.posisi === '__other__', (val) => {
           state.posisi = val;
           toggleOtherInput('other-posisi', true);
-        });
-        posisiWrap.appendChild(posisiOtherRow);
+        }));
         posisiWrap.appendChild(createOtherInputBox('other-posisi', 'Tulis tahap belajarmu saat ini...', state.posisiOther, state.posisi === '__other__', (txt) => {
           state.posisiOther = txt;
         }));
 
-        // 2. Media Belajar
         const mediaWrap = document.getElementById('opts-media');
         mediaWrap.innerHTML = '';
         MEDIA_OPTIONS.forEach((opt) => {
@@ -1814,11 +1954,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             toggleOtherInput('other-media', false);
           }));
         });
-        const mediaOtherRow = createRadioRow('media', 'lainnya', 'Lainnya (tulis sendiri)', state.media === 'lainnya', (val) => {
+        mediaWrap.appendChild(createRadioRow('media', 'lainnya', 'Lainnya (tulis sendiri...)', state.media === 'lainnya', (val) => {
           state.media = val;
           toggleOtherInput('other-media', true);
-        });
-        mediaWrap.appendChild(mediaOtherRow);
+        }));
         mediaWrap.appendChild(createOtherInputBox('other-media', 'Tulis media belajar yang paling nyaman bagimu...', state.mediaOther, state.media === 'lainnya', (txt) => {
           state.mediaOther = txt;
         }));
@@ -1838,8 +1977,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         span.textContent = labelText;
 
         input.addEventListener('change', () => {
-          const parent = label.parentElement;
-          parent.querySelectorAll('.opt-item').forEach((item) => item.classList.remove('selected'));
+          label.parentElement.querySelectorAll('.opt-item').forEach((item) => item.classList.remove('selected'));
           label.classList.add('selected');
           onSelect(value);
         });
@@ -1876,9 +2014,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
       }
 
-      /* =====================================================================
-         RENDER HALAMAN 3 DINAMIS SESUAI JALUR TERPILIH
-      ===================================================================== */
+      /* ===================================================================
+         RENDER HALAMAN 3 DINAMIS
+      =================================================================== */
       function getActivePathKey() {
         if (state.media === 'hp_laptop') return 'hp_laptop';
         if (state.media === 'buku') return 'buku';
@@ -1889,7 +2027,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const pathKey = getActivePathKey();
         const cfg = PATH_CONFIG[pathKey];
 
-        // Reset jawaban Halaman 3 hanya jika pengguna ganti jalur
         if (state.renderedPathKey !== pathKey) {
           state.renderedPathKey = pathKey;
           state.answers = {
@@ -1899,10 +2036,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           };
         }
 
-        // Badge jalur (menyesuaikan teks jika memilih "Lainnya" di Halaman 2)
         const badgeEl = document.getElementById('path-badge');
         badgeEl.textContent = state.media === 'lainnya'
-          ? 'Jalur: ' + (state.mediaOther.trim() || 'Lainnya')
+          ? 'Jalur C: ' + (state.mediaOther.trim() || 'Lainnya')
           : cfg.badge;
 
         const container = document.getElementById('dynamic-questions');
@@ -1933,13 +2069,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
           const list = document.createElement('div');
           list.className = 'options-list';
-
           const allOpts = [...q.options, '__other__'];
           const otherWrapId = `other-${q.id}`;
 
           allOpts.forEach((optVal) => {
             const isOther = optVal === '__other__';
-            const labelText = isOther ? 'Lainnya (tulis sendiri)' : optVal;
+            const labelText = isOther ? 'Lainnya (tulis sendiri...)' : optVal;
             const isSelected = ans.values.includes(optVal);
 
             const label = document.createElement('label');
@@ -2000,13 +2135,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
       }
 
-      /* =====================================================================
-         PENYUSUNAN PAYLOAD & PENGIRIMAN KE GOOGLE SPREADSHEET
-      ===================================================================== */
+      /* ===================================================================
+         PAYLOAD & PENGIRIMAN KE GOOGLE SPREADSHEET
+      =================================================================== */
       function formatAnswerList(ansObj) {
-        if (!ansObj || !ansObj.values.length) return '-';
+        if (!ansObj || !ansObj.values.length) return '';
         return ansObj.values
-          .map((v) => v === '__other__' ? `Lainnya: ${ansObj.otherText.trim() || '-'}` : v)
+          .map((v) => v === '__other__' ? `Lainnya: ${ansObj.otherText.trim()}` : v)
           .join(' | ');
       }
 
@@ -2018,10 +2153,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
 
         const curhat = document.getElementById('input-curhat').value.trim();
-        const keinginan = document.getElementById('input-keinginan').value.trim() || '-';
+        const keinginan = document.getElementById('input-keinginan').value.trim();
         const nama = document.getElementById('input-nama').value.trim() || 'Anonim';
-        const whatsapp = document.getElementById('input-wa').value.trim() || '-';
-        const email = document.getElementById('input-email').value.trim() || '-';
+        const whatsapp = document.getElementById('input-wa').value.trim();
+        const email = document.getElementById('input-email').value.trim();
 
         if (tipeKirim === 'Curhat Saja') {
           return {
@@ -2032,12 +2167,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             email,
             curhat,
             keinginan,
-            posisi: '-',
-            media_belajar: '-',
-            jalur: '-',
-            q1_lanjutan: '-',
-            q2_lanjutan: '-',
-            q3_lanjutan: '-'
+            posisi: '',
+            media_belajar: '',
+            jalur: '',
+            q1_lanjutan: '',
+            q2_lanjutan: '',
+            q3_lanjutan: ''
           };
         }
 
@@ -2048,7 +2183,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const mediaFound = MEDIA_OPTIONS.find((m) => m.value === state.media);
         const mediaText = state.media === 'lainnya'
           ? `Lainnya: ${state.mediaOther.trim()}`
-          : (mediaFound ? mediaFound.label : '-');
+          : (mediaFound ? mediaFound.label : '');
 
         const pathKey = getActivePathKey();
         const jalurLabel = pathKey === 'hp_laptop' ? 'Jalur A (HP/Laptop)'
@@ -2076,23 +2211,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         triggerBtn.classList.add('loading');
         triggerBtn.disabled = true;
 
-        const hasContact = payload.whatsapp !== '-' || payload.email !== '-';
+        const hasContact = payload.whatsapp !== '' || payload.email !== '';
         document.getElementById('contact-reassurance').classList.toggle('show', hasContact);
 
         try {
-          if (SCRIPT_URL && SCRIPT_URL.trim() !== '') {
+          if (isProduction) {
             await fetch(SCRIPT_URL.trim(), {
               method: 'POST',
               mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify(payload)
             });
-            document.getElementById('dev-panel').style.display = 'none';
           } else {
-            // Mode Pratinjau: simulasi jeda singkat & tampilkan Panel Pengembang
-            await new Promise((r) => setTimeout(r, 450));
-            renderDevPreview(payload);
-            document.getElementById('dev-panel').style.display = 'block';
+            await new Promise((r) => setTimeout(r, 420));
+            renderDevPreviewTable(payload);
+            if (devPanelEl) devPanelEl.classList.add('open');
           }
           showPage('page-thanks');
         } catch (err) {
@@ -2103,31 +2236,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
       }
 
-      function renderDevPreview(payload) {
+      function renderDevPreviewTable(payload) {
+        const box = document.getElementById('preview-table-box');
         const tbody = document.getElementById('preview-tbody');
+        if (!box || !tbody) return;
         tbody.innerHTML = '';
         Object.keys(payload).forEach((key) => {
           const tr = document.createElement('tr');
           const th = document.createElement('th');
           th.textContent = key;
           const td = document.createElement('td');
-          td.textContent = payload[key];
+          td.textContent = payload[key] || '-';
           tr.appendChild(th);
           tr.appendChild(td);
           tbody.appendChild(tr);
         });
+        box.classList.add('show');
       }
 
-      /* =====================================================================
-         KODE GOOGLE APPS SCRIPT (Code.gs) SIAP SALIN
-      ===================================================================== */
+      /* ===================================================================
+         KODE GOOGLE APPS SCRIPT (Code.gs)
+      =================================================================== */
       const GAS_CODE = `function doPost(e) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     var headers = [
-      'Timestamp', 'Mode Kirim', 'Nama', 'WhatsApp', 'Email',
-      'Ruang Curhat', 'Keinginan', 'Posisi Saat Ini', 'Media Belajar',
-      'Jalur Q1', 'Jalur Q2', 'Jalur Q3'
+      'Waktu', 'Tipe Kirim', 'Nama', 'WhatsApp', 'Email',
+      'Curhat', 'Keinginan', 'Posisi', 'Media Belajar',
+      'Jalur', 'Q1 Lanjutan', 'Q2 Lanjutan', 'Q3 Lanjutan'
     ];
 
     if (sheet.getLastRow() === 0) {
@@ -2136,24 +2272,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     var data = JSON.parse(e.postData.contents);
-    var wa = data.whatsapp || '-';
-    if (wa !== '-' && (wa.charAt(0) === '0' || wa.charAt(0) === '+')) {
-      wa = "'" + wa;
-    }
-
     var row = [
       data.waktu || new Date(),
-      data.tipe_kirim || '-',
+      data.tipe_kirim || '',
       data.nama || 'Anonim',
-      wa,
-      data.email || '-',
-      data.curhat || '-',
-      data.keinginan || '-',
-      data.posisi || '-',
-      data.media_belajar || '-',
-      data.q1_lanjutan || '-',
-      data.q2_lanjutan || '-',
-      data.q3_lanjutan || '-'
+      data.whatsapp ? "'" + data.whatsapp : "",
+      data.email || '',
+      data.curhat || '',
+      data.keinginan || '',
+      data.posisi || '',
+      data.media_belajar || '',
+      data.jalur || '',
+      data.q1_lanjutan || '',
+      data.q2_lanjutan || '',
+      data.q3_lanjutan || ''
     ];
 
     sheet.appendRow(row);
@@ -2168,9 +2300,108 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   }
 }`;
 
-      /* =====================================================================
-         VALIDASI & EVENT LISTENERS TOMBOL
-      ===================================================================== */
+      /* ===================================================================
+         LOGIKA PANEL SETUP PENGEMBANG & UNDUH FILE BERSIH (ANTI-BUG)
+      =================================================================== */
+      function downloadCleanHtml(injectedUrl) {
+        try {
+          let outputHtml = CLEAN_TEMPLATE_HTML;
+          if (injectedUrl) {
+            const safeUrl = injectedUrl.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+            outputHtml = outputHtml.replace(
+              'const SCRIPT_URL = "";',
+              `const SCRIPT_URL = "${safeUrl}";`
+            );
+          }
+          const blob = new Blob([outputHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(
+            injectedUrl
+              ? 'File index.html bersih (dengan URL Apps Script) berhasil diunduh!'
+              : 'File index.html bersih berhasil diunduh!'
+          );
+        } catch (err) {
+          showToast('Gagal mengunduh file index.html.');
+        }
+      }
+
+      if (!isProduction && devPanelEl) {
+        const btnToggleDev = document.getElementById('btn-toggle-dev');
+        const btnCloseDev = document.getElementById('btn-close-dev');
+        const btnCopyGas = document.getElementById('btn-copy-gas');
+        const devUrlInput = document.getElementById('dev-url-input');
+        const devUrlWarning = document.getElementById('dev-url-warning');
+        const devUrlWarningText = document.getElementById('dev-url-warning-text');
+        const btnDownloadClean = document.getElementById('btn-download-clean');
+        const btnForceDl = document.getElementById('btn-force-dl');
+
+        btnToggleDev.addEventListener('click', () => {
+          devPanelEl.classList.toggle('open');
+          if (devPanelEl.classList.contains('open')) {
+            devPanelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+
+        btnCloseDev.addEventListener('click', () => {
+          devPanelEl.classList.remove('open');
+        });
+
+        btnCopyGas.addEventListener('click', () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = GAS_CODE;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Kode Google Apps Script (Code.gs) berhasil disalin!');
+          } catch (e) {
+            showToast('Gagal menyalin kode.');
+          }
+        });
+
+        devUrlInput.addEventListener('input', () => {
+          devUrlWarning.classList.remove('show');
+          devUrlInput.classList.remove('field-error');
+        });
+
+        btnDownloadClean.addEventListener('click', () => {
+          const val = devUrlInput.value.trim();
+          if (!val) {
+            devUrlWarningText.textContent = 'URL Apps Script belum diisi! Tempel dulu URL /exec-nya di atas agar data masuk ke Google Sheets & panel ini hilang dari tampilan siswa.';
+            devUrlWarning.classList.add('show');
+            devUrlInput.classList.add('field-error');
+            devUrlInput.focus();
+            return;
+          }
+          if (!val.startsWith('https://script.google.com/') || !val.endsWith('/exec')) {
+            devUrlWarningText.textContent = 'Format URL belum tepat! Pastikan URL diawali "https://script.google.com/" dan diakhiri "/exec".';
+            devUrlWarning.classList.add('show');
+            devUrlInput.classList.add('field-error');
+            devUrlInput.focus();
+            return;
+          }
+          devUrlWarning.classList.remove('show');
+          downloadCleanHtml(val);
+        });
+
+        btnForceDl.addEventListener('click', () => {
+          downloadCleanHtml('');
+        });
+      }
+
+      /* ===================================================================
+         VALIDASI & EVENT LISTENERS FORMULIR
+      =================================================================== */
       function validateCurhat() {
         const curhatEl = document.getElementById('input-curhat');
         if (!curhatEl.value.trim()) {
@@ -2249,40 +2480,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         sendData(buildPayload('Curhat + Survei'), this);
       });
 
-      document.getElementById('btn-copy-gas').addEventListener('click', () => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = GAS_CODE;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('Kode Google Apps Script (Code.gs) berhasil disalin!');
-        } catch (e) {
-          showToast('Gagal menyalin kode.');
-        }
-      });
-
-      document.getElementById('btn-download-html').addEventListener('click', () => {
-        try {
-          const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'index.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('File index.html berhasil diunduh!');
-        } catch (e) {
-          showToast('Gagal mengunduh file.');
-        }
-      });
-
       document.getElementById('btn-reset').addEventListener('click', () => {
         state = createInitialState();
         ['input-curhat', 'input-keinginan', 'input-nama', 'input-wa', 'input-email'].forEach((id) => {
@@ -2294,7 +2491,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         document.getElementById('contact-reassurance').classList.remove('show');
         showPage('page-1');
       });
-    })();
+    });
   </script>
 
 </body></html>
